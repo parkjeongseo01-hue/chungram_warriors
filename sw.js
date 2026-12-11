@@ -3,11 +3,10 @@ const CACHE_VERSION = 'cw-pwa-v137';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './index.html',
-  './manifest.webmanifest?v=137',
-  './icon-192.png?v=137',
-  './icon-512.png?v=137',
-  './icon-512-maskable.png?v=137',
-  './apple-touch-icon.png?v=137'
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', event => {
