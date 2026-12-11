@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v136 · 설치형 웹앱</title>
+<title>청람 워리어즈 v137 · 설치형 웹앱</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -105,16 +105,42 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 #gameModal .gm-actions button:active{transform:translateY(1px);filter:brightness(1.12)}
 @media(max-width:600px){#gameModal .gm-panel{padding:21px 18px 17px}#gameModal .gm-title{font-size:20px}}
 
+
+/* v137 startup loading screen */
+#startupLoading{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 34%,#244c5b 0%,#142b3d 42%,#09131f 100%);color:#f5f8fb;font-family:system-ui;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+#startupLoading[hidden]{display:none!important}
+#startupLoading.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#startupLoading .loading-card{width:min(88vw,390px);padding:34px 28px 30px;border:1px solid rgba(154,207,206,.34);border-radius:24px;background:linear-gradient(155deg,rgba(27,54,70,.94),rgba(10,22,35,.96));box-shadow:0 22px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);text-align:center}
+#startupLoading .loading-emblem{width:76px;height:76px;margin:0 auto 18px;display:grid;place-items:center;border:2px solid #d7c184;border-radius:23px 23px 29px 29px;transform:rotate(45deg);background:linear-gradient(145deg,#214d58,#12283b);box-shadow:0 0 28px rgba(101,210,194,.18),inset 0 0 18px rgba(230,203,137,.12)}
+#startupLoading .loading-emblem span{display:block;transform:rotate(-45deg);font-size:25px;font-weight:1000;letter-spacing:-2px;color:#f0d99b;text-shadow:0 2px 12px rgba(239,213,153,.22)}
+#startupLoading .loading-title{margin:0;font-size:25px;line-height:1.25;font-weight:950;letter-spacing:-.6px}
+#startupLoading .loading-subtitle{margin:8px 0 24px;color:#a9c8d0;font-size:10px;font-weight:800;letter-spacing:2.8px}
+#startupLoading .loading-track{height:7px;overflow:hidden;border-radius:99px;background:#253d4c;box-shadow:inset 0 1px 3px #0008}
+#startupLoading .loading-progress{width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#65d6c1,#e4cf91,#65d6c1);box-shadow:0 0 14px rgba(111,225,203,.4);animation:cwLoadingSweep 1.25s ease-in-out infinite}
+#startupLoading .loading-message{margin:16px 0 0;color:#d2dce1;font-size:13px;font-weight:700;letter-spacing:.2px}
+#startupLoading .loading-dots::after{content:'';display:inline-block;width:1.5em;text-align:left;animation:cwLoadingDots 1.2s steps(4,end) infinite}
+@keyframes cwLoadingSweep{0%{transform:translateX(-110%)}100%{transform:translateX(285%)}}
+@keyframes cwLoadingDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%,100%{content:'...'}}
+@media(prefers-reduced-motion:reduce){#startupLoading .loading-progress,#startupLoading .loading-dots::after{animation:none}#startupLoading .loading-progress{width:100%}#startupLoading{transition:none}}
+
 </style>
-<link rel="manifest" href="./manifest.webmanifest?v=137">
-<meta name="theme-color" content="#013543">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#101720">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="청람 워리어즈">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=137">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=137">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 </head><body>
+<div id="startupLoading" role="status" aria-live="polite" aria-label="청람 워리어즈 게임 로딩 중">
+ <div class="loading-card">
+  <div class="loading-emblem" aria-hidden="true"><span>CW</span></div>
+  <h1 class="loading-title">청람 워리어즈</h1>
+  <p class="loading-subtitle">CHUNGRAM WARRIORS</p>
+  <div class="loading-track" aria-hidden="true"><div class="loading-progress"></div></div>
+  <p class="loading-message"><span class="loading-dots">게임 데이터를 불러오는 중</span></p>
+ </div>
+</div>
 <div id="appUpdateNotice" hidden role="status" aria-live="polite">
   <span>청람 워리어즈 새 업데이트가 준비됐어요.</span>
   <button type="button" id="appUpdateApply">업데이트 적용</button>
@@ -212,6 +238,18 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
 const g=c.getContext('2d');
+const startupLoading=document.getElementById('startupLoading');
+const startupLoadingStartedAt=performance.now();
+let startupLoadingDismissed=false;
+function dismissStartupLoading(){
+ if(startupLoadingDismissed||!startupLoading)return;
+ startupLoadingDismissed=true;
+ const delay=Math.max(0,900-(performance.now()-startupLoadingStartedAt));
+ window.setTimeout(()=>{
+  startupLoading.classList.add('is-hidden');
+  window.setTimeout(()=>{startupLoading.hidden=true;},420);
+ },delay);
+}
 const startupRecovery=document.getElementById('startupRecovery');
 const startupRecoveryError=document.getElementById('startupRecoveryError');
 function showStartupRecovery(err){
@@ -3089,36 +3127,36 @@ function missionScreen(){
 let shopPage=0;
 const shopItems=[
  // 5 hats
- {id:'hat_crown',name:'황금 왕관',desc:'전투원 머리 위에 빛나는 왕관',price:1000,slot:'hat',category:'모자',icon:'♛',color:'#f2cf69'},
- {id:'hat_cap',name:'스트리트 캡',desc:'가볍고 편안한 블루 캡',price:400,slot:'hat',category:'모자',icon:'▰',color:'#72c7ef'},
- {id:'hat_wizard',name:'별마법사 모자',desc:'별가루가 흩날리는 뾰족 모자',price:1350,slot:'hat',category:'모자',icon:'✦',color:'#b99aff'},
- {id:'hat_horns',name:'드래곤 뿔',desc:'작은 붉은 용의 뿔 장식',price:950,slot:'hat',category:'모자',icon:'♢',color:'#f07869'},
- {id:'hat_halo',name:'천상의 링',desc:'머리 위를 천천히 도는 후광',price:1800,slot:'hat',category:'모자',icon:'◯',color:'#ffe99a'},
- {id:'hat_samurai',name:'천룡 사무라이 투구',desc:'남청색 철편과 금빛 용뿔 장식',price:3050,slot:'hat',category:'모자',icon:'兜',color:'#e5b85f'},
- {id:'hat_phantom',name:'팬텀 후드',desc:'보랏빛 그림자 천과 은빛 테두리',price:2700,slot:'hat',category:'모자',icon:'◈',color:'#b9a1ff'},
- {id:'hat_celestial',name:'성운 왕관',desc:'별가루 보석이 박힌 공중 왕관',price:4100,slot:'hat',category:'모자',icon:'✧',color:'#9ad9ff'},
- {id:'hat_pirate',name:'폭풍 해적모',desc:'깊은 바다색 챙과 황금 장식',price:2100,slot:'hat',category:'모자',icon:'☠',color:'#d9bd83'},
- {id:'hat_royal',name:'제국 황제관',desc:'붉은 벨벳과 다층 금세공 장식',price:5250,slot:'hat',category:'모자',icon:'♛',color:'#f2ca66'},
- {id:'hat_cyber',name:'네온 사이버 바이저',desc:'발광 라인이 흐르는 미래형 헤드기어',price:3500,slot:'hat',category:'모자',icon:'▰',color:'#65e7e0'},
- {id:'hat_sakura',name:'벚꽃 무녀 장식',desc:'분홍 꽃잎과 옥빛 비녀 장식',price:2450,slot:'hat',category:'모자',icon:'✿',color:'#ff9fc9'},
+ {id:'hat_crown',name:'황금 왕관',desc:'전투원 머리 위에 빛나는 왕관',price:1100,slot:'hat',category:'모자',icon:'♛',color:'#f2cf69'},
+ {id:'hat_cap',name:'스트리트 캡',desc:'가볍고 편안한 블루 캡',price:450,slot:'hat',category:'모자',icon:'▰',color:'#72c7ef'},
+ {id:'hat_wizard',name:'별마법사 모자',desc:'별가루가 흩날리는 뾰족 모자',price:1500,slot:'hat',category:'모자',icon:'✦',color:'#b99aff'},
+ {id:'hat_horns',name:'드래곤 뿔',desc:'작은 붉은 용의 뿔 장식',price:1050,slot:'hat',category:'모자',icon:'♢',color:'#f07869'},
+ {id:'hat_halo',name:'천상의 링',desc:'머리 위를 천천히 도는 후광',price:2000,slot:'hat',category:'모자',icon:'◯',color:'#ffe99a'},
+ {id:'hat_samurai',name:'천룡 사무라이 투구',desc:'남청색 철편과 금빛 용뿔 장식',price:3350,slot:'hat',category:'모자',icon:'兜',color:'#e5b85f'},
+ {id:'hat_phantom',name:'팬텀 후드',desc:'보랏빛 그림자 천과 은빛 테두리',price:2950,slot:'hat',category:'모자',icon:'◈',color:'#b9a1ff'},
+ {id:'hat_celestial',name:'성운 왕관',desc:'별가루 보석이 박힌 공중 왕관',price:4500,slot:'hat',category:'모자',icon:'✧',color:'#9ad9ff'},
+ {id:'hat_pirate',name:'폭풍 해적모',desc:'깊은 바다색 챙과 황금 장식',price:2300,slot:'hat',category:'모자',icon:'☠',color:'#d9bd83'},
+ {id:'hat_royal',name:'제국 황제관',desc:'붉은 벨벳과 다층 금세공 장식',price:5800,slot:'hat',category:'모자',icon:'♛',color:'#f2ca66'},
+ {id:'hat_cyber',name:'네온 사이버 바이저',desc:'발광 라인이 흐르는 미래형 헤드기어',price:3850,slot:'hat',category:'모자',icon:'▰',color:'#65e7e0'},
+ {id:'hat_sakura',name:'벚꽃 무녀 장식',desc:'분홍 꽃잎과 옥빛 비녀 장식',price:2700,slot:'hat',category:'모자',icon:'✿',color:'#ff9fc9'},
  // 5 original auras + 7 premium auras
- {id:'aura_flame',name:'화염 오라',desc:'주황빛 불꽃이 몸 주위를 감쌈',price:1550,slot:'aura',category:'오라',icon:'✹',color:'#ff9857'},
- {id:'aura_ice',name:'빙결 오라',desc:'푸른 얼음 결정이 반짝임',price:1450,slot:'aura',category:'오라',icon:'❄',color:'#8ceaff'},
- {id:'aura_lightning',name:'번개 오라',desc:'노란 전류가 번쩍이는 효과',price:1950,slot:'aura',category:'오라',icon:'ϟ',color:'#f9e36f'},
- {id:'aura_shadow',name:'심연 오라',desc:'보랏빛 그림자가 일렁임',price:2200,slot:'aura',category:'오라',icon:'◉',color:'#b28aff'},
- {id:'aura_rainbow',name:'무지개 오라',desc:'여러 색의 빛이 원형으로 회전',price:2700,slot:'aura',category:'오라',icon:'✧',color:'#f5a8e8'},
- {id:'aura_solar',name:'태양왕의 광휘',desc:'금빛 태양륜과 살아 움직이는 광선',price:4400,slot:'aura',category:'오라',icon:'☼',color:'#ffd66d'},
- {id:'aura_galaxy',name:'은하 성운',desc:'별과 성운 띠가 캐릭터 주위를 공전',price:5500,slot:'aura',category:'오라',icon:'✦',color:'#b89bff'},
- {id:'aura_dragon',name:'청룡의 기운',desc:'청록빛 용의 궤적이 몸을 휘감음',price:6100,slot:'aura',category:'오라',icon:'龍',color:'#65e5d2'},
- {id:'aura_sakura',name:'만개한 벚꽃',desc:'꽃잎이 소용돌이치며 흩날리는 오라',price:3300,slot:'aura',category:'오라',icon:'✿',color:'#ffacd0'},
- {id:'aura_void',name:'차원의 균열',desc:'보랏빛 균열과 검은 에너지 링',price:6650,slot:'aura',category:'오라',icon:'◉',color:'#a78aff'},
- {id:'aura_nature',name:'고대 정령',desc:'잎사귀와 초록빛 생명 입자가 순환',price:3650,slot:'aura',category:'오라',icon:'❧',color:'#82e69a'},
- {id:'aura_prism',name:'프리즘 왕관광',desc:'다층 유리빛 링이 색을 굴절시킴',price:5000,slot:'aura',category:'오라',icon:'◇',color:'#9cecff'},
+ {id:'aura_flame',name:'화염 오라',desc:'주황빛 불꽃이 몸 주위를 감쌈',price:1700,slot:'aura',category:'오라',icon:'✹',color:'#ff9857'},
+ {id:'aura_ice',name:'빙결 오라',desc:'푸른 얼음 결정이 반짝임',price:1600,slot:'aura',category:'오라',icon:'❄',color:'#8ceaff'},
+ {id:'aura_lightning',name:'번개 오라',desc:'노란 전류가 번쩍이는 효과',price:2150,slot:'aura',category:'오라',icon:'ϟ',color:'#f9e36f'},
+ {id:'aura_shadow',name:'심연 오라',desc:'보랏빛 그림자가 일렁임',price:2400,slot:'aura',category:'오라',icon:'◉',color:'#b28aff'},
+ {id:'aura_rainbow',name:'무지개 오라',desc:'여러 색의 빛이 원형으로 회전',price:2950,slot:'aura',category:'오라',icon:'✧',color:'#f5a8e8'},
+ {id:'aura_solar',name:'태양왕의 광휘',desc:'금빛 태양륜과 살아 움직이는 광선',price:4850,slot:'aura',category:'오라',icon:'☼',color:'#ffd66d'},
+ {id:'aura_galaxy',name:'은하 성운',desc:'별과 성운 띠가 캐릭터 주위를 공전',price:6050,slot:'aura',category:'오라',icon:'✦',color:'#b89bff'},
+ {id:'aura_dragon',name:'청룡의 기운',desc:'청록빛 용의 궤적이 몸을 휘감음',price:6700,slot:'aura',category:'오라',icon:'龍',color:'#65e5d2'},
+ {id:'aura_sakura',name:'만개한 벚꽃',desc:'꽃잎이 소용돌이치며 흩날리는 오라',price:3650,slot:'aura',category:'오라',icon:'✿',color:'#ffacd0'},
+ {id:'aura_void',name:'차원의 균열',desc:'보랏빛 균열과 검은 에너지 링',price:7300,slot:'aura',category:'오라',icon:'◉',color:'#a78aff'},
+ {id:'aura_nature',name:'고대 정령',desc:'잎사귀와 초록빛 생명 입자가 순환',price:4000,slot:'aura',category:'오라',icon:'❧',color:'#82e69a'},
+ {id:'aura_prism',name:'프리즘 왕관광',desc:'다층 유리빛 링이 색을 굴절시킴',price:5500,slot:'aura',category:'오라',icon:'◇',color:'#9cecff'},
  // Preserve the original four shop items.
- {id:'gold_frame',name:'골드 프로필 프레임',desc:'메인 화면 캐릭터 테두리를 금빛으로',price:300,category:'기존',icon:'✦',color:'#d6b45f'},
- {id:'victory_glow',name:'승리 축하 이펙트',desc:'승리 화면에 금빛 원형 효과 추가',price:500,category:'기존',icon:'◉',color:'#d6b45f'},
- {id:'neon_arena',name:'네온 아레나 테마',desc:'전투 경기장의 조명과 문양 변경',price:700,category:'기존',icon:'★',color:'#70d2ae'},
- {id:'champion_title',name:'챔피언 칭호',desc:'메인 화면 프로필에 챔피언 칭호 표시',price:1000,category:'기존',icon:'◆',color:'#d6b45f'}
+ {id:'gold_frame',name:'골드 프로필 프레임',desc:'메인 화면 캐릭터 테두리를 금빛으로',price:350,category:'기존',icon:'✦',color:'#d6b45f'},
+ {id:'victory_glow',name:'승리 축하 이펙트',desc:'승리 화면에 금빛 원형 효과 추가',price:550,category:'기존',icon:'◉',color:'#d6b45f'},
+ {id:'neon_arena',name:'네온 아레나 테마',desc:'전투 경기장의 조명과 문양 변경',price:750,category:'기존',icon:'★',color:'#70d2ae'},
+ {id:'champion_title',name:'챔피언 칭호',desc:'메인 화면 프로필에 챔피언 칭호 표시',price:1100,category:'기존',icon:'◆',color:'#d6b45f'}
 ];
 function shopItemEquipped(item){return item.slot?economy.equippedCosmetics?.[item.slot]===item.id:economy.equippedItem===item.id;}
 function setSingleCosmeticSlot(slot,itemId){
@@ -3689,7 +3727,7 @@ function titleScreen(){
  g.fillStyle='#f2c96e';rr(365,493,205,39,12);g.fill();
  txt('전투 시작',467,518,18,'#3d2a0e','center',1000);
  txt('각 메뉴를 눌러 상세 정보를 확인하세요',480,545,10,'#9db6c7','center',600);
- txt('VERSION 104 · J FISHING v136',930,526,10,'#8faabd','right',700);
+ txt('VERSION 104 · J FISHING v137',930,526,10,'#8faabd','right',700);
 }
 function modeSelectScreen(){
  g.fillStyle='#101923';g.fillRect(0,0,W,H);
@@ -3928,6 +3966,7 @@ function loop(t){
   if(!(gameMode==='online'&&onlineRole==='guest'))update(dt);
   if(gameMode==='online'&&onlineRole==='host'&&onlineConn?.open){onlineSendAccumulator+=dt;if(onlineSendAccumulator>=.055){onlineSendAccumulator=0;sendOnlineState();}}
   render();universalBackButton();
+  dismissStartupLoading();
   if(startupRecovery)startupRecovery.hidden=true;
   requestAnimationFrame(loop);
  }catch(err){showStartupRecovery(err);}
