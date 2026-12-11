@@ -1,12 +1,13 @@
 /* 청람 워리어즈 PWA service worker. Bump CACHE_VERSION for every published web update. */
-const CACHE_VERSION = 'cw-pwa-v136';
+const CACHE_VERSION = 'cw-pwa-v137';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './index.html',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './manifest.webmanifest?v=137',
+  './icon-192.png?v=137',
+  './icon-512.png?v=137',
+  './icon-512-maskable.png?v=137',
+  './apple-touch-icon.png?v=137'
 ];
 
 self.addEventListener('install', event => {
