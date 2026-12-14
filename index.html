@@ -1,14 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#101720">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="청람 워리어즈">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-<title>청람 워리어즈 v141 · Arena Edition</title>
+<title>청람 워리어즈 v142 · Arena Edition</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -405,13 +398,13 @@ const titleScrollMax=()=>Math.max(0,350+(names.length-1)*55-622);
 let matchHistory=[];
 try{matchHistory=JSON.parse(localStorage.getItem('cwMatchHistory')||'[]');if(!Array.isArray(matchHistory))matchHistory=[];}catch(e){matchHistory=[];}
 
-// J코인 경제 시스템: v104 전용 저장 키를 사용해 다른 버전의 게임 데이터와 분리한다.
+// J코인 경제 시스템: v104 저장 키는 유지해 기존 보유 코인과 구매 기록을 보존한다. v142부터 신규 수급량을 완만하게 낮춘다.
 const ECONOMY_KEY='cwEconomySave_v104';
 const dailyMissionDefs=[
- {id:'play1',title:'첫 전투 완료',stat:'games',target:1,reward:100},
- {id:'win1',title:'첫 승리 달성',stat:'wins',target:1,reward:150},
- {id:'play3',title:'전투 3회 플레이',stat:'games',target:3,reward:200},
- {id:'win3',title:'오늘의 3승 달성',stat:'wins',target:3,reward:350}
+ {id:'play1',title:'첫 전투 완료',stat:'games',target:1,reward:75},
+ {id:'win1',title:'첫 승리 달성',stat:'wins',target:1,reward:125},
+ {id:'play3',title:'전투 3회 플레이',stat:'games',target:3,reward:150},
+ {id:'win3',title:'오늘의 3승 달성',stat:'wins',target:3,reward:250}
 ];
 const todayKey=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 function currentCareerWeekKey(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -419,16 +412,16 @@ const freshCareer=()=>({version:1,level:1,xp:0,totalXp:0,weekKey:currentCareerWe
 function normalizeCareer(saved){const fresh=freshCareer(),c={...fresh,...(saved&&typeof saved==='object'?saved:{})};c.level=Math.max(1,Math.min(50,Math.floor(Number(c.level)||1)));c.xp=Math.max(0,Math.floor(Number(c.xp)||0));c.totalXp=Math.max(0,Math.floor(Number(c.totalXp)||0));c.weekKey=typeof c.weekKey==='string'?c.weekKey:fresh.weekKey;c.weekly={...fresh.weekly,...(c.weekly||{})};c.totalStats={...fresh.totalStats,...(c.totalStats||{})};for(const k of Object.keys(fresh.weekly)){c.weekly[k]=Math.max(0,Math.floor(Number(c.weekly[k])||0));c.totalStats[k]=Math.max(0,Math.floor(Number(c.totalStats[k])||0));}c.claimed=Array.isArray(c.claimed)?c.claimed.filter(v=>typeof v==='string'):[];c.lastNotice=typeof c.lastNotice==='string'?c.lastNotice:'';c.mastery=c.mastery&&typeof c.mastery==='object'?c.mastery:{};for(let i=0;i<7;i++){const m=c.mastery[i]&&typeof c.mastery[i]==='object'?c.mastery[i]:{};c.mastery[i]={level:Math.max(1,Math.min(10,Math.floor(Number(m.level)||1))),xp:Math.max(0,Math.floor(Number(m.xp)||0)),totalXp:Math.max(0,Math.floor(Number(m.totalXp)||0)),games:Math.max(0,Math.floor(Number(m.games)||0)),wins:Math.max(0,Math.floor(Number(m.wins)||0))};}return c;}
 const freshEconomy=()=>({version:2,coins:500,daily:{date:todayKey(),games:0,wins:0,claimed:[]},ownedItems:[],equippedItem:null,equippedCosmetics:{hat:null,aura:null},redeemedCodes:[],totalWins:0,totalGames:0,career:freshCareer(),fishing:{unlockedZones:['beginner'],caught:{},discovered:{},bestWeight:{},totalCaught:0,quests:{},questQuota:{completed:0,cooldownUntil:0}}});
 const careerGoalDefs=[
- {id:'weekly_battles',stat:'battles',title:'훈련을 멈추지 마',desc:'전투 5회 완료',target:5,xp:130,coins:120},
- {id:'weekly_wins',stat:'wins',title:'승리의 증명',desc:'전투에서 3회 승리',target:3,xp:200,coins:200},
- {id:'weekly_catches',stat:'catches',title:'호수 탐험가',desc:'물고기 10마리 포획',target:10,xp:150,coins:130},
- {id:'weekly_rare',stat:'rareCatches',title:'희귀 수집가',desc:'희귀도 희귀 이상 3마리 포획',target:3,xp:220,coins:220},
- {id:'weekly_discoveries',stat:'discoveries',title:'새로운 발견',desc:'새로운 물고기 3종 발견',target:3,xp:180,coins:180},
- {id:'weekly_quests',stat:'quests',title:'의뢰 해결사',desc:'낚시 의뢰 2회 완료',target:2,xp:200,coins:220}
+ {id:'weekly_battles',stat:'battles',title:'훈련을 멈추지 마',desc:'전투 5회 완료',target:5,xp:130,coins:100},
+ {id:'weekly_wins',stat:'wins',title:'승리의 증명',desc:'전투에서 3회 승리',target:3,xp:200,coins:160},
+ {id:'weekly_catches',stat:'catches',title:'호수 탐험가',desc:'물고기 10마리 포획',target:10,xp:150,coins:110},
+ {id:'weekly_rare',stat:'rareCatches',title:'희귀 수집가',desc:'희귀도 희귀 이상 3마리 포획',target:3,xp:220,coins:180},
+ {id:'weekly_discoveries',stat:'discoveries',title:'새로운 발견',desc:'새로운 물고기 3종 발견',target:3,xp:180,coins:145},
+ {id:'weekly_quests',stat:'quests',title:'의뢰 해결사',desc:'낚시 의뢰 2회 완료',target:2,xp:200,coins:185}
 ];
 function careerXPForNext(level){return 260+Math.max(0,level-1)*90;}
 let careerWeekCheckAt=0;function ensureCareerWeek(force=false){const now=Date.now();if(!force&&now-careerWeekCheckAt<15000)return;careerWeekCheckAt=now;if(!economy.career)economy.career=freshCareer();const week=currentCareerWeekKey();if(economy.career.weekKey!==week){economy.career.weekKey=week;economy.career.weekly={battles:0,wins:0,catches:0,rareCatches:0,discoveries:0,quests:0};economy.career.claimed=[];economy.career.lastNotice='새로운 주간 도전이 시작됐습니다.';}}
-function careerAddXP(amount){const cdata=economy.career,gain=Math.max(0,Math.floor(Number(amount)||0));if(!gain)return 0;cdata.xp+=gain;cdata.totalXp+=gain;let levels=0,bonus=0;while(cdata.level<50&&cdata.xp>=careerXPForNext(cdata.level)){cdata.xp-=careerXPForNext(cdata.level);cdata.level++;levels++;const reward=50+cdata.level*15;economy.coins+=reward;bonus+=reward;}if(cdata.level>=50)cdata.xp=0;if(levels)cdata.lastNotice=`레벨 ${cdata.level} 달성! 레벨 보상 +${bonus.toLocaleString('ko-KR')}J`;return levels;}
+function careerAddXP(amount){const cdata=economy.career,gain=Math.max(0,Math.floor(Number(amount)||0));if(!gain)return 0;cdata.xp+=gain;cdata.totalXp+=gain;let levels=0,bonus=0;while(cdata.level<50&&cdata.xp>=careerXPForNext(cdata.level)){cdata.xp-=careerXPForNext(cdata.level);cdata.level++;levels++;const reward=40+cdata.level*12;economy.coins+=reward;bonus+=reward;}if(cdata.level>=50)cdata.xp=0;if(levels)cdata.lastNotice=`레벨 ${cdata.level} 달성! 레벨 보상 +${bonus.toLocaleString('ko-KR')}J`;return levels;}
 function careerTrack(stat,amount=1,xp=0){ensureCareerWeek();if(!(stat in economy.career.weekly))return;const n=Math.max(0,Math.floor(Number(amount)||0));economy.career.weekly[stat]=Math.min(9999,economy.career.weekly[stat]+n);economy.career.totalStats[stat]=Math.min(999999,economy.career.totalStats[stat]+n);if(xp>0)careerAddXP(xp);}
 function careerGoalProgress(def){ensureCareerWeek();return Math.min(def.target,Math.max(0,Number(economy.career.weekly[def.stat])||0));}
 function careerMasteryNeed(level){return 120+Math.max(0,level-1)*70;}
@@ -499,10 +492,14 @@ function randomFishWeight(fish){const zone=fishingZoneById(fish.zone);const base
 function updateFishing(dt){if(!['fishingMap','fishingGame'].includes(scene))return;fishingAnim+=dt;if(scene==='fishingMap'){let dx=(fishingJoystick.x||0)+(fishingKeys.right?1:0)-(fishingKeys.left?1:0),dy=(fishingJoystick.y||0)+(fishingKeys.down?1:0)-(fishingKeys.up?1:0);const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag;}if(mag>.06){const speed=165;let nx=fishingPlayer.x+dx*speed*dt,ny=fishingPlayer.y+dy*speed*dt;nx=Math.max(46,Math.min(914,nx));ny=Math.max(92,Math.min(482,ny));const water=((nx-520)/205)**2+((ny-276)/132)**2;const questNpcGap=Math.hypot(nx-283,ny-267),shopNpcGap=Math.hypot(nx-900,ny-382);if(water>.94&&questNpcGap>48&&shopNpcGap>52){fishingPlayer.x=nx;fishingPlayer.y=ny;}fishingPlayer.dir=dx<-.08?-1:dx>.08?1:fishingPlayer.dir;fishingPlayer.walk+=dt*9;}else fishingPlayer.walk*=.88;}else if(fishingMini?.phase==='play'){const fish=fishingFishById(fishingMini.fishId),style=fishingRarityStyle[fish.rarity],m=fishingMini;const direction=fishingReelDirection+(fishingKeys.up?-1:0)+(fishingKeys.down?1:0);m.barPos=Math.max(style.bar/2,Math.min(1-style.bar/2,m.barPos+direction*.72*dt));m.changeTimer-=dt;if(m.changeTimer<=0){const turn=(Math.random()<.52?1:-1);m.fishVel=Math.sign(m.fishVel||turn)*style.speed*(.65+Math.random()*.78)*turn;m.changeTimer=.55+Math.random()*(fish.rarity==='전설'?.5:1.05);}m.fishPos+=m.fishVel*dt;if(m.fishPos<.025){m.fishPos=.025;m.fishVel=Math.abs(m.fishVel)*(.72+Math.random()*.5);}if(m.fishPos>.975){m.fishPos=.975;m.fishVel=-Math.abs(m.fishVel)*(.72+Math.random()*.5);}const inside=Math.abs(m.fishPos-m.barPos)<style.bar*.5+.035;if(inside)m.progress=Math.min(1,m.progress+dt*style.gain);else m.progress=Math.max(0,m.progress-dt*style.loss);m.elapsed+=dt;if(m.progress<=0){fishingCatchFail();return;}if(inside&&Math.random()<dt*5){m.particles.push({x:480+(Math.random()-.5)*65,y:120+m.fishPos*292,v:18+Math.random()*28,life:.45+Math.random()*.4});}m.particles=m.particles.filter(p=>p.life>0);for(const p of m.particles){p.life-=dt;p.y-=p.v*dt;}if(m.progress>=1)fishingCatchSuccess();}}
 function fishingCatchSuccess(){if(!fishingMini||fishingMini.phase!=='play')return;const fish=fishingFishById(fishingMini.fishId);const data=economy.fishing;const isNewDiscovery=!data.discovered[fish.id];if(!data.caught[fish.id])data.caught[fish.id]=0;data.caught[fish.id]++;data.discovered[fish.id]=true;const weight=fishingMini.catchWeight||randomFishWeight(fish);data.bestWeight[fish.id]=Math.max(Number(data.bestWeight[fish.id])||0,weight);data.totalCaught=(Number(data.totalCaught)||0)+1;careerTrack('catches',1,12);if(fish.rarity!=='일반')careerTrack('rareCatches',1,22);if(isNewDiscovery)careerTrack('discoveries',1,35);fishingMini.phase='caught';fishingMini.finalWeight=weight;saveEconomy();fishingReelDirection=0;playSfx('button');}
 function fishingCatchFail(){if(!fishingMini||fishingMini.phase!=='play')return;fishingMini.progress=0;fishingMini.phase='failed';fishingReelDirection=0;fishingKeys.up=false;fishingKeys.down=false;playSfx('button');}
-function fishingRarityTotal(rarity){return fishingFishCatalog.filter(f=>f.rarity===rarity).reduce((sum,f)=>sum+f.price*fishingCount(f.id),0);}
+const FISH_SELL_RATE=.9;
+const FISH_QUEST_REWARD_RATE=2.5;
+function fishingSellCoinValue(fish){return Math.max(1,Math.floor((Number(fish?.price)||0)*FISH_SELL_RATE));}
+function fishingQuestCoinReward(fish){return Math.max(1,Math.floor((Number(fish?.price)||0)*FISH_QUEST_REWARD_RATE));}
+function fishingRarityTotal(rarity){return fishingFishCatalog.filter(f=>f.rarity===rarity).reduce((sum,f)=>sum+fishingSellCoinValue(f)*fishingCount(f.id),0);}
 function fishingRarityCount(rarity){return fishingFishCatalog.filter(f=>f.rarity===rarity).reduce((sum,f)=>sum+fishingCount(f.id),0);}
-function fishingSellRarity(rarity){let amount=0,qty=0;const q=fishingQuestRecord(fishingZoneId),reserve=q.accepted?q.targetId:'';for(const fish of fishingFishCatalog){if(fish.rarity!==rarity)continue;const n=Math.max(0,fishingCount(fish.id)-(fish.id===reserve?1:0));if(n>0){amount+=n*fish.price;qty+=n;economy.fishing.caught[fish.id]=Math.max(0,fishingCount(fish.id)-n);}}if(!qty){fishingShopMessage=reserve&&fishingFishById(reserve)?.rarity===rarity?'의뢰 물고기는 한 마리 남겨 두었습니다.':'판매할 물고기가 없습니다.';return;}economy.coins+=amount;saveEconomy();fishingShopMessage=`${qty}마리 판매 완료 · +${amount.toLocaleString('ko-KR')}J`;playSfx('button');}
-function fishingSellAll(){let amount=0,qty=0;const q=fishingQuestRecord(fishingZoneId),reserve=q.accepted?q.targetId:'';for(const fish of fishingFishCatalog){const n=Math.max(0,fishingCount(fish.id)-(fish.id===reserve?1:0));if(n>0){amount+=n*fish.price;qty+=n;economy.fishing.caught[fish.id]=Math.max(0,fishingCount(fish.id)-n);}}if(!qty){fishingShopMessage=reserve&&fishingCount(reserve)>0?'의뢰 물고기는 한 마리 남겨 두었습니다.':'판매할 물고기가 없습니다.';return;}economy.coins+=amount;saveEconomy();fishingShopMessage=`전체 ${qty}마리 판매 완료 · +${amount.toLocaleString('ko-KR')}J`;playSfx('button');}
+function fishingSellRarity(rarity){let amount=0,qty=0;const q=fishingQuestRecord(fishingZoneId),reserve=q.accepted?q.targetId:'';for(const fish of fishingFishCatalog){if(fish.rarity!==rarity)continue;const n=Math.max(0,fishingCount(fish.id)-(fish.id===reserve?1:0));if(n>0){amount+=n*fishingSellCoinValue(fish);qty+=n;economy.fishing.caught[fish.id]=Math.max(0,fishingCount(fish.id)-n);}}if(!qty){fishingShopMessage=reserve&&fishingFishById(reserve)?.rarity===rarity?'의뢰 물고기는 한 마리 남겨 두었습니다.':'판매할 물고기가 없습니다.';return;}economy.coins+=amount;saveEconomy();fishingShopMessage=`${qty}마리 판매 완료 · +${amount.toLocaleString('ko-KR')}J`;playSfx('button');}
+function fishingSellAll(){let amount=0,qty=0;const q=fishingQuestRecord(fishingZoneId),reserve=q.accepted?q.targetId:'';for(const fish of fishingFishCatalog){const n=Math.max(0,fishingCount(fish.id)-(fish.id===reserve?1:0));if(n>0){amount+=n*fishingSellCoinValue(fish);qty+=n;economy.fishing.caught[fish.id]=Math.max(0,fishingCount(fish.id)-n);}}if(!qty){fishingShopMessage=reserve&&fishingCount(reserve)>0?'의뢰 물고기는 한 마리 남겨 두었습니다.':'판매할 물고기가 없습니다.';return;}economy.coins+=amount;saveEconomy();fishingShopMessage=`전체 ${qty}마리 판매 완료 · +${amount.toLocaleString('ko-KR')}J`;playSfx('button');}
 function fishingQuestRandomTarget(zoneId,excludeId=''){
  const options=fishingFishCatalog.filter(f=>f.zone===zoneId&&f.id!==excludeId);
  const pool=options.length?options:fishingFishCatalog.filter(f=>f.zone===zoneId);
@@ -537,7 +534,7 @@ function fishingQuestAction(){
  if(!q.accepted){q.accepted=true;saveEconomy();fishingShopMessage=`${fish.name} 의뢰를 수락했습니다.`;scene='fishingMap';playSfx('button');return;}
  if(fishingCount(fish.id)<1){scene='fishingMap';fishingShopMessage=`${fish.name}을(를) 한 마리 잡아 오세요.`;return;}
  economy.fishing.caught[fish.id]=Math.max(0,fishingCount(fish.id)-1);
- const reward=fish.price*3;economy.coins+=reward;q.completed++;careerTrack('quests',1,55);q.lastTargetId=fish.id;q.lastReward=reward;q.targetId=fishingQuestRandomTarget(fishingZoneId,fish.id);
+ const reward=fishingQuestCoinReward(fish);economy.coins+=reward;q.completed++;careerTrack('quests',1,55);q.lastTargetId=fish.id;q.lastReward=reward;q.targetId=fishingQuestRandomTarget(fishingZoneId,fish.id);
  const nextCompleted=Math.min(FISHING_QUEST_LIMIT,quota.completed+1),reachedLimit=nextCompleted>=FISHING_QUEST_LIMIT;
  const sharedQuota=economy.fishing.questQuota||(economy.fishing.questQuota={completed:0,cooldownUntil:0});
  sharedQuota.completed=nextCompleted;
@@ -697,7 +694,7 @@ function fishingDrawGame(){
    g.fillStyle='rgba(3,12,22,.78)';rr(115,128,730,338,20);g.fill();
    const style2=fishingRarityStyle[fish.rarity];g.shadowColor=style2.color;g.shadowBlur=12;fishingDrawFish(fish,480,250,190,105,fishingAnim,1);g.shadowBlur=0;
    txt(fish.rarity,480,151,14,style2.color,'center',950);txt(fish.name,480,333,29,'#fff','center',950);
-   txt(`무게 ${m.finalWeight.toFixed(2)} kg  ·  판매 가격 ${fish.price.toLocaleString('ko-KR')}J`,480,366,15,'#e8d9a7','center',800);
+   txt(`무게 ${m.finalWeight.toFixed(2)} kg  ·  판매 가격 ${fishingSellCoinValue(fish).toLocaleString('ko-KR')}J`,480,366,15,'#e8d9a7','center',800);
    txt(`도감에 등록 완료 · 현재 ${fishingCount(fish.id)}마리`,480,397,12,'#b5d0df','center',650);
    fishingDrawButton(370,421,220,36,'계속 낚시하기','#28745f','#a4e9cc',16);
  }
@@ -748,8 +745,8 @@ function fishingDrawQuestDialog(){
  const known=fishingFishKnown(fish),initials=fish?fishingChoseong(fish.name):'';
  const line=paused?'의뢰를 모두 완료했네. 잠시 쉬었다가 10분 후 다시 찾아오게.':ready?'좋아! 의뢰한 물고기를 가져왔군. 전달해 주게.':known?`이번 의뢰 물고기는 ${fish.name}이네. 한 마리 잡아다 주겠나?`:`이번 의뢰 물고기 이름은 초성만 알려주겠네. 실루엣을 보고 찾아오게.`;
  txt(line,480,300,17,'#e7edf1','center',800);
- if(fish){g.fillStyle='rgba(29,48,64,.96)';rr(300,320,360,86,12);g.fill();g.strokeStyle=known?fishingRarityStyle[fish.rarity].color:'#72838d';g.lineWidth=1.5;rr(300,320,360,86,12);g.stroke();fishingDrawFish(fish,365,362,82,47,fishingAnim,1,!known);if(known){txt(`${fish.name} · ${fish.rarity}`,430,350,14,fishingRarityStyle[fish.rarity].color,'left',900);txt(`기본 판매가 ${fish.price.toLocaleString('ko-KR')}J  →  의뢰 보상 ${(fish.price*3).toLocaleString('ko-KR')}J`,430,376,12,'#f4e1b5','left',800);}else{txt(initials,430,352,18,'#e6edf0','left',950);txt(`의뢰 보상 ${(fish.price*3).toLocaleString('ko-KR')}J`,430,376,12,'#f4e1b5','left',800);}txt(`현재 보유 ${have}마리`,430,394,11,'#b9cbd5','left',650);}
- const actionLabel=paused?'의뢰 재충전 대기 중':ready?`물고기 전달하기 · +${(fish.price*3).toLocaleString('ko-KR')}J`:q.accepted?'낚시터로 돌아가기':'의뢰 수락하기';
+ if(fish){g.fillStyle='rgba(29,48,64,.96)';rr(300,320,360,86,12);g.fill();g.strokeStyle=known?fishingRarityStyle[fish.rarity].color:'#72838d';g.lineWidth=1.5;rr(300,320,360,86,12);g.stroke();fishingDrawFish(fish,365,362,82,47,fishingAnim,1,!known);if(known){txt(`${fish.name} · ${fish.rarity}`,430,350,14,fishingRarityStyle[fish.rarity].color,'left',900);txt(`일반 판매 ${fishingSellCoinValue(fish).toLocaleString('ko-KR')}J  →  의뢰 보상 ${fishingQuestCoinReward(fish).toLocaleString('ko-KR')}J`,430,376,12,'#f4e1b5','left',800);}else{txt(initials,430,352,18,'#e6edf0','left',950);txt(`의뢰 보상 ${fishingQuestCoinReward(fish).toLocaleString('ko-KR')}J`,430,376,12,'#f4e1b5','left',800);}txt(`현재 보유 ${have}마리`,430,394,11,'#b9cbd5','left',650);}
+ const actionLabel=paused?'의뢰 재충전 대기 중':ready?`물고기 전달하기 · +${fishingQuestCoinReward(fish).toLocaleString('ko-KR')}J`:q.accepted?'낚시터로 돌아가기':'의뢰 수락하기';
  fishingDrawButton(245,424,470,42,actionLabel,paused?'#4a5058':ready?'#246c57':'#31556e',paused?'#89939b':ready?'#a8edc9':'#a8d7ee',17);
  txt('일반 물고기 판매는 호수 건너편 FISH SHOP 점원에게 맡겨 주세요.',480,493,12,'#b8d2d8','center',700);
  txt(`이 낚시터 의뢰 성공 ${q.completed}회 · 전체 의뢰는 5마리 완료 후 10분 재충전`,480,524,11,'#b5c8d4','center',650);
@@ -1323,7 +1320,7 @@ function end(w){
  lastCoinReward=0;
  if(gameMode==='direct'){
    ensureDailyReset(true);economy.daily.games++;economy.totalGames=(Number(economy.totalGames)||0)+1;careerTrack('battles',1,40);careerTrackMastery(F[0]?.i??chosen,w===F[0]);
-   if(w===F[0]){economy.daily.wins++;economy.totalWins=(Number(economy.totalWins)||0)+1;economy.coins+=100;lastCoinReward=100;careerTrack('wins',1,60);}
+   if(w===F[0]){economy.daily.wins++;economy.totalWins=(Number(economy.totalWins)||0)+1;economy.coins+=80;lastCoinReward=80;careerTrack('wins',1,60);}
    saveEconomy();
  }
  scene='ending';endingTimer=2;controls.hidden=true;
