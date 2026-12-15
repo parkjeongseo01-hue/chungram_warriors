@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v143 · Stage 5 Integration Preview</title>
+<title>청람 워리어즈 v145 · 송시율 일반 공격 피해 조정</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -103,10 +103,16 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 #twoControls .two-side{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
 #twoControls .two-side.right{align-items:flex-end}
 #twoControls .two-label{font-size:12px;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}
-#twoControls .two-buttons{display:flex;flex-direction:column;gap:9px}
-#twoControls button{width:62px;height:62px;min-width:62px}
+#twoControls .two-buttons{display:grid;grid-template-columns:repeat(2,62px);grid-template-areas:"attack dash" "defend special";gap:8px}
+#twoControls button{width:62px;height:62px;min-width:62px;touch-action:none;user-select:none;-webkit-user-select:none}
 #twoControls button svg{width:27px;height:27px}
-@media(max-width:600px){#twoControls{padding:0 10px;bottom:max(12px,env(safe-area-inset-bottom))}#twoControls button{width:56px;height:56px;min-width:56px}#twoControls .two-buttons{gap:7px}}
+#p1a,#p2a{grid-area:attack}#p1dash,#p2dash{grid-area:dash}#p1d,#p2d{grid-area:defend}#p1s,#p2s{grid-area:special}
+#twoControls.online-host{justify-content:flex-start}
+#twoControls.online-guest{justify-content:flex-end}
+#twoControls.online-host .two-side.left{align-items:flex-start}
+#twoControls.online-guest .two-side.right{align-items:flex-end}
+@media(max-width:600px){#twoControls{padding:0 12px;bottom:max(12px,env(safe-area-inset-bottom))}#twoControls .two-buttons{grid-template-columns:repeat(2,54px);gap:6px}#twoControls button{width:54px;height:54px;min-width:54px}#twoControls button svg{width:24px;height:24px}}
+@media(max-height:500px) and (orientation:landscape){#hint{display:none!important}#twoControls{bottom:max(8px,env(safe-area-inset-bottom))}}
 
 #twoControls button{position:relative;overflow:hidden}
 #twoControls .two-cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:50%;background:rgba(5,12,22,.78);color:#fff;font-size:17px;font-weight:900;text-shadow:0 2px 4px #000;pointer-events:none}
@@ -324,7 +330,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
   </div>
  </div>
 </div>
-<div id="hint">J 일반 공격 · K 방어 · L 특수공격 · Shift 대시 (대시는 일반 공격만 회피, 특수 공격은 방어로 차단)</div>
+<div id="hint">일반 공격 · 방어 · 특수 공격 · 대시 (대시는 일반 공격만 회피, 특수 공격은 방어로 차단)</div>
 <div id="onlinePanel" hidden>
  <div class="online-panel-title">ONLINE MATCH</div>
  <h2>온라인 대전</h2>
@@ -412,26 +418,30 @@ document.addEventListener('wheel',ev=>{
  if(ev.ctrlKey||ev.metaKey)ev.preventDefault();
 },{passive:false,capture:true});
 
-const arena={x:480,y:292,rx:400,ry:205},names=['박정서','문진우','최마래','정주환','김민성','이승용','최중호'],colors=['#38bd73','#438df0','#ffd52a','#f47b35','#858b95','#a66bea','#292d35'];
+const arena={x:480,y:292,rx:400,ry:205},names=['박정서','문진우','최마래','정주환','김민성','이승용','최중호','송시율'],colors=['#38bd73','#438df0','#ffd52a','#f47b35','#858b95','#a66bea','#292d35','#f1f3f7'];
 // 캐릭터별 기본 능력치
-const stats=[{hp:125,atk:86,def:90,spd:70},{hp:100,atk:80,def:65,spd:90},{hp:110,atk:78,def:65,spd:104},{hp:125,atk:94,def:88,spd:48},{hp:132,atk:108,def:84,spd:84},{hp:130,atk:82,def:85,spd:45},{hp:112,atk:128,def:42,spd:78}];
+// 송시율은 평균권 능력치와 직접 조준형 정밀 찌르기를 사용한다.
+const stats=[{hp:125,atk:86,def:90,spd:70},{hp:100,atk:80,def:65,spd:90},{hp:110,atk:78,def:65,spd:104},{hp:125,atk:94,def:88,spd:48},{hp:132,atk:108,def:84,spd:84},{hp:130,atk:82,def:85,spd:45},{hp:112,atk:128,def:42,spd:78},{hp:112,atk:88,def:72,spd:78}];
+const attackStatText=i=>String(stats[i]?.atk??0);
 let scene='title',chosen=0,selectedOpponent=null,aiDifficulty='hard',F=[],last=0,vsTime=0,result='',effects=[],shake=0,hitStop=0,screenFlash=0;
 let healingItem=null,healingItemRespawn=0;
 let titleScroll=0,selectScroll=0,twoSelectScroll=0,simSelectScroll=0,rosterScroll=0,codexScroll=0,dragScroll=null,suppressNextClick=false;
 let gameMode='direct',simFirst=null,simSecond=null,twoFirst=null,twoSecond=null;
 let onlinePeer=null,onlineConn=null,onlineRole=null,onlineCode='',onlineChosen=null,onlineHostPick=null,onlineGuestPick=null,onlineSelectScroll=0,onlineSendAccumulator=0,onlineStateSequence=0,onlineLastAppliedSequence=0,onlineShuttingDown=false;
+let onlineRemoteTargets=[null,null];
 let simulationSpeed=1;
 let simulationSpeedOpen=false;
-const majors=['생명과학','생명공학','약학','경영','컴퓨터공학','화학공학','경영'];
-const weaponNames=['DNA 연구봉','유전자 편집 링 장치','캡슐 배턴','성장 전략 케이스','전투용 해킹 컴퓨터','삼각 플라스크','만년필'];
+const majors=['생명과학','생명공학','약학','경제','컴퓨터공학','화학공학','경영','정치외교학과'];
+const weaponNames=['DNA 연구봉','유전자 편집 링 장치','캡슐 배턴','성장 전략 케이스','전투용 해킹 컴퓨터','삼각 플라스크','만년필','백은 레이피어'];
 const characterLore=[
  '생명체의 구조와 기능을 분석하는 과학형 전투원. DNA 낙하 기술로 넓은 범위에 생물학적 충격을 준다.',
  '생명과학 지식을 실제 기술로 구현하는 공학형 전투원. 유전자 편집 에너지로 정밀한 특수 공격을 펼친다.',
  '약물과 생체 반응을 연상시키는 빠른 기동형 전투원. 아드레날린 대시 후 연속 공격을 이어 간다.',
- '자원 배분과 전략적 판단을 상징하는 중량형 전투원. 에너지를 충전해 강력한 빔을 발사한다.',
+ '경제적 자원 배분과 시장 전략을 상징하는 중량형 전투원. 에너지를 충전해 강력한 빔을 발사한다.',
  '상대의 전투 시스템을 분석하고 해킹하는 지능형 전투원. 3초 해킹에 성공하면 해킹 충격으로 소량의 피해를 주고, 상대의 방어 기능을 3.2초간 차단한다.',
  '화학 반응과 시약을 다루는 묵직한 화학공학 전투원. 삼각 플라스크를 휘두르고, 빨간 회복 포션과 보라색 피해 포션 중 하나를 무작위로 사용한다.',
- '공격에 집중한 경영학 전투원. 검은 정장과 만년필을 사용하며, 가장 먼 경기장 가장자리로 순간 이동해 지폐를 장전하고 연속 발사한다.'
+ '공격에 집중한 경영학 전투원. 검은 정장과 만년필을 사용하며, 가장 먼 경기장 가장자리로 순간 이동해 지폐를 장전하고 연속 발사한다.',
+ '정교한 조작과 거리 감각으로 전투의 흐름을 만드는 컨트롤형 전투원. 백은 레이피어를 사용하며, 방향을 직접 조준해 길고 좁은 직사각형 범위에 정밀하게 찌른다.'
 ];
 const banknoteTypes=[
  {value:50000,label:'',stamp:'',damage:27,color:'#f4d34f',dark:'#9c7620',light:'#fff0a3'},
@@ -464,13 +474,13 @@ const titleScrollMax=()=>Math.max(0,350+(names.length-1)*55-622);
 let matchHistory=[];
 try{matchHistory=JSON.parse(localStorage.getItem('cwMatchHistory')||'[]');if(!Array.isArray(matchHistory))matchHistory=[];}catch(e){matchHistory=[];}
 
-// J코인 경제 시스템: v104 저장 키는 유지해 기존 보유 코인과 구매 기록을 보존한다. v142부터 신규 수급량을 완만하게 낮춘다.
+// J코인 경제 시스템: v104 저장 키 유지. 기존 보유 코인은 보존하고 v143부터 신규 수급량을 대폭 낮춘다.
 const ECONOMY_KEY='cwEconomySave_v104';
 const dailyMissionDefs=[
- {id:'play1',title:'첫 전투 완료',stat:'games',target:1,reward:75},
- {id:'win1',title:'첫 승리 달성',stat:'wins',target:1,reward:125},
- {id:'play3',title:'전투 3회 플레이',stat:'games',target:3,reward:150},
- {id:'win3',title:'오늘의 3승 달성',stat:'wins',target:3,reward:250}
+ {id:'play1',title:'첫 전투 완료',stat:'games',target:1,reward:10},
+ {id:'win1',title:'첫 승리 달성',stat:'wins',target:1,reward:15},
+ {id:'play3',title:'전투 3회 플레이',stat:'games',target:3,reward:20},
+ {id:'win3',title:'오늘의 3승 달성',stat:'wins',target:3,reward:35}
 ];
 const todayKey=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 function currentCareerWeekKey(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -485,7 +495,7 @@ function normalizeCareer(saved){
  c.claimed=Array.isArray(c.claimed)?c.claimed.filter(v=>typeof v==='string'):[];
  c.lastNotice=typeof c.lastNotice==='string'?c.lastNotice:'';
  c.mastery=c.mastery&&typeof c.mastery==='object'?c.mastery:{};
- for(let i=0;i<7;i++){const m=c.mastery[i]&&typeof c.mastery[i]==='object'?c.mastery[i]:{};c.mastery[i]={level:Math.max(1,Math.min(10,Math.floor(Number(m.level)||1))),xp:Math.max(0,Math.floor(Number(m.xp)||0)),totalXp:Math.max(0,Math.floor(Number(m.totalXp)||0)),games:Math.max(0,Math.floor(Number(m.games)||0)),wins:Math.max(0,Math.floor(Number(m.wins)||0))};}
+ for(let i=0;i<names.length;i++){const m=c.mastery[i]&&typeof c.mastery[i]==='object'?c.mastery[i]:{};c.mastery[i]={level:Math.max(1,Math.min(10,Math.floor(Number(m.level)||1))),xp:Math.max(0,Math.floor(Number(m.xp)||0)),totalXp:Math.max(0,Math.floor(Number(m.totalXp)||0)),games:Math.max(0,Math.floor(Number(m.games)||0)),wins:Math.max(0,Math.floor(Number(m.wins)||0))};}
  c.seasonClaims=Array.isArray(c.seasonClaims)?[...new Set(c.seasonClaims.filter(v=>typeof v==='string'))]:[];
  c.unlockedTitles=Array.isArray(c.unlockedTitles)?[...new Set(c.unlockedTitles.filter(v=>typeof v==='string'))]:[];
  c.achievements=Array.isArray(c.achievements)?[...new Set(c.achievements.filter(v=>typeof v==='string'))]:[];
@@ -493,64 +503,64 @@ function normalizeCareer(saved){
  c.rankedMatches=Math.max(0,Math.floor(Number(c.rankedMatches)||0));c.rankedWins=Math.max(0,Math.floor(Number(c.rankedWins)||0));
  return c;
 }
-const freshCompetitive=()=>({version:1,season:'S01',totalMatches:0,totalWins:0,totalLosses:0,lastResult:null,history:[],characters:Array.from({length:7},()=>({trophies:0,bestTrophies:0,wins:0,losses:0,matches:0}))});
+const freshCompetitive=()=>({version:1,season:'S01',totalMatches:0,totalWins:0,totalLosses:0,lastResult:null,history:[],characters:Array.from({length:names.length},()=>({trophies:0,bestTrophies:0,wins:0,losses:0,matches:0}))});
 function normalizeCompetitive(saved){
  const fresh=freshCompetitive(),src=saved&&typeof saved==='object'?saved:{};
  const incoming=Array.isArray(src.characters)?src.characters:[];
- const characters=Array.from({length:7},(_,i)=>{
+ const characters=Array.from({length:names.length},(_,i)=>{
   const v=incoming[i]&&typeof incoming[i]==='object'?incoming[i]:{};
   const trophies=Math.max(0,Math.min(99999,Math.floor(Number(v.trophies)||0)));
   return {trophies,bestTrophies:Math.max(trophies,Math.min(99999,Math.floor(Number(v.bestTrophies)||0))),wins:Math.max(0,Math.floor(Number(v.wins)||0)),losses:Math.max(0,Math.floor(Number(v.losses)||0)),matches:Math.max(0,Math.floor(Number(v.matches)||0))};
  });
  const cleanResult=v=>{
   if(!v||typeof v!=='object')return null;
-  const ci=Math.max(0,Math.min(6,Math.floor(Number(v.characterIndex)||0)));
-  const oi=Math.max(0,Math.min(6,Math.floor(Number(v.opponentIndex)||0)));
+  const ci=Math.max(0,Math.min(names.length-1,Math.floor(Number(v.characterIndex)||0)));
+  const oi=Math.max(0,Math.min(names.length-1,Math.floor(Number(v.opponentIndex)||0)));
   const before=Math.max(0,Math.floor(Number(v.before)||0)),after=Math.max(0,Math.floor(Number(v.after)||0));
   return {timestamp:typeof v.timestamp==='string'?v.timestamp:'',characterIndex:ci,opponentIndex:oi,won:!!v.won,before,after,change:after-before,difficulty:['easy','normal','hard','hardcore'].includes(v.difficulty)?v.difficulty:'normal'};
  };
  return {version:1,season:'S01',totalMatches:Math.max(0,Math.floor(Number(src.totalMatches)||0)),totalWins:Math.max(0,Math.floor(Number(src.totalWins)||0)),totalLosses:Math.max(0,Math.floor(Number(src.totalLosses)||0)),lastResult:cleanResult(src.lastResult),history:Array.isArray(src.history)?src.history.slice(0,30).map(cleanResult).filter(Boolean):[],characters};
 }
 function freshAnalysisBucket(){return {matches:0,wins:0,losses:0,durationMs:0,normalAttempts:0,normalHits:0,specialUses:0,defendUses:0,blocks:0,dashUses:0,dashDodges:0,damageDealt:0,damageTaken:0,gradePoints:0};}
-function freshMatchAnalysis(){return {version:1,totals:freshAnalysisBucket(),characters:Array.from({length:7},()=>freshAnalysisBucket()),history:[],last:null};}
+function freshMatchAnalysis(){return {version:1,totals:freshAnalysisBucket(),characters:Array.from({length:names.length},()=>freshAnalysisBucket()),history:[],last:null};}
 function normalizeAnalysisBucket(v){const f=freshAnalysisBucket(),o={...f,...(v&&typeof v==='object'?v:{})};for(const k of Object.keys(f))o[k]=Math.max(0,Math.floor(Number(o[k])||0));return o;}
 function normalizeMatchRecord(v){
  if(!v||typeof v!=='object')return null;
- const ci=Math.max(0,Math.min(6,Math.floor(Number(v.characterIndex)||0))),oi=Math.max(0,Math.min(6,Math.floor(Number(v.opponentIndex)||0)));
+ const ci=Math.max(0,Math.min(names.length-1,Math.floor(Number(v.characterIndex)||0))),oi=Math.max(0,Math.min(names.length-1,Math.floor(Number(v.opponentIndex)||0)));
  const attempts=Math.max(0,Math.floor(Number(v.normalAttempts)||0)),hits=Math.max(0,Math.min(attempts,Math.floor(Number(v.normalHits)||0)));
  const grade=['S','A','B','C','D'].includes(v.grade)?v.grade:'D';
  return {timestamp:typeof v.timestamp==='string'?v.timestamp:'',mode:v.mode==='ranked'?'ranked':'practice',characterIndex:ci,opponentIndex:oi,won:!!v.won,durationMs:Math.max(0,Math.floor(Number(v.durationMs)||0)),normalAttempts:attempts,normalHits:hits,normalAccuracy:attempts?Math.round(hits/attempts*100):0,specialUses:Math.max(0,Math.floor(Number(v.specialUses)||0)),defendUses:Math.max(0,Math.floor(Number(v.defendUses)||0)),blocks:Math.max(0,Math.floor(Number(v.blocks)||0)),dashUses:Math.max(0,Math.floor(Number(v.dashUses)||0)),dashDodges:Math.max(0,Math.floor(Number(v.dashDodges)||0)),damageDealt:Math.max(0,Math.floor(Number(v.damageDealt)||0)),damageTaken:Math.max(0,Math.floor(Number(v.damageTaken)||0)),grade,score:Math.max(0,Math.min(100,Math.floor(Number(v.score)||0))),trophyChange:Math.floor(Number(v.trophyChange)||0)};
 }
-function normalizeMatchAnalysis(saved){const f=freshMatchAnalysis(),src=saved&&typeof saved==='object'?saved:{};return {version:1,totals:normalizeAnalysisBucket(src.totals),characters:Array.from({length:7},(_,i)=>normalizeAnalysisBucket(src.characters?.[i])),history:Array.isArray(src.history)?src.history.slice(0,30).map(normalizeMatchRecord).filter(Boolean):[],last:normalizeMatchRecord(src.last)};}
-const freshEconomy=()=>({version:2,coins:500,daily:{date:todayKey(),games:0,wins:0,claimed:[]},ownedItems:[],equippedItem:null,equippedCosmetics:{hat:null,aura:null},redeemedCodes:[],totalWins:0,totalGames:0,career:freshCareer(),competitive:freshCompetitive(),matchAnalysis:freshMatchAnalysis(),fishing:{unlockedZones:['beginner'],caught:{},discovered:{},bestWeight:{},totalCaught:0,quests:{},questQuota:{completed:0,cooldownUntil:0}}});
+function normalizeMatchAnalysis(saved){const f=freshMatchAnalysis(),src=saved&&typeof saved==='object'?saved:{};return {version:1,totals:normalizeAnalysisBucket(src.totals),characters:Array.from({length:names.length},(_,i)=>normalizeAnalysisBucket(src.characters?.[i])),history:Array.isArray(src.history)?src.history.slice(0,30).map(normalizeMatchRecord).filter(Boolean):[],last:normalizeMatchRecord(src.last)};}
+const freshEconomy=()=>({version:2,coins:100,daily:{date:todayKey(),games:0,wins:0,claimed:[]},ownedItems:[],equippedItem:null,equippedCosmetics:{hat:null,aura:null},redeemedCodes:[],totalWins:0,totalGames:0,career:freshCareer(),competitive:freshCompetitive(),matchAnalysis:freshMatchAnalysis(),fishing:{unlockedZones:['beginner'],caught:{},discovered:{},bestWeight:{},totalCaught:0,quests:{},questQuota:{completed:0,cooldownUntil:0}}});
 const careerGoalDefs=[
- {id:'weekly_battles',stat:'battles',title:'훈련을 멈추지 마',desc:'전투 5회 완료',target:5,xp:130,coins:100},
- {id:'weekly_wins',stat:'wins',title:'승리의 증명',desc:'전투에서 3회 승리',target:3,xp:200,coins:160},
- {id:'weekly_catches',stat:'catches',title:'호수 탐험가',desc:'물고기 10마리 포획',target:10,xp:150,coins:110},
- {id:'weekly_rare',stat:'rareCatches',title:'희귀 수집가',desc:'희귀도 희귀 이상 3마리 포획',target:3,xp:220,coins:180},
- {id:'weekly_discoveries',stat:'discoveries',title:'새로운 발견',desc:'새로운 물고기 3종 발견',target:3,xp:180,coins:145},
- {id:'weekly_quests',stat:'quests',title:'의뢰 해결사',desc:'낚시 의뢰 2회 완료',target:2,xp:200,coins:185}
+ {id:'weekly_battles',stat:'battles',title:'훈련을 멈추지 마',desc:'전투 5회 완료',target:5,xp:130,coins:20},
+ {id:'weekly_wins',stat:'wins',title:'승리의 증명',desc:'전투에서 3회 승리',target:3,xp:200,coins:25},
+ {id:'weekly_catches',stat:'catches',title:'호수 탐험가',desc:'물고기 10마리 포획',target:10,xp:150,coins:15},
+ {id:'weekly_rare',stat:'rareCatches',title:'희귀 수집가',desc:'희귀도 희귀 이상 3마리 포획',target:3,xp:220,coins:25},
+ {id:'weekly_discoveries',stat:'discoveries',title:'새로운 발견',desc:'새로운 물고기 3종 발견',target:3,xp:180,coins:15},
+ {id:'weekly_quests',stat:'quests',title:'의뢰 해결사',desc:'낚시 의뢰 2회 완료',target:2,xp:200,coins:20}
 ];
 function careerXPForNext(level){return 260+Math.max(0,level-1)*90;}
 let careerWeekCheckAt=0;function ensureCareerWeek(force=false){const now=Date.now();if(!force&&now-careerWeekCheckAt<15000)return;careerWeekCheckAt=now;if(!economy.career)economy.career=freshCareer();const week=currentCareerWeekKey();if(economy.career.weekKey!==week){economy.career.weekKey=week;economy.career.weekly={battles:0,wins:0,catches:0,rareCatches:0,discoveries:0,quests:0};economy.career.claimed=[];economy.career.lastNotice='새로운 주간 도전이 시작됐습니다.';}}
-function careerAddXP(amount){const cdata=economy.career,gain=Math.max(0,Math.floor(Number(amount)||0));if(!gain)return 0;cdata.xp+=gain;cdata.totalXp+=gain;let levels=0,bonus=0;while(cdata.level<50&&cdata.xp>=careerXPForNext(cdata.level)){cdata.xp-=careerXPForNext(cdata.level);cdata.level++;levels++;const reward=40+cdata.level*12;economy.coins+=reward;bonus+=reward;}if(cdata.level>=50)cdata.xp=0;if(levels)cdata.lastNotice=`레벨 ${cdata.level} 달성! 레벨 보상 +${bonus.toLocaleString('ko-KR')}J`;return levels;}
+function careerAddXP(amount){const cdata=economy.career,gain=Math.max(0,Math.floor(Number(amount)||0));if(!gain)return 0;cdata.xp+=gain;cdata.totalXp+=gain;let levels=0,bonus=0;while(cdata.level<50&&cdata.xp>=careerXPForNext(cdata.level)){cdata.xp-=careerXPForNext(cdata.level);cdata.level++;levels++;const reward=3+cdata.level;economy.coins+=reward;bonus+=reward;}if(cdata.level>=50)cdata.xp=0;if(levels)cdata.lastNotice=`레벨 ${cdata.level} 달성! 레벨 보상 +${bonus.toLocaleString('ko-KR')}J`;return levels;}
 function careerTrack(stat,amount=1,xp=0){ensureCareerWeek();if(!(stat in economy.career.weekly))return;const n=Math.max(0,Math.floor(Number(amount)||0));economy.career.weekly[stat]=Math.min(9999,economy.career.weekly[stat]+n);economy.career.totalStats[stat]=Math.min(999999,economy.career.totalStats[stat]+n);if(xp>0)careerAddXP(xp);}
 function careerGoalProgress(def){ensureCareerWeek();return Math.min(def.target,Math.max(0,Number(economy.career.weekly[def.stat])||0));}
 function careerMasteryNeed(level){return 120+Math.max(0,level-1)*70;}
-function careerTrackMastery(index,won){const id=Math.max(0,Math.min(6,Math.floor(Number(index)||0)));const all=economy.career.mastery;if(!all[id])all[id]={level:1,xp:0,totalXp:0,games:0,wins:0};const m=all[id];m.games++;if(won)m.wins++;const gain=won?90:45;m.xp+=gain;m.totalXp+=gain;while(m.level<10&&m.xp>=careerMasteryNeed(m.level)){m.xp-=careerMasteryNeed(m.level);m.level++;}if(m.level>=10)m.xp=0;}
+function careerTrackMastery(index,won){const id=Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)));const all=economy.career.mastery;if(!all[id])all[id]={level:1,xp:0,totalXp:0,games:0,wins:0};const m=all[id];m.games++;if(won)m.wins++;const gain=won?90:45;m.xp+=gain;m.totalXp+=gain;while(m.level<10&&m.xp>=careerMasteryNeed(m.level)){m.xp-=careerMasteryNeed(m.level);m.level++;}if(m.level>=10)m.xp=0;}
 function claimCareerGoal(index){ensureCareerWeek();const def=careerGoalDefs[index];if(!def||economy.career.claimed.includes(def.id)||careerGoalProgress(def)<def.target)return false;economy.career.claimed.push(def.id);economy.coins+=def.coins;careerAddXP(def.xp);economy.career.lastNotice=`${def.title} 완료! +${def.coins}J · +${def.xp} XP`;saveEconomy();playSfx('button');return true;}
 
 const seasonRewardDefs=[
  {id:'s02',level:2,kind:'title',value:'신입 도전자',label:'신입 도전자 칭호'},
- {id:'s05',level:5,kind:'coins',value:250,label:'250 J 코인'},
+ {id:'s05',level:5,kind:'coins',value:30,label:'30 J 코인'},
  {id:'s08',level:8,kind:'title',value:'전략가',label:'전략가 칭호'},
- {id:'s10',level:10,kind:'coins',value:400,label:'400 J 코인'},
+ {id:'s10',level:10,kind:'coins',value:50,label:'50 J 코인'},
  {id:'s15',level:15,kind:'title',value:'숙련된 전사',label:'숙련된 전사 칭호'},
- {id:'s20',level:20,kind:'coins',value:700,label:'700 J 코인'},
+ {id:'s20',level:20,kind:'coins',value:75,label:'75 J 코인'},
  {id:'s25',level:25,kind:'title',value:'정예 전사',label:'정예 전사 칭호'},
- {id:'s30',level:30,kind:'coins',value:1000,label:'1,000 J 코인'},
+ {id:'s30',level:30,kind:'coins',value:100,label:'100 J 코인'},
  {id:'s35',level:35,kind:'title',value:'청람 챔피언',label:'청람 챔피언 칭호'},
- {id:'s40',level:40,kind:'coins',value:1500,label:'1,500 J 코인'},
+ {id:'s40',level:40,kind:'coins',value:150,label:'150 J 코인'},
  {id:'s45',level:45,kind:'title',value:'전설의 전사',label:'전설의 전사 칭호'},
  {id:'s50',level:50,kind:'title',value:'시즌 마스터',label:'시즌 마스터 칭호'}
 ];
@@ -655,10 +665,10 @@ function randomFishWeight(fish){const zone=fishingZoneById(fish.zone);const base
 function updateFishing(dt){if(!['fishingMap','fishingGame'].includes(scene))return;fishingAnim+=dt;if(scene==='fishingMap'){let dx=(fishingJoystick.x||0)+(fishingKeys.right?1:0)-(fishingKeys.left?1:0),dy=(fishingJoystick.y||0)+(fishingKeys.down?1:0)-(fishingKeys.up?1:0);const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag;}if(mag>.06){const speed=165;let nx=fishingPlayer.x+dx*speed*dt,ny=fishingPlayer.y+dy*speed*dt;nx=Math.max(46,Math.min(914,nx));ny=Math.max(92,Math.min(482,ny));const water=((nx-520)/205)**2+((ny-276)/132)**2;const questNpcGap=Math.hypot(nx-283,ny-267),shopNpcGap=Math.hypot(nx-900,ny-382);if(water>.94&&questNpcGap>48&&shopNpcGap>52){fishingPlayer.x=nx;fishingPlayer.y=ny;}fishingPlayer.dir=dx<-.08?-1:dx>.08?1:fishingPlayer.dir;fishingPlayer.walk+=dt*9;}else fishingPlayer.walk*=.88;}else if(fishingMini?.phase==='play'){const fish=fishingFishById(fishingMini.fishId),style=fishingRarityStyle[fish.rarity],m=fishingMini;const direction=fishingReelDirection+(fishingKeys.up?-1:0)+(fishingKeys.down?1:0);m.barPos=Math.max(style.bar/2,Math.min(1-style.bar/2,m.barPos+direction*.72*dt));m.changeTimer-=dt;if(m.changeTimer<=0){const turn=(Math.random()<.52?1:-1);m.fishVel=Math.sign(m.fishVel||turn)*style.speed*(.65+Math.random()*.78)*turn;m.changeTimer=.55+Math.random()*(fish.rarity==='전설'?.5:1.05);}m.fishPos+=m.fishVel*dt;if(m.fishPos<.025){m.fishPos=.025;m.fishVel=Math.abs(m.fishVel)*(.72+Math.random()*.5);}if(m.fishPos>.975){m.fishPos=.975;m.fishVel=-Math.abs(m.fishVel)*(.72+Math.random()*.5);}const inside=Math.abs(m.fishPos-m.barPos)<style.bar*.5+.035;if(inside)m.progress=Math.min(1,m.progress+dt*style.gain);else m.progress=Math.max(0,m.progress-dt*style.loss);m.elapsed+=dt;if(m.progress<=0){fishingCatchFail();return;}if(inside&&Math.random()<dt*5){m.particles.push({x:480+(Math.random()-.5)*65,y:120+m.fishPos*292,v:18+Math.random()*28,life:.45+Math.random()*.4});}m.particles=m.particles.filter(p=>p.life>0);for(const p of m.particles){p.life-=dt;p.y-=p.v*dt;}if(m.progress>=1)fishingCatchSuccess();}}
 function fishingCatchSuccess(){if(!fishingMini||fishingMini.phase!=='play')return;const fish=fishingFishById(fishingMini.fishId);const data=economy.fishing;const isNewDiscovery=!data.discovered[fish.id];if(!data.caught[fish.id])data.caught[fish.id]=0;data.caught[fish.id]++;data.discovered[fish.id]=true;const weight=fishingMini.catchWeight||randomFishWeight(fish);data.bestWeight[fish.id]=Math.max(Number(data.bestWeight[fish.id])||0,weight);data.totalCaught=(Number(data.totalCaught)||0)+1;careerTrack('catches',1,12);if(fish.rarity!=='일반')careerTrack('rareCatches',1,22);if(isNewDiscovery)careerTrack('discoveries',1,35);fishingMini.phase='caught';fishingMini.finalWeight=weight;saveEconomy();fishingReelDirection=0;playSfx('button');}
 function fishingCatchFail(){if(!fishingMini||fishingMini.phase!=='play')return;fishingMini.progress=0;fishingMini.phase='failed';fishingReelDirection=0;fishingKeys.up=false;fishingKeys.down=false;playSfx('button');}
-const FISH_SELL_RATE=.9;
-const FISH_QUEST_REWARD_RATE=2.5;
+const FISH_SELL_RATE=.50;
+const FISH_QUEST_REWARD_CAP=5000;
 function fishingSellCoinValue(fish){return Math.max(1,Math.floor((Number(fish?.price)||0)*FISH_SELL_RATE));}
-function fishingQuestCoinReward(fish){return Math.max(1,Math.floor((Number(fish?.price)||0)*FISH_QUEST_REWARD_RATE));}
+function fishingQuestCoinReward(fish){const price=Math.max(0,Number(fish?.price)||0),rate=fish?.rarity==='일반'?1.5:(fish?.rarity==='희귀'?1.8:(fish?.rarity==='영웅'?1.9:2.0));const sale=fishingSellCoinValue(fish);return Math.max(sale+1,Math.min(FISH_QUEST_REWARD_CAP,Math.floor(price*rate)));}
 function fishingRarityTotal(rarity){return fishingFishCatalog.filter(f=>f.rarity===rarity).reduce((sum,f)=>sum+fishingSellCoinValue(f)*fishingCount(f.id),0);}
 function fishingRarityCount(rarity){return fishingFishCatalog.filter(f=>f.rarity===rarity).reduce((sum,f)=>sum+fishingCount(f.id),0);}
 function fishingSellRarity(rarity){let amount=0,qty=0;const q=fishingQuestRecord(fishingZoneId),reserve=q.accepted?q.targetId:'';for(const fish of fishingFishCatalog){if(fish.rarity!==rarity)continue;const n=Math.max(0,fishingCount(fish.id)-(fish.id===reserve?1:0));if(n>0){amount+=n*fishingSellCoinValue(fish);qty+=n;economy.fishing.caught[fish.id]=Math.max(0,fishingCount(fish.id)-n);}}if(!qty){fishingShopMessage=reserve&&fishingFishById(reserve)?.rarity===rarity?'의뢰 물고기는 한 마리 남겨 두었습니다.':'판매할 물고기가 없습니다.';return;}economy.coins+=amount;saveEconomy();fishingShopMessage=`${qty}마리 판매 완료 · +${amount.toLocaleString('ko-KR')}J`;playSfx('button');}
@@ -1010,7 +1020,7 @@ const COMPETITIVE_LEAGUES=[
  {id:'master',name:'마스터',min:500,max:99999,color:'#c59aff'}
 ];
 function competitiveLeague(trophies){const t=Math.max(0,Number(trophies)||0);return COMPETITIVE_LEAGUES.find(q=>t>=q.min&&t<=q.max)||COMPETITIVE_LEAGUES[5];}
-function competitiveRecord(index){return economy.competitive.characters[Math.max(0,Math.min(6,Math.floor(Number(index)||0)))];}
+function competitiveRecord(index){return economy.competitive.characters[Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)))];}
 function drawTrophyIcon(x,y,size,color='#e8c46a',glow=false){
  // Custom canvas trophy mark. Drawn from paths so it looks consistent on iPad/Samsung.
  const k=size/40;
@@ -1051,7 +1061,7 @@ function rankedDifficultyFor(index){
  return 'hardcore';
 }
 function beginRankedMatch(index=chosen){
- chosen=Math.max(0,Math.min(6,Math.floor(Number(index)||0)));
+ chosen=Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)));
  gameMode='ranked';aiDifficulty=rankedDifficultyFor(chosen);simulationSpeed=1;simulationSpeedOpen=false;
  const recent=economy.competitive.history.filter(m=>m.characterIndex===chosen).slice(0,2).map(m=>m.opponentIndex);
  let candidates=names.map((_,i)=>i).filter(i=>i!==chosen&&!recent.includes(i));
@@ -1230,8 +1240,12 @@ function playSfx(type,index=0){
      tone(52,.42,'sine',.32,0,28);noiseBurst(.18,.18,700,.12);tone(110,.24,'sawtooth',.16,.16,38);
    }else if(index===4){ // 김민성: 디지털 해킹 펄스
      tone(75,.22,'square',.16,0,36);noiseBurst(.13,.14,3600);tone(540,.06,'square',.07,.08,120);
-   }else{ // 이승용: 유리·시약 포션
+   }else if(index===5){ // 이승용: 유리·시약 포션
      tone(58,.24,'sine',.24,0,30);noiseBurst(.20,.20,1800);tone(260,.12,'triangle',.10,.08,75);
+   }else if(index===6){ // 최중호: 지폐 장전의 묵직한 기계음
+     tone(58,.24,'sine',.24,0,30);noiseBurst(.20,.20,1800);tone(260,.12,'triangle',.10,.08,75);
+   }else if(index===7){ // 송시율: 정밀 레이피어 찌르기
+     tone(620,.075,'triangle',.11,0,1850);noiseBurst(.11,.13,5200,.012);tone(1180,.08,'sine',.08,.045,360);
    }
    break;
   case 'potionThrow':
@@ -1332,11 +1346,13 @@ function drawHealingItem(){
  g.restore();
 }
 
-function fighter(i,x,y,player,opponentIndex=null){let s=stats[i];return {i,name:names[i],color:colors[i],x,y,r:18,hp:s.hp,max:s.hp,atk:s.atk,def:s.def,spd:s.spd,player,
-atk:s.atk,wx:x,wy:y,wt:0,range:30,facing:player?0:Math.PI,aim:player?0:Math.PI,attackAnim:0,attackKind:'attack',prep:null,dnaCharge:0,guard:0,cdA:0,cdD:0,cdS:0,cdDash:0,evadeTimer:0,evadeVx:0,evadeVy:0,dashSide:Math.random()<.5?1:-1,aiDashChecked:false,flash:0,warning:0,knock:0,nx:0,ny:0,fallen:false,fallProgress:0,damage:'',damageT:0,aiState:'idle',aiTimer:rand(.5,1.1),aiType:'attack',aiDefendChecked:false,aiDodge:0,aiSide:Math.random()<.5?-1:1,aiDecision:0,powerCharge:0,powerWave:null,hackCharge:0,hackLock:0,hackTarget:null,cashBurst:null,aiBillGuardTarget:null,hcMemory:{attack:0,special:0,guard:0,approach:0,retreat:0},hcObserveTimer:.2,hcLastDistance:null,hcReactTimer:0,hcPlanTimer:0,hcPlan:'pressure'};}
+function fighter(i,x,y,player,opponentIndex=null){let s=stats[i];return {i,name:names[i],color:colors[i],x,y,r:18,hp:s.hp,max:s.hp,atk:s.atk,def:s.def,spd:s.spd,oneHitKO:!!s.oneHitKO,player,
+atk:s.atk,wx:x,wy:y,wt:0,range:30,facing:player?0:Math.PI,aim:player?0:Math.PI,attackAnim:0,attackKind:'attack',prep:null,siyulAim:null,siyulStabProgress:0,dnaCharge:0,turnLock:0,guard:0,cdA:0,cdD:0,cdS:0,cdDash:0,evadeTimer:0,evadeVx:0,evadeVy:0,dashSide:Math.random()<.5?1:-1,aiDashChecked:false,flash:0,warning:0,knock:0,nx:0,ny:0,fallen:false,fallProgress:0,damage:'',damageT:0,aiState:'idle',aiTimer:rand(.5,1.1),aiType:'attack',aiDefendChecked:false,aiDodge:0,aiSide:Math.random()<.5?-1:1,aiDecision:0,powerCharge:0,powerWave:null,hackCharge:0,hackLock:0,hackTarget:null,cashBurst:null,aiBillGuardTarget:null,hcMemory:{attack:0,special:0,guard:0,approach:0,retreat:0},hcObserveTimer:.2,hcLastDistance:null,hcReactTimer:0,hcPlanTimer:0,hcPlan:'pressure'};}
 function begin(rematch=false,opponent=null){
  effects=[];projectiles=[];shake=0;hitStop=0;screenFlash=0;
  resetHealingItem();
+ // Keep the roster index as the single source of truth: index 7 is 송시율.
+ chosen=Number.isInteger(chosen)&&chosen>=0&&chosen<names.length?chosen:0;
  const candidates=names.map((_,i)=>i).filter(i=>i!==chosen);
  // 직접 선택한 상대를 우선 적용하고, 재대결은 직전 상대를 유지한다.
  const other=(opponent!==null&&candidates.includes(opponent))?opponent:
@@ -1382,8 +1398,8 @@ function resetOnlineSession(){
  onlineShuttingDown=true;
  try{if(onlineConn)onlineConn.close();}catch(_){}
  try{if(onlinePeer)onlinePeer.destroy();}catch(_){}
- onlinePeer=null;onlineConn=null;onlineRole=null;onlineCode='';onlineChosen=null;onlineHostPick=null;onlineGuestPick=null;onlineSendAccumulator=0;onlineStateSequence=0;onlineLastAppliedSequence=0;
- if(twoControls)twoControls.classList.remove('online-host','online-guest');
+ onlinePeer=null;onlineConn=null;onlineRole=null;onlineCode='';onlineChosen=null;onlineHostPick=null;onlineGuestPick=null;onlineSendAccumulator=0;onlineStateSequence=0;onlineLastAppliedSequence=0;onlineRemoteTargets=[null,null];
+  if(twoControls)twoControls.classList.remove('online-host','online-guest');
  onlineShuttingDown=false;
 }
 function openOnlineLobby(){
@@ -1416,6 +1432,8 @@ function acceptOnlineConnection(conn,role){
      }else if(data.kind==='input'){
        if(!['attack','special','defend','dash'].includes(data.action))return;
        if(data.phase==='press'){if(data.action==='defend')defend(1);else if(data.action==='dash')startDash(F[1],F[0],'player');else prepare(data.action,1);}
+       else if(data.phase==='aim'&&data.action==='special'){setSiyulAimAngle(F[1],data.angle);}
+       else if(data.phase==='cancel'&&data.action==='special'){cancelSiyulAim(F[1]);}
        else if(data.phase==='release'&&data.action!=='defend'&&data.action!=='dash')release(data.action,1);
      }else if(data.kind==='rematch'){
        if(onlineChosen!==null&&onlineGuestPick!==null)beginOnlineBattle(onlineChosen,onlineGuestPick);
@@ -1505,18 +1523,30 @@ function packOnlineState(){
    delete o.aiBillGuardTarget;
    return o;
  });
- const shots=projectiles.map(p=>{const o={...p};o.__targetIndex=F.indexOf(p.target);o.__ownerIndex=F.indexOf(p.owner);delete o.target;delete o.owner;return o;});
- const fx=effects.map(e=>{const o={...e};o.__ownerIndex=F.indexOf(e.owner);delete o.owner;return o;});
- return {kind:'state',sequence:++onlineStateSequence,scene,vsTime,endingTimer,result,fighters,shots,fx,shake,hitStop,screenFlash,healingItem:healingItem?{...healingItem}:null,healingItemRespawn};
+ const shots=projectiles.filter(p=>p.life>0).slice(-20).map(p=>{const o={...p};o.__targetIndex=F.indexOf(p.target);o.__ownerIndex=F.indexOf(p.owner);delete o.target;delete o.owner;return o;});
+ const fx=effects.filter(e=>e.vx===undefined&&e.vy===undefined).slice(-16).map(e=>{const o={...e};o.__ownerIndex=F.indexOf(e.owner);delete o.owner;return o;});
+ return {kind:'state',sequence:++onlineStateSequence,sentAt:Date.now(),scene,vsTime,endingTimer,result,fighters,shots,fx,shake,hitStop,screenFlash,healingItem:healingItem?{...healingItem}:null,healingItemRespawn};
 }
 function sendOnlineState(){
  if(onlineRole!=='host'||!onlineConn?.open)return;
+ const channel=onlineConn.dataChannel;
+ if(channel&&Number(channel.bufferedAmount||0)>160000)return;
  try{onlineConn.send(packOnlineState());}catch(_){onlineStatus('상태 전송이 지연되고 있습니다. 네트워크를 확인하세요.');}
 }
 function applyOnlineState(packet){
  if(!packet||packet.sequence<=onlineLastAppliedSequence)return;
  onlineLastAppliedSequence=packet.sequence;
- F=Array.isArray(packet.fighters)?packet.fighters:[];
+ const incoming=Array.isArray(packet.fighters)?packet.fighters:[];
+ const previous=F.slice();
+ F=incoming.map((snapshot,i)=>{
+   const current=previous[i];
+   if(!current){onlineRemoteTargets[i]={x:snapshot.x,y:snapshot.y,aim:snapshot.aim,facing:snapshot.facing};return snapshot;}
+   const oldX=current.x,oldY=current.y;
+   Object.assign(current,snapshot);
+   onlineRemoteTargets[i]={x:snapshot.x,y:snapshot.y,aim:snapshot.aim,facing:snapshot.facing};
+   current.x=oldX;current.y=oldY;
+   return current;
+ });
  const shots=Array.isArray(packet.shots)?packet.shots:[];
  shots.forEach(p=>{p.target=p.__targetIndex>=0?F[p.__targetIndex]:null;p.owner=p.__ownerIndex>=0?F[p.__ownerIndex]:null;delete p.__targetIndex;delete p.__ownerIndex;});projectiles=shots;
  F.forEach(f=>{
@@ -1527,17 +1557,32 @@ function applyOnlineState(packet){
  scene=packet.scene;vsTime=packet.vsTime||0;endingTimer=packet.endingTimer||0;result=packet.result||'';shake=packet.shake||0;hitStop=packet.hitStop||0;screenFlash=packet.screenFlash||0;
  healingItem=packet.healingItem?{...packet.healingItem}:null;healingItemRespawn=packet.healingItemRespawn||0;
  gameMode='online';controls.hidden=true;
- if(scene==='battle'||scene==='ending'){
-   twoControls.style.display='flex';twoControls.classList.add('online-guest');twoControls.classList.remove('online-host');
- }else twoControls.style.display='none';
+ if(scene==='battle'||scene==='ending'){twoControls.style.display='flex';twoControls.classList.add('online-guest');twoControls.classList.remove('online-host');}
+ else twoControls.style.display='none';
 }
-function onlineInput(action,phase,index){
+function updateOnlineGuestVisuals(dt){
+ if(gameMode!=='online'||onlineRole!=='guest')return;
+ const blend=1-Math.exp(-Math.max(0,dt)*20);
+ F.forEach((f,i)=>{
+   const target=onlineRemoteTargets[i];if(!f||!target)return;
+   const distance=Math.hypot(target.x-f.x,target.y-f.y);
+   if(distance>180){f.x=target.x;f.y=target.y;}
+   else{f.x+=(target.x-f.x)*blend;f.y+=(target.y-f.y)*blend;}
+   if(Number.isFinite(target.aim))f.aim+=Math.atan2(Math.sin(target.aim-f.aim),Math.cos(target.aim-f.aim))*blend;
+   if(Number.isFinite(target.facing))f.facing+=Math.atan2(Math.sin(target.facing-f.facing),Math.cos(target.facing-f.facing))*blend;
+ });
+ updateEffects(dt);screenFlash=Math.max(0,screenFlash-dt*1.8);shake=Math.max(0,shake-dt*24);
+}
+function onlineInput(action,phase,index,angle=null){
  if(gameMode!=='online'){
+   if(phase==='cancel'&&action==='special'){cancelSiyulAim(F[index]);return;}
+   if(phase==='aim'&&action==='special'){setSiyulAimAngle(F[index],angle);return;}
    if(phase==='press'){
      if(action==='defend')defend(index);
      else if(action==='dash')startDash(F[index],F[1-index],'player');
      else prepare(action,index);
-   }else if(phase==='release'&&action!=='defend'&&action!=='dash')release(action,index);
+   }else if(phase==='aim'&&action==='special'){setSiyulAimAngle(F[index],angle);}
+   else if(phase==='release'&&action!=='defend'&&action!=='dash')release(action,index);
    return;
  }
  if(onlineRole==='host'&&index===0){
@@ -1545,9 +1590,11 @@ function onlineInput(action,phase,index){
      if(action==='defend')defend(0);
      else if(action==='dash')startDash(F[0],F[1],'player');
      else prepare(action,0);
-   }else if(phase==='release'&&action!=='defend'&&action!=='dash')release(action,0);
+   }else if(phase==='aim'&&action==='special'){setSiyulAimAngle(F[0],angle);}
+   else if(phase==='cancel'&&action==='special'){cancelSiyulAim(F[0]);}
+   else if(phase==='release'&&action!=='defend'&&action!=='dash')release(action,0);
  }else if(onlineRole==='guest'&&index===1&&onlineConn?.open){
-   onlineConn.send({kind:'input',action,phase});
+   onlineConn.send({kind:'input',action,phase,...(Number.isFinite(angle)?{angle}: {})});
  }
 }
 function finishOnlineLobby(){
@@ -1568,7 +1615,7 @@ function end(w){
    ensureDailyReset(true);economy.daily.games++;economy.totalGames=(Number(economy.totalGames)||0)+1;
    const ranked=gameMode==='ranked',won=w===F[0];
    careerTrack('battles',1,ranked?60:40);careerTrackMastery(F[0]?.i??chosen,won);
-   if(won){economy.daily.wins++;economy.totalWins=(Number(economy.totalWins)||0)+1;economy.coins+=80;lastCoinReward=80;careerTrack('wins',1,ranked?80:60);}
+   if(won){economy.daily.wins++;economy.totalWins=(Number(economy.totalWins)||0)+1;economy.coins+=12;lastCoinReward=12;careerTrack('wins',1,ranked?80:60);}
    recordCareerMatch(won,ranked,F[0]?.i??chosen);
    if(ranked)applyCompetitiveResult(w);
    finalizeMatchAnalysis(w);
@@ -1577,6 +1624,74 @@ function end(w){
  }
  scene='ending';endingTimer=2;controls.hidden=true;
  result=gameMode==='simulation'?`${w.name} 승리`:(gameMode==='online'?((onlineRole==='host'?(w===F[0]):(w===F[1]))?'VICTORY':'DEFEAT'):(w.player?'VICTORY':'DEFEAT'));
+}
+function setSiyulAimAngle(f,angle){
+ if(!f||f.i!==7||f.prep!=='special'||!Number.isFinite(angle))return false;
+ f.siyulAim=f.siyulAim||{active:true,angle};f.siyulAim.active=true;f.siyulAim.angle=angle;
+ f.aim=angle;f.facing=angle;f.turnLock=.08;return true;
+}
+function cancelSiyulAim(f){
+ if(!f||f.i!==7||f.prep!=='special')return false;
+ f.prep=null;f.siyulAim=null;f.turnLock=0;
+ return true;
+}
+// 송시율 AI는 상대의 현재 위치뿐 아니라 직전 프레임의 실제 이동도 반영해 찌르기 방향을 예측한다.
+function predictSiyulAimAngle(a,b,leadTime=.12){
+ if(!a||!b)return 0;
+ let vx=Number.isFinite(b.motionVx)?b.motionVx:0;
+ let vy=Number.isFinite(b.motionVy)?b.motionVy:0;
+ if((b.evadeTimer||0)>0){vx=b.evadeVx||0;vy=b.evadeVy||0;}
+ else if((b.knock||0)>0){vx=b.nx||0;vy=b.ny||0;}
+ const cap=Math.max(150,(b.spd||0)*1.9);
+ vx=clamp(vx,-cap,cap);vy=clamp(vy,-cap,cap);
+ const t=clamp(Number.isFinite(leadTime)?leadTime:.12,0,.38);
+ return Math.atan2((b.y+vy*t)-a.y,(b.x+vx*t)-a.x);
+}
+function siyulRectangleHit(a,b,angle){
+ const dx=b.x-a.x,dy=b.y-a.y,ux=Math.cos(angle),uy=Math.sin(angle);
+ const along=dx*ux+dy*uy,side=Math.abs(-dx*uy+dy*ux);
+ const start=a.r*.85,length=144,halfWidth=9;
+ const nearestAlong=clamp(along,start,start+length);
+ const nearestSide=Math.max(0,side-halfWidth);
+ return Math.hypot(along-nearestAlong,nearestSide)<=b.r;
+}
+function executeSiyulStrike(a,b,angle){
+ if(!a||!b||a.i!==7||a.fallen||b.fallen||a.knock>0||a.cdS>0)return false;
+ const ang=Number.isFinite(angle)?angle:(Number.isFinite(a.siyulAim?.angle)?a.siyulAim.angle:angleTo(a,b));
+ a.prep=null;a.siyulAim=null;a.cdS=9;a.aim=ang;a.facing=ang;a.attackKind='special';a.attackAnim=.40;a.flash=.52;a.turnLock=.26;
+ playSfx('special',7);
+ const ux=Math.cos(ang),uy=Math.sin(ang);
+ const sx=a.x+ux*(a.r+8),sy=a.y+uy*(a.r+8);
+ effects.push({x:sx,y:sy,slash:1,life:.34,max:.34,color:'#f4f8ff',size:76,angle:ang});
+ effects.push({x:a.x+ux*75,y:a.y+uy*75,siyulStreak:1,life:.26,max:.26,angle:ang,size:150});
+ const hit=!b.fallen&&siyulRectangleHit(a,b,ang);
+ if(hit){
+   const along=clamp((b.x-a.x)*ux+(b.y-a.y)*uy,a.r*.85,a.r*.85+144);
+   const ix=a.x+ux*along,iy=a.y+uy*along;
+   if(b.guard>0){
+     recordCombatBlock(b);b.guard=0;b.damage='BLOCK!';b.damageT=.72;playSfx('shieldBreak',b.i);
+     effects.push({x:b.x,y:b.y,shieldBreak:1,life:.62,max:.62,size:50});
+     addBurst(ix,iy,'#dceaff',30,270);
+     effects.push({x:ix,y:iy,ring:1,life:.52,max:.52,color:'#e5efff',size:95});
+     shake=Math.max(shake,9);hitStop=Math.max(hitStop,.07);screenFlash=Math.max(screenFlash,.12);
+   }else{
+     // Rectangle interior uses one uniform damage value; no center/edge damage tiers.
+     const dmg=Math.max(5,Math.round(a.atk*.40*(1-b.def/270)));
+     recordCombatDamage(a,b,dmg);b.hp=Math.max(0,b.hp-dmg);playSfx('damage',b.i);b.damage='-'+dmg;b.damageT=1.0;
+     b.nx=ux*205;b.ny=uy*205;b.knock=.36;b.flash=.22;
+     // Distinctive silver-white critical-style impact; visual only, not a damage multiplier.
+     effects.push({x:ix,y:iy,siyulImpact:1,life:.62,max:.62,size:112});
+     effects.push({x:ix,y:iy,ring:1,life:.62,max:.62,color:'#edf4ff',size:122});
+     effects.push({x:ix,y:iy,star:1,life:.34,max:.34,color:'#ffffff',size:48});
+     addBurst(ix,iy,'#e7efff',40,330);addBurst(ix,iy,'#bfcde5',18,210);
+     shake=Math.max(shake,13);hitStop=Math.max(hitStop,.12);screenFlash=Math.max(screenFlash,.20);
+     if(b.hp<=0)b.fallen=true;
+   }
+ }else{
+   // Miss still has a crisp blade sweep, but no damage or forced movement.
+   addBurst(sx+ux*22,sy+uy*22,'#dce8fa',8,105);
+ }
+ return hit;
 }
 function prepare(type,index=0){
  if(scene!=='battle')return;
@@ -1590,11 +1705,14 @@ function prepare(type,index=0){
  if(type==='special'&&p.i===3){p.powerCharge=0;}
  if(type==='special'&&p.i===4){p.hackCharge=0;p.hackTarget=F[1-index]||null;}
  if(type==='special'&&p.i===6){startBanknoteBurst(p,F[1-index]);}
+ if(type==='special'&&p.i===7){const target=F[1-index]||p;const toward=angleTo(p,target);const away=toward+Math.PI;p.siyulAim={active:true,angle:away};p.aim=away;p.facing=away;p.turnLock=.12;playSfx('special',p.i);}
 }
 function release(type,index=0){
  if(scene!=='battle')return;
  let p=F[index],e=F[1-index];if(!p||!e)return;
  if(p.prep!==type)return;
+ // 송시율은 버튼을 누른 채 방향을 조준하고 손을 떼면 즉시 찌른다.
+ if(type==='special'&&p.i===7){executeSiyulStrike(p,e,p.siyulAim?.angle);return;}
  if(type==='special'&&p.i===0){
    // Before the 3-second mark, releasing cancels the skill without cooldown.
    if(p.dnaCharge<3){p.prep=null;p.dnaCharge=0;}
@@ -1735,9 +1853,11 @@ function attack(a,b,type){
        shake=Math.max(shake,special?8:5);hitStop=Math.max(hitStop,.055);screenFlash=Math.max(screenFlash,.11);
      }
    }else{
-     const dmg=Math.max(4,Math.round(a.atk*(special?.37:.23)*(1-b.def/270)));
-     recordCombatDamage(a,b,dmg);b.hp=Math.max(0,b.hp-dmg);playSfx('damage',b.i);b.damage='-'+dmg;b.damageT=.9;
-     const power=(special?225:155)*(a.atk/80);
+     const instantKO=!!a.oneHitKO&&!special;
+     const siyulBasicAttackScale=(!special&&a.i===7)?0.85:1; // 송시율 일반 공격 피해량 15% 감소
+     const dmg=instantKO?Math.max(1,b.hp):Math.max(4,Math.round(a.atk*(special?.37:.23)*(1-b.def/270)*siyulBasicAttackScale));
+     recordCombatDamage(a,b,dmg);b.hp=Math.max(0,b.hp-dmg);playSfx('damage',b.i);b.damage=instantKO?'ONE HIT!':'-'+dmg;b.damageT=.9;
+     const power=instantKO?155:(special?225:155)*(a.atk/80);
      b.nx=Math.cos(ang)*power;b.ny=Math.sin(ang)*power;b.knock=special?.43:.32;
      b.flash=.18;
      if(special&&a.i===1){
@@ -1919,7 +2039,7 @@ function banknoteOnCourse(p,f){if(!p||!f||p.hit||p.life<=0)return false;const dx
 function chooseIncomingBanknote(f){const q=projectiles.filter(p=>p.banknote&&p.target===f&&p.noteValue>=10000&&p.willHit&&banknoteOnCourse(p,f));q.sort((a,b)=>b.noteValue-a.noteValue);return q[0]||null;}
 
 function launchCapitalWave(a,b){
- if(!a||!b||a.fallen||b.fallen||a.knock>0||b.fallen)return false;
+ if(!a||!b||a.fallen||b.fallen)return false;
  const ang=angleTo(a,b),dx=Math.cos(ang),dy=Math.sin(ang);
  const range=rayArenaDistance(a.x,a.y,dx,dy);
  const baseDamage=Math.max(4,Math.round(a.atk*.30*(1-b.def/270)));
@@ -2017,11 +2137,39 @@ function startDash(f,e,source='player'){
  tone(245,.075,'triangle',.12,0,590);
  return true;
 }
-function bind(btn,type){btn.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');prepare(type)});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,e=>{e.preventDefault();release(type)}));}
-bind(A,'attack');bind(S,'special');D.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');defend()});Dash.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');startDash(F[0],F[1],'player')});
+let siyulPointer=null;
+function dispatchControl(action,phase,index,angle=null){onlineInput(action,phase,index,angle);}
+function startSiyulPointer(index,e,btn){
+ siyulPointer={pointerId:e.pointerId,index,startX:e.clientX,startY:e.clientY,angle:(F[index]?.siyulAim?.angle??F[index]?.aim??0),moved:false};
+ try{btn?.setPointerCapture?.(e.pointerId);}catch(_){}
+}
+function moveSiyulPointer(e){
+ if(!siyulPointer||siyulPointer.pointerId!==e.pointerId)return;
+ const dx=e.clientX-siyulPointer.startX,dy=e.clientY-siyulPointer.startY,dist=Math.hypot(dx,dy);
+ if(dist>=9){siyulPointer.moved=true;siyulPointer.angle=Math.atan2(dy,dx);dispatchControl('special','aim',siyulPointer.index,siyulPointer.angle);}
+ e.preventDefault();
+}
+function finishSiyulPointer(e){
+ if(!siyulPointer||siyulPointer.pointerId!==e.pointerId)return;
+ const index=siyulPointer.index;siyulPointer=null;dispatchControl('special','release',index);
+}
+function cancelSiyulPointer(e){
+ if(!siyulPointer||siyulPointer.pointerId!==e.pointerId)return;
+ const index=siyulPointer.index;siyulPointer=null;dispatchControl('special','cancel',index);
+}
+window.addEventListener('pointermove',moveSiyulPointer,{passive:false});
+window.addEventListener('pointerup',finishSiyulPointer);
+window.addEventListener('pointercancel',cancelSiyulPointer);
+function bind(btn,type){btn.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');prepare(type)});['pointerup','pointercancel'].forEach(ev=>btn.addEventListener(ev,e=>{e.preventDefault();release(type)}));}
+bind(A,'attack');
+S.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');if(F[0]?.i===7){dispatchControl('special','press',0);startSiyulPointer(0,e,S);}else dispatchControl('special','press',0);});
+S.addEventListener('pointerup',e=>{e.preventDefault();if(siyulPointer&&siyulPointer.pointerId===e.pointerId)finishSiyulPointer(e);else if(F[0]?.i!==7)dispatchControl('special','release',0);});
+S.addEventListener('pointercancel',e=>{e.preventDefault();if(siyulPointer&&siyulPointer.pointerId===e.pointerId)cancelSiyulPointer(e);else if(F[0]?.i!==7)dispatchControl('special','release',0);});
+D.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');defend()});Dash.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');startDash(F[0],F[1],'player')});
 twoButtons.forEach(({el,type,index})=>{
- el.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');onlineInput(type,'press',index);});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();if(type!=='defend'&&type!=='dash')onlineInput(type,'release',index);}));
+ el.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');if(type==='special'&&F[index]?.i===7){dispatchControl(type,'press',index);startSiyulPointer(index,e,el);}else dispatchControl(type,'press',index);});
+ el.addEventListener('pointerup',e=>{e.preventDefault();if(type==='defend'||type==='dash')return;if(siyulPointer&&siyulPointer.pointerId===e.pointerId)finishSiyulPointer(e);else dispatchControl(type,'release',index);});
+ el.addEventListener('pointercancel',e=>{e.preventDefault();if(type==='defend'||type==='dash')return;if(siyulPointer&&siyulPointer.pointerId===e.pointerId)cancelSiyulPointer(e);else if(type==='special'&&F[index]?.i===7)cancelSiyulAim(F[index]);else dispatchControl(type,'release',index);});
 });
 
 document.getElementById('onlineHostBtn').addEventListener('click',()=>{unlockAudio();createOnlineRoom();});
@@ -2208,7 +2356,7 @@ function handleCanvasClick(e){if(suppressNextClick){suppressNextClick=false;retu
  else if(scene==='bulkResults'&&x<180&&y<70)title();
  else if(scene==='modeSelect'&&y>190&&y<420){
    if(x<240){gameMode='direct';selectScroll=0;selection();}
-   else if(x<480){gameMode='ranked';scene='rankedSelect';chosen=Math.max(0,Math.min(6,chosen));}
+   else if(x<480){gameMode='ranked';scene='rankedSelect';chosen=Math.max(0,Math.min(names.length-1,chosen));}
    else if(x<720){gameMode='simulation';simSelectScroll=0;simulationSelection();}
    else openOnlineLobby();
  }
@@ -2219,7 +2367,7 @@ function handleCanvasClick(e){if(suppressNextClick){suppressNextClick=false;retu
    const col=(x>=316&&x<=608)?0:((x>=622&&x<=914)?1:-1);
    const row=[121,215,309,403].findIndex(top=>y>=top&&y<=top+82);
    const idx=row>=0&&col>=0?row*2+col:-1;
-   if(idx>=0&&idx<7)beginRankedMatch(idx);
+   if(idx>=0&&idx<names.length)beginRankedMatch(idx);
  }
  else if(scene==='onlineSelect'&&y>105&&y<460){
    const col=x<W/2?0:1,row=Math.floor((y+onlineSelectScroll-132)/145),idx=row*2+col,cy=190+row*145-onlineSelectScroll;
@@ -2261,7 +2409,7 @@ function handleCanvasClick(e){if(suppressNextClick){suppressNextClick=false;retu
  else if(scene==='battle'&&gameMode==='simulation'&&x>=810&&y>=62&&y<=110){end(F[0].hp>=F[1].hp?F[0]:F[1]);}
  else if(scene==='select'&&y>105&&y<460){const col=x<W/2?0:1;const row=Math.round((y+selectScroll-190)/145);const idx=row*2+col;const cy=190+row*145-selectScroll;if(row>=0&&Math.abs(y-cy)<=58&&idx>=0&&idx<names.length){chosen=idx;selectedOpponent=null;scene='opponentMode';}}
  else if(scene==='opponentMode'&&y>205&&y<390){if(x<480){selectedOpponent=null;scene='difficulty';}else scene='opponentSelect';}
- else if(scene==='opponentSelect'&&y>150&&y<485){const available=names.map((_,i)=>i).filter(i=>i!==chosen);const col=Math.floor(x/320),row=y<320?0:1,slot=row*3+col;if(col>=0&&col<3&&slot>=0&&slot<available.length){selectedOpponent=available[slot];scene='difficulty';}}
+ else if(scene==='opponentSelect'&&y>150&&y<485){const available=names.map((_,i)=>i).filter(i=>i!==chosen);const col=Math.max(0,Math.min(3,Math.round((x-132)/232))),row=y<310?0:1,slot=row*4+col;if(slot>=0&&slot<available.length){selectedOpponent=available[slot];scene='difficulty';}}
  else if(scene==='difficulty'&&y>325&&y<445){aiDifficulty=x<320?'easy':(x<640?'normal':'hard');begin(false,selectedOpponent);}
  else if(scene==='result'&&y>410&&y<500){
    if(gameMode==='online'){
@@ -2380,8 +2528,8 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
  const recovering=(e.attackAnim>0||e.knock>0||e.aiState==='recover');
  const safeRange=normalReach+8;
  const inAttack=d<=safeRange;
- const specialWindow=f.i===0?245:(f.i===3?390:(f.i===4?250:(f.i===5?260:(f.i===6?850:specialReach+14))));
- const inSpecial=d<=specialWindow;
+ const specialWindow=f.i===0?245:(f.i===3?390:(f.i===4?250:(f.i===5?260:(f.i===6?850:(f.i===7?900:specialReach+14)))));
+ const inSpecial=f.i===7?(d>=58&&d<=168&&!enemyGuarding):d<=specialWindow;
  let scores={attack:-100,special:-100,guard:-100,approach:-100,retreat:-100,strafe:-100,hold:-100};
  if(f.cdA<=0&&inAttack&&!f.prep){
    scores.attack=58+(recovering?15:0)+(enemyPreparing?-7:0)-(enemyGuarding?24:0)+(tendency.retreating*7)+(enemyHp<.16?5:0);
@@ -2393,6 +2541,10 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
    // 김민성의 해킹은 3초 충전형 기술이므로 AI가 기회를 놓치지 않게 우선순위를 보정한다.
    if(f.i===4)scores.special= Math.max(scores.special,82+(recovering?4:0)-(enemyGuarding?5:0));
    if(f.i===6)scores.special=Math.max(scores.special,72+(recovering?5:0)-(enemyGuarding?4:0));
+   if(f.i===7){
+   // 송시율의 짧은 정밀 찌르기는 상대가 공격 후 회복하거나 이동 중인 순간을 적극적으로 노린다.
+   scores.special=Math.max(scores.special,86+(recovering?10:0)-(danger>.5?12:0));
+ }
    if(f.i===5&&hp>.85)scores.special-=13;
  }
  if(f.cdD<=0&&danger>.25&&d<normalReach+145){
@@ -2414,12 +2566,11 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
 }
 function updateOne(f,e,dt){
  const moveStartX=f.x,moveStartY=f.y;
- // A hit interrupts Jeonghwan's charge immediately, before knockback timers are reduced.
- if(f.i===3&&f.prep==='special'&&f.knock>0)cancelCapitalCharge(f);
- if(f.i===3&&!f.player&&f.aiType==='special'&&f.aiState==='warning'&&(f.knock>0||e.fallen)){
+   // Charged special attacks persist through ordinary hit-stun.
+  if(f.i===3&&!f.player&&f.aiType==='special'&&f.aiState==='warning'&&e.fallen){
    f.aiState='idle';f.aiType='attack';f.warning=0;f.aiTimer=rand(.45,.8);
  }
- ['guard','cdA','cdD','cdS','cdDash','evadeTimer','flash','warning','knock','damageT','attackAnim'].forEach(k=>f[k]=Math.max(0,f[k]-dt));
+ ['guard','cdA','cdD','cdS','cdDash','evadeTimer','turnLock','flash','warning','knock','damageT','attackAnim'].forEach(k=>f[k]=Math.max(0,f[k]-dt));
  if(f.guard<=0)f.aiBillGuardTarget=null;
  if(f.fallen)return;
  const dx=e.x-f.x,dy=e.y-f.y,d=Math.hypot(dx,dy)||1;
@@ -2428,7 +2579,7 @@ function updateOne(f,e,dt){
  const enemyMoneyWindup=e.i===6&&!!e.cashBurst&&e.cashBurst.phase==='charging';
  const enemyPreparing=((!!e.prep||(!e.player&&e.aiState==='warning'))&&!enemyMoneyWindup);
  const desiredAngle=Math.atan2(dy,dx);
- f.aim=desiredAngle;f.facing=desiredAngle;
+ if((f.turnLock||0)<=0&&!(f.i===7&&f.prep==='special')){f.aim=desiredAngle;f.facing=desiredAngle;}
  // 난이도 설정은 방어 판단보다 먼저 선언해야 합니다. (이전 버전의 정지 오류 수정)
  const level=aiDifficulty;
  const hardcore=level==='hardcore';
@@ -2480,6 +2631,9 @@ function updateOne(f,e,dt){
        const charge=e.powerCharge||0;
        ready=charge>=(level==='easy'?2.82:(level==='normal'?2.72:2.58));
        threatRange=390;
+     }else if(e.prep==='special'&&e.i===7){
+       ready=true;
+       threatRange=190;
      }else if(e.prep){
        ready=true;
        threatRange=f.range+f.r+e.r+55;
@@ -2519,14 +2673,12 @@ function updateOne(f,e,dt){
   }else if(f.evadeTimer>0){
    f.x+=f.evadeVx*dt;f.y+=f.evadeVy*dt;
   }else if(f.prep){
-   if(f.player&&f.i===0&&f.prep==='special'){
+   if(f.i===7&&f.prep==='special'){ /* 정밀 찌르기 준비 중에는 제자리에서 3초간 집중한다. */ }
+   else if(f.player&&f.i===0&&f.prep==='special'){
      // Automatically retreat from the opponent while charging DNA.
      const retreatSpeed=f.spd*1.08;
      retreatAlongArena(f,e,retreatSpeed,dt);
-   }else if(f.i===3&&f.prep==='special'){
-     if(f.knock>0||e.fallen){cancelCapitalCharge(f);}
-     else retreatAlongArena(f,e,f.spd*1.08,dt);
-   }else if(f.i===4&&f.prep==='special'){
+   }else if(f.i===3&&f.prep==='special'){if(e.fallen)cancelCapitalCharge(f);else if(f.knock<=0)retreatAlongArena(f,e,f.spd*1.08,dt);}else if(f.i===4&&f.prep==='special'){
      // Kim Min-seong slowly backs away while locking onto the opponent.
      retreatAlongArena(f,e,f.spd*.38,dt);
    }else if(f.i===6&&f.cashBurst){ /* 지폐 충전 중 정지 */ }
@@ -2540,7 +2692,9 @@ function updateOne(f,e,dt){
    const attackDistance=normalReach-5;
    const chaseScale=level==='easy'?.68:(level==='normal'?.88:(hardcore?1.16:1.12));
    const strafeScale=level==='easy'?.18:(level==='normal'?.28:(hardcore?.46:.38));
-   const specialChance=level==='easy'?.18:(level==='normal'?.42:(hardcore?clamp(.62+(hcProfile?.guarding||0)*.20-(hcProfile?.aggression||0)*.10,.48,.84):.72));
+   const specialChance=f.i===7
+     ?(level==='easy'?.30:(level==='normal'?.60:(hardcore?.88:.82)))
+     :(level==='easy'?.18:(level==='normal'?.42:(hardcore?clamp(.62+(hcProfile?.guarding||0)*.20-(hcProfile?.aggression||0)*.10,.48,.84):.72)));
    const thinkMin=level==='easy'?.38:(level==='normal'?.20:(hardcore?.055:.08));
    const thinkMax=level==='easy'?.62:(level==='normal'?.38:(hardcore?.11:.18));
    const attackWindup=level==='easy'?.62:(level==='normal'?.46:(hardcore?rand(.20,.28):.30));
@@ -2548,6 +2702,11 @@ function updateOne(f,e,dt){
    if(f.aiState==='warning'){
      // Aim continuously during wind-up; the hit check occurs at release.
      f.aim=desiredAngle;f.facing=desiredAngle;
+     if(f.i===7&&f.aiType==='special'){
+       const leadT=clamp((f.aiTimer||0)+.05,.06,.36);
+       const aimAngle=predictSiyulAimAngle(f,e,leadT);
+       f.aim=aimAngle;f.facing=aimAngle;f.siyulAim={active:true,angle:aimAngle};
+     }
      // 박정서 AI는 DNA 충전 중에도 가장자리에서 막히지 않도록 원형 경기장 경계를 따라 이동.
      if(f.aiType==='special'&&f.i===0)retreatAlongArena(f,e,f.spd*.72,dt);
      else if(f.aiType==='special'&&f.i===3)retreatAlongArena(f,e,f.spd*.72,dt);
@@ -2559,8 +2718,13 @@ function updateOne(f,e,dt){
        else if(f.aiType==='special'&&f.i===2)startMarareAI(f,e);
        else if(f.aiType==='special'&&f.i===3)launchCapitalWave(f,e);
        else if(f.aiType==='special'&&f.i===5)throwPotion(f,e);
+       else if(f.aiType==='special'&&f.i===7){
+         // warning 중 마지막으로 계산한 예측 조준각을 실제 명중 판정에도 그대로 사용한다.
+         const strikeAngle=Number.isFinite(f.siyulAim?.angle)?f.siyulAim.angle:predictSiyulAimAngle(f,e,.06);
+         executeSiyulStrike(f,e,strikeAngle);
+       }
        else attack(f,e,f.aiType);
-       f.aiState='recover';f.aiTimer=f.aiType==='special'?.76:.48;
+       f.aiState='recover';f.aiTimer=f.aiType==='special'?.76:.48;if(f.i===7)f.siyulAim=null;
      }
    }else if(f.aiState==='recover'){
      // 하드코어는 회복 중 불필요하게 빙빙 돌지 않고, 안전한 공격 거리를 유지한다.
@@ -2616,7 +2780,8 @@ function updateOne(f,e,dt){
          const plan=tacticalMove||chooseHardcoreAction(f,e,d,normalReach,specialReach,hcProfile);
          f.hcPlan=plan;f.hcLastDecision=plan;f.hcDecisionAt=0;
          if(plan==='special'){
-           f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);
+           if(f.i===7){f.aiType='special';f.aiState='warning';f.aiTimer=.26;f.warning=f.aiTimer;f.siyulAim={active:true,angle:desiredAngle};}
+           else{f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);}
          }else if(plan==='attack'){
            f.aiType='attack';f.aiState='warning';f.aiTimer=attackWindup;f.warning=attackWindup;
          }else if(plan==='guard'){
@@ -2630,8 +2795,10 @@ function updateOne(f,e,dt){
          }
        }else{
          const inNormal=d<=normalReach+16;
-         const inSpecial=f.i===6?d<=850:d<=specialReach+18;
-         if(f.cdS<=0&&inSpecial&&(f.i===4||f.i===6||Math.random()<specialChance)){
+         const inSpecial=f.i===6?d<=850:(f.i===7?(d>=58&&d<=168&&e.guard<=0):d<=specialReach+18);
+         if(f.i===7&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){
+           f.aiType='special';f.aiState='warning';f.aiTimer=level==='easy'?.42:(level==='normal'?.32:.25);f.warning=f.aiTimer;f.siyulAim={active:true,angle:desiredAngle};
+         }else if(f.cdS<=0&&inSpecial&&(f.i===4||f.i===6||Math.random()<specialChance)){
            // 김민성 AI도 특수 버튼을 누르고 있는 것처럼 3초 충전한 뒤 해킹한다.
            f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);
          }else if(f.cdA<=0&&inNormal){
@@ -2685,11 +2852,23 @@ function update(dt){updateEffects(dt);updatePotionPending(dt);screenFlash=Math.m
  if(scene==='battle'&&matchTracking.active&&!matchTracking.startedAt)startMatchClock();
  if(scene!=='battle')return;
  const player=F[0],opponent=F[1];
+ // 프레임 사이 실제 위치 변화로 이동 속도를 추정한다. 송시율 AI의 예측 조준에만 사용한다.
+ for(const f of F){
+   if(!f)continue;
+   if(Number.isFinite(f.aimTrackX)&&Number.isFinite(f.aimTrackY)&&dt>0){
+     f.motionVx=clamp((f.x-f.aimTrackX)/dt,-520,520);
+     f.motionVy=clamp((f.y-f.aimTrackY)/dt,-520,520);
+   }else{f.motionVx=0;f.motionVy=0;}
+   f.aimTrackX=f.x;f.aimTrackY=f.y;
+ }
  for(let i=0;i<2;i++){
    const a=F[i],b=F[1-i];
    if(a&&a.i===0&&a.prep==='special'){
      a.dnaCharge=Math.min(3,a.dnaCharge+dt);
      if(a.dnaCharge>=3)dnaStrike(a,b);
+   }
+   if(a&&a.i===7&&a.prep==='special'&&(a.knock>0||a.fallen||!b||b.fallen)){
+     a.prep=null;a.siyulAim=null;a.damage='CANCEL';a.damageT=.55;
    }
  }
 
@@ -2716,13 +2895,7 @@ function update(dt){updateEffects(dt);updatePotionPending(dt);screenFlash=Math.m
  // 정주환은 상대의 이번 프레임 공격 판정을 먼저 처리한 뒤 충전을 진행한다.
  for(let i=0;i<2;i++){
    const a=F[i],b=F[1-i];
-   if(a&&a.i===3&&a.prep==='special'){
-     if(a.knock>0||b.fallen){cancelCapitalCharge(a);}
-     else{
-       a.powerCharge=Math.min(3,a.powerCharge+dt);
-       if(a.powerCharge>=3)launchCapitalWave(a,b);
-     }
-   }
+   if(a&&a.i===3&&a.prep==='special'){if(b.fallen)cancelCapitalCharge(a);else{a.powerCharge=Math.min(3,a.powerCharge+dt);if(a.powerCharge>=3)launchCapitalWave(a,b);}}
  }
  updateProjectiles(dt);
  let a=F[0],b=F[1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r+5;
@@ -2963,7 +3136,21 @@ function drawF(f){if(f.fallen){
  const capitalCharging=f.i===3&&((f.player&&f.prep==='special')||(!f.player&&f.aiType==='special'&&f.aiState==='warning'));
  const hacking=f.i===4&&((f.player&&f.prep==='special')||(!f.player&&f.aiType==='special'&&f.aiState==='warning'));
  const chemistryCharging=f.i===5&&((f.player&&f.prep==='special')||(!f.player&&f.aiType==='special'&&f.aiState==='warning'));
+ const siyulAiming=f.i===7&&((f.prep==='special'&&f.siyulAim?.active)||(!f.player&&f.aiState==='warning'&&f.aiType==='special'));
  const banknoteCharging=f.i===6&&f.cashBurst&&f.cashBurst.phase==='charging',banknoteFiring=f.i===6&&f.cashBurst&&f.cashBurst.phase==='firing';
+ if(siyulAiming){
+   const t=performance.now()/1000,aimAngle=Number.isFinite(f.siyulAim?.angle)?f.siyulAim.angle:(Number.isFinite(f.aim)?f.aim:0);
+   g.save();g.translate(f.x,f.y);g.rotate(aimAngle);
+   const start=f.r*.85,length=144,width=18;
+   g.shadowColor='#edf4ff';g.shadowBlur=12;
+   g.fillStyle='rgba(225,237,255,.23)';g.strokeStyle='rgba(235,244,255,.96)';g.lineWidth=2;
+   g.beginPath();g.roundRect(start,-width/2,length,width,3);g.fill();g.stroke();
+   g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.78)';g.lineWidth=1;
+   g.setLineDash([7,5]);g.lineDashOffset=-t*22;g.beginPath();g.moveTo(start+7,0);g.lineTo(start+length-7,0);g.stroke();g.setLineDash([]);
+   g.fillStyle='rgba(248,251,255,.95)';g.beginPath();g.moveTo(start+length,0);g.lineTo(start+length-11,-5);g.lineTo(start+length-11,5);g.closePath();g.fill();
+   g.restore();
+   txt('방향을 드래그 · 놓으면 찌르기',f.x,f.y-67,11,'#f0f5ff','center',850);
+ }
  if(banknoteCharging||banknoteFiring){
    const q=f.cashBurst,progress=banknoteCharging?clamp(q.charge/3,0,1):1,t=performance.now()/1000;
    const palette=q.jackpot?['#f4d34f','#f4d34f','#f4d34f','#f4d34f']:['#68c9ee','#f29a45','#42bd79','#f4d34f'];
@@ -3087,7 +3274,9 @@ function drawF(f){if(f.fallen){
    g.fillStyle=halo;g.beginPath();g.arc(0,-5,39+charge*17,0,Math.PI*2);g.fill();
    g.restore();g.globalAlpha=1;g.shadowBlur=0;
  }
- g.fillStyle=(f.i===6?'#171a20':f.color);g.beginPath();g.arc(f.x,f.y,18,0,Math.PI*2);g.fill();g.strokeStyle=f.i===6?'#d9b75d':'#e9f1f8';g.lineWidth=3;g.stroke();
+
+ g.fillStyle=(f.i===6?'#171a20':f.i===7?'#f5f7fb':f.color);g.beginPath();g.arc(f.x,f.y,18,0,Math.PI*2);g.fill();g.strokeStyle=f.i===6?'#d9b75d':f.i===7?'#aebbd0':'#e9f1f8';g.lineWidth=3;g.stroke();
+ if(f.i===7){g.strokeStyle='#c4cedf';g.lineWidth=2;g.beginPath();g.moveTo(f.x-8,f.y+4);g.lineTo(f.x+8,f.y+4);g.stroke();g.fillStyle='#dbe3f0';g.beginPath();g.moveTo(f.x,f.y-13);g.lineTo(f.x+4,f.y-6);g.lineTo(f.x,f.y+1);g.lineTo(f.x-4,f.y-6);g.closePath();g.fill();}
  if(f.i===6){g.fillStyle='#d9b75d';g.beginPath();g.moveTo(f.x-5,f.y-13);g.lineTo(f.x,f.y-4);g.lineTo(f.x+5,f.y-13);g.lineTo(f.x+2,f.y+10);g.lineTo(f.x-2,f.y+10);g.closePath();g.fill();}
  g.fillStyle='#f5d7bd';g.beginPath();g.arc(f.x,f.y-23,11,0,Math.PI*2);g.fill();
  if(f.player)drawCosmeticHatAt(f.x,f.y-36,equippedCosmetic('hat'),.82);
@@ -3102,6 +3291,8 @@ function drawF(f){if(f.fallen){
  const shoulderX=f.x+Math.cos(f.aim)*5;
  const shoulderY=f.y-5+Math.sin(f.aim)*5;
  g.translate(shoulderX,shoulderY);g.rotate(bladeAngle);
+ const siyulThrust=f.i===7&&f.attackKind==='special'&&f.attackAnim>0?Math.sin(clamp(1-f.attackAnim/.40,0,1)*Math.PI)*30:0;
+ if(siyulThrust)g.translate(siyulThrust,0);
  const weaponGlow=f.flash>0?1:0;
  g.lineCap='round';g.lineJoin='round';
  if(f.i===0){
@@ -3169,11 +3360,17 @@ function drawF(f){if(f.fallen){
    g.lineTo(11,15);g.quadraticCurveTo(7,14,9,11);g.closePath();g.fill();g.globalAlpha=1;
    g.strokeStyle='#f4eaff';g.lineWidth=2;g.beginPath();g.moveTo(19,-19);g.lineTo(31,-19);g.stroke();
    g.fillStyle='#d9b7ff';g.beginPath();g.arc(17,1,2.2,0,Math.PI*2);g.arc(34,-2,1.8,0,Math.PI*2);g.fill();
- }else if(f.i===6){g.shadowColor='#e0c16c';g.shadowBlur=weaponGlow?18:8;g.strokeStyle='#171a20';g.lineWidth=7;g.beginPath();g.moveTo(7,0);g.lineTo(42,0);g.stroke();g.strokeStyle='#d9b75d';g.lineWidth=2.3;g.beginPath();g.moveTo(12,-4);g.lineTo(12,4);g.moveTo(18,-3);g.lineTo(18,3);g.moveTo(34,-3);g.lineTo(34,3);g.stroke();g.fillStyle='#d9b75d';g.beginPath();g.moveTo(42,-4);g.lineTo(52,0);g.lineTo(42,4);g.closePath();g.fill();}
+ }else if(f.i===6){g.shadowColor='#e0c16c';g.shadowBlur=weaponGlow?18:8;g.strokeStyle='#171a20';g.lineWidth=7;g.beginPath();g.moveTo(7,0);g.lineTo(42,0);g.stroke();g.strokeStyle='#d9b75d';g.lineWidth=2.3;g.beginPath();g.moveTo(12,-4);g.lineTo(12,4);g.moveTo(18,-3);g.lineTo(18,3);g.moveTo(34,-3);g.lineTo(34,3);g.stroke();g.fillStyle='#d9b75d';g.beginPath();g.moveTo(42,-4);g.lineTo(52,0);g.lineTo(42,4);g.closePath();g.fill();}else if(f.i===7){
+   // Song Siyul: a slim silver rapier with a small swept guard.
+   g.shadowColor='#eef3ff';g.shadowBlur=weaponGlow?22:10;g.strokeStyle='#f7f9ff';g.lineWidth=2.5;g.beginPath();g.moveTo(9,0);g.lineTo(54,0);g.stroke();
+   g.strokeStyle='#9daec9';g.lineWidth=1.2;g.beginPath();g.moveTo(49,0);g.lineTo(59,-2);g.stroke();
+   g.strokeStyle='#c5d0e4';g.lineWidth=3;g.beginPath();g.moveTo(14,-8);g.quadraticCurveTo(22,0,14,8);g.stroke();
+   g.strokeStyle='#f4f7ff';g.lineWidth=3.8;g.beginPath();g.moveTo(6,0);g.lineTo(12,0);g.stroke();g.fillStyle='#d6deec';g.beginPath();g.arc(5,0,2.8,0,Math.PI*2);g.fill();
+ }
  g.shadowBlur=0;g.restore();
  if(f.attackAnim>0){
    g.save();g.globalAlpha=.72*(f.attackAnim/(f.attackKind==='special'?.38:.29));
-   const trailColors=['#67e99a','#65eefa','#73e6a8','#ffc36d','#75ff83','#bd83ff','#e8c66c'];
+   const trailColors=['#67e99a','#65eefa','#73e6a8','#ffc36d','#75ff83','#bd83ff','#e8c66c','#f1f5ff'];
    g.strokeStyle=trailColors[f.i]||'#eaf7ff';g.lineWidth=f.attackKind==='special'?8:5;
    g.beginPath();g.arc(f.x,f.y,43,f.aim-.72,f.aim+.72);g.stroke();g.restore();
  }
@@ -3215,6 +3412,29 @@ function drawEffects(){
    g.beginPath();g.ellipse(0,9,r,r*.3,0,0,Math.PI*2);g.stroke();
    for(let k=0;k<3;k++){g.globalAlpha*=.8;g.beginPath();g.arc(0,0,r*(.34+k*.22),-Math.PI*.8+t*2+k*.5,Math.PI*.8+t*2+k*.5);g.stroke();}
    g.fillStyle='rgba(255,226,151,.18)';g.beginPath();g.ellipse(0,0,r*.55,r*.7,0,0,Math.PI*2);g.fill();
+  }
+  else if(e.silverBlink){
+   g.translate(e.x,e.y);const t=1-alpha,r=e.size*(.38+1.2*t);
+   const glow=g.createRadialGradient(0,0,2,0,0,r*1.45);glow.addColorStop(0,'rgba(255,255,255,.7)');glow.addColorStop(.35,'rgba(214,228,255,.34)');glow.addColorStop(1,'rgba(165,190,235,0)');
+   g.fillStyle=glow;g.beginPath();g.arc(0,0,r*1.45,0,Math.PI*2);g.fill();
+   g.strokeStyle='#f5f8ff';g.lineWidth=2.5;g.shadowColor='#d7e5ff';g.shadowBlur=21;g.beginPath();g.ellipse(0,8,r,r*.31,0,0,Math.PI*2);g.stroke();
+   g.strokeStyle='#b8c9e5';g.lineWidth=1.6;for(let k=0;k<4;k++){const a=k*Math.PI/2+t*2.2;g.beginPath();g.arc(0,0,r*(.42+k*.08),a,a+Math.PI*.48);g.stroke();}
+   for(let k=0;k<8;k++){const a=k*Math.PI/4+t*2.5,rr=r*(.55+.25*Math.sin(t*7+k));g.fillStyle=k%2?'#ffffff':'#b9c9e4';g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr*.62,1.8*(1-t*.3),0,Math.PI*2);g.fill();}
+  }
+  else if(e.siyulStreak){
+   g.translate(e.x,e.y);g.rotate(e.angle||0);const t=1-alpha;
+   g.shadowColor='#eef5ff';g.shadowBlur=18;
+   const grad=g.createLinearGradient(-e.size*.52,0,e.size*.52,0);grad.addColorStop(0,'rgba(190,210,240,0)');grad.addColorStop(.5,'rgba(248,252,255,.92)');grad.addColorStop(1,'rgba(190,210,240,0)');
+   g.strokeStyle=grad;g.lineWidth=4+5*t;g.beginPath();g.moveTo(-e.size*.52,0);g.lineTo(e.size*.52,0);g.stroke();
+   g.strokeStyle='rgba(255,255,255,.82)';g.lineWidth=1.2;g.beginPath();g.moveTo(-e.size*.38,-5);g.lineTo(e.size*.42,-5);g.stroke();
+  }
+  else if(e.siyulImpact){
+   g.translate(e.x,e.y);const t=1-alpha,r=e.size*(.34+.92*t);
+   const glow=g.createRadialGradient(0,0,1,0,0,r*1.25);glow.addColorStop(0,'rgba(255,255,255,.88)');glow.addColorStop(.26,'rgba(226,238,255,.58)');glow.addColorStop(1,'rgba(170,195,230,0)');
+   g.fillStyle=glow;g.beginPath();g.arc(0,0,r*1.25,0,Math.PI*2);g.fill();
+   g.strokeStyle='#f7fbff';g.lineWidth=3.2;g.shadowColor='#e3eeff';g.shadowBlur=24;g.beginPath();g.arc(0,0,r*.72,-.8+t*1.3,Math.PI*1.75+t*1.3);g.stroke();
+   g.strokeStyle='rgba(255,255,255,.94)';g.lineWidth=2.1;
+   for(let k=0;k<8;k++){const a=k*Math.PI/4+t*.45,inner=r*(.3+.07*Math.sin(k*2)),outer=r*(.75+.25*(1-t));g.beginPath();g.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);g.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);g.stroke();}
   }
   else if(e.cashHolo){
    const t=clamp(e.charge/3,0,1),rot=(1-t)*Math.PI*(e.jackpot?4.2:2.4),rx=e.size*(e.jackpot?1.02:.78+t*.18),ry=e.size*(e.jackpot?.36:.25+t*.08);
@@ -3533,7 +3753,7 @@ function characterRosterScreen(){
   g.fillStyle='#1d3042';g.strokeStyle=colors[i];g.lineWidth=2;rr(x-190,y-65,380,135,14);g.fill();g.stroke();
   g.fillStyle=colors[i];g.beginPath();g.arc(x-145,y-5,25,0,Math.PI*2);g.fill();
   txt(names[i],x-105,y-22,21,'#fff','left',900);txt(majors[i]+' · '+weaponNames[i],x-105,y+5,13,'#bdd0de','left');
-  txt(`HP ${s.hp}   ATK ${s.atk}   DEF ${s.def}   SPD ${s.spd}`,x-105,y+31,12,'#e8c979','left');
+  txt(`HP ${s.hp}   ATK ${attackStatText(i)}   DEF ${s.def}   SPD ${s.spd}`,x-105,y+31,12,'#e8c979','left');
   txt('상세 정보 보기  ›',x+125,y+52,11,'#a9dce7','right');
  }
  g.restore();lobbyBack();
@@ -3543,13 +3763,13 @@ function characterDetailScreen(){
  g.fillStyle='#1b3044';g.strokeStyle=colors[i];g.lineWidth=3;rr(115,105,730,350,20);g.fill();g.stroke();
  g.fillStyle=colors[i];g.beginPath();g.arc(235,245,66,0,Math.PI*2);g.fill();
  g.fillStyle='#f1c9a9';g.beginPath();g.arc(235,220,27,0,Math.PI*2);g.fill();
- txt(names[i],340,155,34,'#fff','left',1000);txt(majors[i]+' 전공',340,190,19,colors[i],'left',900);
+ txt(names[i],340,155,34,'#fff','left',1000);txt(i===7?majors[i]:majors[i]+' 전공',340,190,19,colors[i],'left',900);
  txt('전용 무기: '+weaponNames[i],340,232,17,'#f4d58c','left',800);
- txt(`HP ${s.hp}   공격 ${s.atk}   방어 ${s.def}   속도 ${s.spd}`,340,270,16,'#e9f1f6','left');
+ txt(`HP ${s.hp}   공격 ${attackStatText(i)}   방어 ${s.def}   속도 ${s.spd}`,340,270,16,'#e9f1f6','left');
  const lines=characterLore[i].match(/.{1,31}/g)||[characterLore[i]];
  lines.forEach((line,j)=>txt(line,340,316+j*25,15,'#c4d3df','left',500));
  txt('특수 기술',340,395,15,'#f2ce79','left',900);
- txt(['DNA 낙하 · 3초 충전 후 생물학적 에너지 공격','유전자 편집 · 분자 에너지 기반 정밀 타격','아드레날린 러시 · 대시 후 연속 공격','성장 전략 빔 · 3초 충전 후 강력한 에너지 발사','SYSTEM HACKING · 3초 해킹 후 방어 3.2초 차단','시약 포션 · 회복 또는 피해 포션을 무작위 투척','지폐 공세 · 3초 장전 후 최대 4장 연속 발사'][i],340,423,14,'#fff','left',600);
+ txt(['DNA 낙하 · 3초 충전 후 생물학적 에너지 공격','유전자 편집 · 분자 에너지 기반 정밀 타격','아드레날린 러시 · 대시 후 연속 공격','성장 전략 빔 · 3초 충전 후 강력한 에너지 발사','SYSTEM HACKING · 3초 해킹 후 방어 3.2초 차단','시약 포션 · 회복 또는 피해 포션을 무작위 투척','지폐 공세 · 3초 장전 후 최대 4장 연속 발사','정밀 찌르기 · 방향을 조준하고 직사각형 안에 찌르기'][i],340,423,14,'#fff','left',600);
 }
 
 let analysisReturnScene='result';
@@ -3586,7 +3806,7 @@ function characterAnalysisScreen(){
  g.fillStyle='#0c1724';g.fillRect(0,0,W,H);g.fillStyle='rgba(8,18,30,.96)';rr(18,12,924,516,18);g.fill();g.strokeStyle='rgba(121,164,187,.48)';g.lineWidth=1.5;rr(18,12,924,516,18);g.stroke();
  txt('FIGHTER PERFORMANCE',480,40,11,'#e7c779','center',950);txt('전투원별 분석',480,75,30,'#f4f8fb','center',1000);
  txt('캐릭터별 누적 기록 · 경쟁전과 연습 대전 포함',480,99,11,'#9fb7c7','center',700);
- for(let i=0;i<7;i++){
+ for(let i=0;i<names.length;i++){
   const col=i<4?0:1,row=i<4?i:i-4,x=38+col*446,y=119+row*94,w=430,h=82;
   const a=normalizeAnalysisBucket(data[i]),acc=a.normalAttempts?Math.round(a.normalHits/a.normalAttempts*100):0,wr=a.matches?Math.round(a.wins/a.matches*100):0;
   g.fillStyle='rgba(24,43,60,.94)';rr(x,y,w,h,11);g.fill();g.strokeStyle=colors[i];g.lineWidth=1.4;rr(x,y,w,h,11);g.stroke();
@@ -3658,7 +3878,7 @@ function masteryScreen(){
  txt('CHARACTER MASTERY',480,42,12,'#f0cf7d','center',950);txt('캐릭터 숙련도',480,76,29,'#f5f8fc','center',1000);
  button(24,18,145,42,'← 시즌 여정');
  txt('전투에 사용한 캐릭터는 경험치를 얻습니다. 숙련도 보상은 능력치를 바꾸지 않는 기록형 칭호입니다.',480,99,10,'#9db6c9','center',650);
- for(let i=0;i<7;i++){
+ for(let i=0;i<names.length;i++){
   const col=i%2,row=Math.floor(i/2),x=35+col*450,y=120+row*99,m=economy.career.mastery[i]||{level:1,xp:0,totalXp:0,games:0,wins:0},need=careerMasteryNeed(m.level),pct=m.level>=10?1:Math.min(1,m.xp/need),accent=colors[i];
   g.fillStyle='rgba(25,45,64,.94)';rr(x,y,430,88,12);g.fill();g.strokeStyle=accent;g.lineWidth=1.6;rr(x,y,430,88,12);g.stroke();
   g.fillStyle=accent;g.beginPath();g.arc(x+34,y+34,19,0,Math.PI*2);g.fill();txt(String(i+1),x+34,y+40,15,'#142434','center',950);
@@ -3800,8 +4020,8 @@ function redeemDeveloperCode(raw){
  if(code!=='20151208'){openGameModal({title:'코드가 올바르지 않습니다',message:'입력한 개발자 코드를 다시 확인해 주세요.',showCancel:false});return;}
  if(!Array.isArray(economy.redeemedCodes))economy.redeemedCodes=[];
  if(economy.redeemedCodes.includes(code)){openGameModal({title:'이미 사용한 코드입니다',message:'이 개발자 코드는 이미 등록되었습니다.',showCancel:false});return;}
- economy.redeemedCodes.push(code);economy.coins+=99999;saveEconomy();playSfx('button');
- openGameModal({title:'개발자 코드 적용 완료',message:'보너스 99,999J가 지급되었습니다!\n현재 보유 코인: '+economy.coins.toLocaleString('ko-KR')+'J',showCancel:false});
+ economy.redeemedCodes.push(code);economy.coins+=100;saveEconomy();playSfx('button');
+ openGameModal({title:'개발자 코드 적용 완료',message:'보너스 100J가 지급되었습니다!\n현재 보유 코인: '+economy.coins.toLocaleString('ko-KR')+'J',showCancel:false});
 }
 
 const raceHorses=[
@@ -3817,12 +4037,12 @@ function setRaceBet(amount){
  const n=Math.floor(Number(amount));
  if(!Number.isFinite(n)||n<1){raceState.message='베팅 금액은 1J 이상이어야 합니다.';return;}
  if(n>economy.coins){raceState.bet=economy.coins;raceState.message='보유 코인까지만 베팅할 수 있습니다.';}
- else {raceState.bet=n;raceState.message=`${n.toLocaleString('ko-KR')}J 베팅 선택 · 우승 시 ${ (n*2).toLocaleString('ko-KR')}J 지급` ;}
+ else {raceState.bet=n;raceState.message=`${n.toLocaleString('ko-KR')}J 베팅 선택 · 우승 시 ${ Math.floor(n*1.5).toLocaleString('ko-KR')}J 지급` ;}
 }
 function setCustomRaceBet(){
  openGameModal({
   title:'베팅 금액 입력',
-  message:`보유 코인: ${economy.coins.toLocaleString('ko-KR')}J\n베팅한 말이 우승하면 베팅액의 2배를 돌려받습니다.`,
+  message:`보유 코인: ${economy.coins.toLocaleString('ko-KR')}J\n베팅한 말이 우승하면 베팅액의 1.5배를 돌려받습니다.`,
   inputValue:String(raceState.bet||10),confirmLabel:'베팅 금액 적용',
   onConfirm:raw=>{
    const cleaned=String(raw||'').replace(/[^0-9]/g,'');
@@ -3836,7 +4056,7 @@ function startHorseRace(){
  const stake=Math.floor(Number(raceState.bet)||0);
  if(stake<1){raceState.message='먼저 베팅 금액을 선택하세요.';return;}
  if(stake>economy.coins){raceState.message='보유 J코인이 부족합니다.';raceState.bet=economy.coins;return;}
- // 베팅액은 출발 전에 차감하고, 당첨 시 총 2배를 반환한다.
+ // 베팅액은 출발 전에 차감하고, 당첨 시 총 1.5배를 반환한다.
  economy.coins-=stake;
  raceState.bet=stake;
  raceState.payout=0;
@@ -3875,9 +4095,9 @@ function finishHorseRace(){
  raceState.finishGap=secondTime===null||secondTime===undefined?null:Math.max(0,secondTime-firstTime);
  raceState.progress[raceState.winner]=1;
  if(raceState.winner===raceState.selected){
-   raceState.payout=raceState.bet*2;
+   raceState.payout=Math.floor(raceState.bet*1.5);
    economy.coins+=raceState.payout;
-   raceState.message=`적중! ${raceState.payout.toLocaleString('ko-KR')}J 지급 (2배)`;
+   raceState.message=`적중! ${raceState.payout.toLocaleString('ko-KR')}J 지급 (1.5배)`;
  }else{
    raceState.payout=0;
    raceState.message=`아쉽게도 실패 · ${raceState.bet.toLocaleString('ko-KR')}J 소멸`;
@@ -4082,7 +4302,7 @@ function drawRacecourse(progresses,phase){
    txt(`${raceHorses[raceState.selected].name}  ·  ${raceHorses[raceState.selected].style}`,62,456,17,'#fff','left',900);
    txt('베팅 금액',370,402,10,'#d6e0e8','left',800);
    txt(`${Math.max(0,raceState.bet).toLocaleString('ko-KR')}J`,370,431,22,'#ffe4a0','left',950);
-   txt(`우승 시 ${(Math.max(0,raceState.bet)*2).toLocaleString('ko-KR')}J 지급 · 2배`,520,431,12,'#ffe08a','left',950);
+   txt(`우승 시 ${Math.floor(Math.max(0,raceState.bet)*1.5).toLocaleString('ko-KR')}J 지급 · 1.5배`,520,431,12,'#ffe08a','left',950);
    txt('빠른 선택',370,443,8,'#9fb4c4','left',650);
    const betBtns=[{x:360,t:'10J'},{x:430,t:'50J'},{x:500,t:'100J'},{x:570,t:'최대'}];
    for(const b of betBtns){
@@ -4093,7 +4313,7 @@ function drawRacecourse(progresses,phase){
    g.fillStyle='#1a3042';rr(360,480,282,24,7);g.fill();g.strokeStyle='#587187';rr(360,480,282,24,7);g.stroke();
    txt('직접 입력',501,496,10,'#dce8ef','center',800);
    button(674,414,220,58,'베팅 후 경주 시작  ▶');
-   txt(raceState.message||'선택한 말이 우승하면 베팅액의 2배 지급',480,515,9,'#f0d38e','center',650);
+   txt(raceState.message||'선택한 말이 우승하면 베팅액의 1.5배 지급',480,515,9,'#f0d38e','center',650);
  }else if(raceState.phase==='running'){
    g.fillStyle='rgba(4,14,25,.95)';rr(70,378,820,137,15);g.fill();g.strokeStyle='#b99656';g.lineWidth=1.5;rr(70,378,820,137,15);g.stroke();
    txt('LIVE · CHEONGRAM TURF CUP',480,397,10,'#e2c77f','center',900);
@@ -4123,7 +4343,7 @@ function drawRacecourse(progresses,phase){
    txt(`${winHorse.name} 우승!`,480,422,17,'#fff','center',900);
    if(raceState.finishGap!==null&&raceState.finishGap!==undefined)txt(`2위와 ${raceState.finishGap.toFixed(2)}초 차이 · ${raceState.finishGap<.18?'사진 판독급 접전':'치열한 승부'}`,480,438,10,'#c5d4df','center',750);
    if(raceState.winner===raceState.selected){
-     txt(`적중! 베팅 ${raceState.bet.toLocaleString('ko-KR')}J → 총 ${raceState.payout.toLocaleString('ko-KR')}J 환급 (2배 · 순이익 +${raceState.bet.toLocaleString('ko-KR')}J)`,480,454,12,'#ffe08a','center',950);
+     txt(`적중! 베팅 ${raceState.bet.toLocaleString('ko-KR')}J → 총 ${raceState.payout.toLocaleString('ko-KR')}J 환급 (1.5배 · 순이익 +${Math.floor(raceState.bet*0.5).toLocaleString('ko-KR')}J)`,480,454,12,'#ffe08a','center',950);
    }else{
      txt(`${raceHorses[raceState.selected].name}에 건 ${raceState.bet.toLocaleString('ko-KR')}J를 잃었습니다.`,480,454,12,'#ffb0a7','center',850);
    }
@@ -4310,7 +4530,7 @@ function titleScreen(){
    const sx=690+i*39;
    g.fillStyle='rgba(33,53,69,.82)';rr(sx,395,35,47,7);g.fill();
    txt(statItems[i][0],sx+17.5,410,8,'#8ea9b8','center',800);
-   txt(String(statItems[i][1]),sx+17.5,431,12,i===1?'#f0ca77':'#f0f5f8','center',950);
+   txt(i===1?attackStatText(chosen):String(statItems[i][1]),sx+17.5,431,12,i===1?'#f0ca77':'#f0f5f8','center',950);
  }
  // Explicit previous / next / roster controls; no overlap with fighter stats.
  g.fillStyle='rgba(34,58,73,.96)';rr(650,405,27,27,7);g.fill();g.strokeStyle='#91b8c6';rr(650,405,27,27,7);g.stroke();
@@ -4371,7 +4591,7 @@ function rankedSelectScreen(){
  button(55,456,220,29,'최근 경기 기록');
  // Fighter cards: tap a card to enter ranked match immediately.
  const cardX=[316,622],cardY=[121,215,309,403];
- for(let i=0;i<7;i++){
+ for(let i=0;i<names.length;i++){
   const col=i%2,row=Math.floor(i/2),x=cardX[col],y=cardY[row],w=292,h=82;
   const rec=competitiveRecord(i),league=competitiveLeague(rec.trophies),selected=chosen===i;
   g.fillStyle=selected?'rgba(43,72,67,.98)':'rgba(25,42,57,.96)';rr(x,y,w,h,11);g.fill();
@@ -4436,7 +4656,7 @@ function onlineSelectScreen(){
    g.fillStyle=colors[i];g.beginPath();g.arc(x-145,y-3,25,0,Math.PI*2);g.fill();
    g.fillStyle='#f5d7bd';g.beginPath();g.arc(x-145,y-39,14,0,Math.PI*2);g.fill();
    txt(names[i],x-95,y-31,23,'#fff','left');
-   txt(`HP ${st.hp}  ATK ${st.atk}  DEF ${st.def}  SPD ${st.spd}`,x-95,y+3,13,'#c8d4df','left',500);
+   txt(`HP ${st.hp}  ATK ${attackStatText(i)}  DEF ${st.def}  SPD ${st.spd}`,x-95,y+3,13,'#c8d4df','left',500);
    txt(isMine?'내 캐릭터':(isRemote?'상대 캐릭터':'선택하기'),x,y+37,14,isMine?'#65e3a2':(isRemote?'#84c9ed':'#dbe5ee'));
  }
  g.restore();g.fillStyle='#26394b';rr(900,110,7,345,4);g.fill();g.fillStyle='#8dbbe0';rr(900,110+(selectionScrollMax()?onlineSelectScroll/selectionScrollMax()*255:0),7,90,4);g.fill();
@@ -4456,7 +4676,7 @@ function simulationSelectScreen(){
    g.fillStyle=colors[i];g.beginPath();g.arc(x-145,y-3,25,0,Math.PI*2);g.fill();
    g.fillStyle='#f5d7bd';g.beginPath();g.arc(x-145,y-39,14,0,Math.PI*2);g.fill();
    txt(names[i],x-95,y-31,23,'#fff','left');
-   txt(`HP ${s.hp}  ATK ${s.atk}  DEF ${s.def}  SPD ${s.spd}`,x-95,y+3,13,'#c8d4df','left',500);
+   txt(`HP ${s.hp}  ATK ${attackStatText(i)}  DEF ${s.def}  SPD ${s.spd}`,x-95,y+3,13,'#c8d4df','left',500);
    txt(chosenNow?'첫 번째 선택 완료':(simFirst===null?'첫 번째로 선택':'두 번째로 선택'),x,y+37,14,chosenNow?'#65e3a2':'#dbe5ee');
  }
  g.restore();g.fillStyle='#26394b';rr(900,110,7,345,4);g.fill();g.fillStyle='#8dbbe0';rr(900,110+(selectionScrollMax()?simSelectScroll/selectionScrollMax()*255:0),7,90,4);g.fill();
@@ -4475,7 +4695,7 @@ function twoPlayerSelectScreen(){
    g.fillStyle=colors[i];g.beginPath();g.arc(x-145,y-3,25,0,Math.PI*2);g.fill();
    g.fillStyle='#f5d7bd';g.beginPath();g.arc(x-145,y-39,14,0,Math.PI*2);g.fill();
    txt(names[i],x-95,y-31,23,'#fff','left');
-   txt(`HP ${s.hp}  ATK ${s.atk}  DEF ${s.def}  SPD ${s.spd}`,x-95,y+3,13,'#c8d4df','left',500);
+   txt(`HP ${s.hp}  ATK ${attackStatText(i)}  DEF ${s.def}  SPD ${s.spd}`,x-95,y+3,13,'#c8d4df','left',500);
    txt(twoFirst===i?'1P 선택':(twoSecond===i?'2P 선택':(twoFirst===null?'1P로 선택':'2P로 선택')),x,y+37,14,selected?'#65e3a2':'#dbe5ee');
  }
  g.restore();g.fillStyle='#26394b';rr(900,110,7,345,4);g.fill();g.fillStyle='#8dbbe0';rr(900,110+(selectionScrollMax()?twoSelectScroll/selectionScrollMax()*255:0),7,90,4);g.fill();
@@ -4492,7 +4712,7 @@ function selectScreen(){
    g.fillStyle=colors[i];g.beginPath();g.arc(x-145,y-2,25,0,Math.PI*2);g.fill();
    g.fillStyle='#f5d7bd';g.beginPath();g.arc(x-145,y-38,14,0,Math.PI*2);g.fill();
    txt(names[i],x-80,y-30,23,'#fff','left',900);
-   txt(`HP ${s.hp}  ATK ${s.atk}  DEF ${s.def}  SPD ${s.spd}`,x-80,y+3,13,'#c8d4df','left',600);
+   txt(`HP ${s.hp}  ATK ${attackStatText(i)}  DEF ${s.def}  SPD ${s.spd}`,x-80,y+3,13,'#c8d4df','left',600);
    txt('1P로 선택',x,y+37,14,'#dbe5ee','center',800);
  }
  g.restore();
@@ -4504,7 +4724,7 @@ function opponentModeScreen(){
  g.fillStyle='#111b26';g.fillRect(0,0,W,H);
  txt('대결 상대 결정',480,105,40,'#f3f7fb');
  txt(`${names[chosen]} 선택 완료`,480,150,20,colors[chosen]);
- const cards=[{x:265,title:'랜덤',sub:'나를 제외한 6명 중 무작위 선택',color:'#4b9be8',icon:'?'},{x:695,title:'대결 상대 선택하기',sub:'원하는 캐릭터를 직접 선택',color:'#b68be8',icon:'VS'}];
+ const cards=[{x:265,title:'랜덤',sub:'나를 제외한 7명 중 무작위 선택',color:'#4b9be8',icon:'?'},{x:695,title:'대결 상대 선택하기',sub:'원하는 캐릭터를 직접 선택',color:'#b68be8',icon:'VS'}];
  for(const q of cards){g.fillStyle='#202e3b';g.strokeStyle=q.color;g.lineWidth=3;rr(q.x-190,205,380,190,18);g.fill();g.stroke();txt(q.icon,q.x,260,42,q.color);txt(q.title,q.x,315,q.title.length>10?22:30,'#fff');txt(q.sub,q.x,350,14,'#c4d0dc');}
  txt('상대 결정 방식을 선택하세요.',480,455,16,'#b8c5d3');
 }
@@ -4513,8 +4733,8 @@ function opponentSelectScreen(){
  txt('대결 상대 선택',480,75,36,'#f3f7fb');
  txt(`내 캐릭터: ${names[chosen]}`,480,112,18,colors[chosen]);
  const available=names.map((_,i)=>i).filter(i=>i!==chosen);
- // 여섯 상대 후보를 3열 2행으로 배치한다.
- available.forEach((idx,j)=>{const x=160+(j%3)*320,y=235+Math.floor(j/3)*175,s=stats[idx];g.fillStyle='#202e3b';g.strokeStyle=colors[idx];g.lineWidth=2.5;rr(x-145,y-72,290,144,14);g.fill();g.stroke();g.fillStyle=colors[idx];g.beginPath();g.arc(x-102,y-28,21,0,Math.PI*2);g.fill();g.fillStyle='#f5d7bd';g.beginPath();g.arc(x-102,y-51,12,0,Math.PI*2);g.fill();txt(names[idx],x-66,y-35,17,'#fff','left',900);txt(majors[idx]+' · '+weaponNames[idx],x-66,y-12,10.5,'#c8d4df','left',600);txt(`HP ${s.hp}  ATK ${s.atk}  DEF ${s.def}  SPD ${s.spd}`,x-66,y+11,10.5,'#e6d39a','left',600);g.fillStyle=colors[idx];rr(x-58,y+34,116,27,7);g.fill();txt('상대 선택',x,y+53,12,'#101720','center',900);});
+ // 8명 roster에서 나를 제외한 7명을 4열 2행으로 배치한다.
+ available.forEach((idx,j)=>{const x=132+(j%4)*232,y=225+Math.floor(j/4)*170,s=stats[idx];g.fillStyle='#202e3b';g.strokeStyle=colors[idx];g.lineWidth=2.2;rr(x-105,y-67,210,134,12);g.fill();g.stroke();g.fillStyle=colors[idx];g.beginPath();g.arc(x-73,y-26,18,0,Math.PI*2);g.fill();g.fillStyle='#f5d7bd';g.beginPath();g.arc(x-73,y-48,10,0,Math.PI*2);g.fill();txt(names[idx],x-43,y-34,15,'#fff','left',900);txt(majors[idx]+' · '+weaponNames[idx],x-43,y-13,8.8,'#c8d4df','left',600);txt(`HP ${s.hp}  ATK ${attackStatText(idx)}  DEF ${s.def}  SPD ${s.spd}`,x-43,y+9,8.7,'#e6d39a','left',600);g.fillStyle=colors[idx];rr(x-49,y+27,98,24,6);g.fill();txt('상대 선택',x,y+44,10.5,'#101720','center',900);});
  txt('내가 선택한 캐릭터는 상대 목록에서 제외됩니다.',480,500,13,'#b8c5d3');
 }
 function difficultyScreen(){
@@ -4669,7 +4889,7 @@ function resultScreen(){
  button(645,430,250,54,'메인 화면');
 }
 
-function render(){if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';ensureDailyReset();const hintEl=document.getElementById('hint');if(hintEl){const fishingHints={fishingZones:'J 피싱 · 초급, 중급, 고급 낚시터를 선택하세요.',fishingMap:'호숫가 의뢰인에게는 지정 물고기만 전달하고, FISH SHOP 점원에게는 일반 물고기를 판매하세요.',fishingGame:'▲ 위로 / ▼ 아래로 · 물고기를 초록 허용 바에 넣어 포획 게이지를 채우세요.',fishingCodex:'낚시터별 물고기 도감 · 발견한 물고기와 최고 기록을 확인하세요.',fishingNpc:'의뢰인에게 지정 물고기를 전달하세요. 일반 물고기 판매는 FISH SHOP에서 할 수 있습니다.',fishingShop:'희귀도별 판매 버튼으로 물고기를 팔고 J 코인을 획득하세요.'};hintEl.textContent=fishingHints[scene]||'J 일반 공격 · K 방어 · L 특수공격 (박정서 DNA · 정주환 빔 · 김민성 해킹 · 최중호 지폐 장전)';hintEl.style.display=scene==='title'?'none':'';}if(scene==='fishingZones'){controls.hidden=true;twoControls.style.display='none';fishingDrawZoneSelect();}else if(scene==='fishingMap'){controls.hidden=true;twoControls.style.display='none';fishingDrawMap();}else if(scene==='fishingGame'){controls.hidden=true;twoControls.style.display='none';fishingDrawGame();}else if(scene==='fishingCodex'){controls.hidden=true;twoControls.style.display='none';fishingDrawCodex();}else if(scene==='fishingNpc'){controls.hidden=true;twoControls.style.display='none';fishingDrawQuestDialog();}else if(scene==='fishingShop'){controls.hidden=true;twoControls.style.display='none';fishingDrawShop();}else if(scene==='title')titleScreen();else if(scene==='more')moreMenuScreen();else if(scene==='wallet')walletScreen();else if(scene==='race')raceScreen();else if(scene==='shop')shopScreen();else if(scene==='roster')characterRosterScreen();else if(scene==='characterDetail')characterDetailScreen();else if(scene==='records')recordsScreen();else if(scene==='missions')missionScreen();else if(scene==='career')careerScreen();else if(scene==='seasonRewards')seasonRewardsScreen();else if(scene==='achievements')seasonAchievementsScreen();else if(scene==='mastery')masteryScreen();else if(scene==='analysis')matchAnalysisScreen();else if(scene==='characterAnalysis')characterAnalysisScreen();else if(scene==='codex')codexScreen();else if(scene==='bulkSimulation'||scene==='bulkResults')bulkSimulationScreen();else if(scene==='modeSelect')modeSelectScreen();else if(scene==='rankedSelect')rankedSelectScreen();else if(scene==='rankedHistory')rankedHistoryScreen();else if(scene==='simulationSelect')simulationSelectScreen();else if(scene==='onlineSelect')onlineSelectScreen();else if(scene==='twoSelect')twoPlayerSelectScreen();else if(scene==='select')selectScreen();else if(scene==='difficulty')difficultyScreen();else if(scene==='opponentMode')opponentModeScreen();else if(scene==='opponentSelect')opponentSelectScreen();else if(scene==='vs')vsScreen();else if(scene==='battle'||scene==='ending'){
+function render(){if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';ensureDailyReset();const hintEl=document.getElementById('hint');if(hintEl){const fishingHints={fishingZones:'J 피싱 · 초급, 중급, 고급 낚시터를 선택하세요.',fishingMap:'호숫가 의뢰인에게는 지정 물고기만 전달하고, FISH SHOP 점원에게는 일반 물고기를 판매하세요.',fishingGame:'▲ 위로 / ▼ 아래로 · 물고기를 초록 허용 바에 넣어 포획 게이지를 채우세요.',fishingCodex:'낚시터별 물고기 도감 · 발견한 물고기와 최고 기록을 확인하세요.',fishingNpc:'의뢰인에게 지정 물고기를 전달하세요. 일반 물고기 판매는 FISH SHOP에서 할 수 있습니다.',fishingShop:'희귀도별 판매 버튼으로 물고기를 팔고 J 코인을 획득하세요.'};hintEl.textContent=fishingHints[scene]||'J 일반 공격 · K 방어 · L 특수공격 (박정서 DNA · 정주환 빔 · 김민성 해킹 · 최중호 지폐 장전 · 송시율 정밀 찌르기)';hintEl.style.display=scene==='title'?'none':'';}if(scene==='fishingZones'){controls.hidden=true;twoControls.style.display='none';fishingDrawZoneSelect();}else if(scene==='fishingMap'){controls.hidden=true;twoControls.style.display='none';fishingDrawMap();}else if(scene==='fishingGame'){controls.hidden=true;twoControls.style.display='none';fishingDrawGame();}else if(scene==='fishingCodex'){controls.hidden=true;twoControls.style.display='none';fishingDrawCodex();}else if(scene==='fishingNpc'){controls.hidden=true;twoControls.style.display='none';fishingDrawQuestDialog();}else if(scene==='fishingShop'){controls.hidden=true;twoControls.style.display='none';fishingDrawShop();}else if(scene==='title')titleScreen();else if(scene==='more')moreMenuScreen();else if(scene==='wallet')walletScreen();else if(scene==='race')raceScreen();else if(scene==='shop')shopScreen();else if(scene==='roster')characterRosterScreen();else if(scene==='characterDetail')characterDetailScreen();else if(scene==='records')recordsScreen();else if(scene==='missions')missionScreen();else if(scene==='career')careerScreen();else if(scene==='seasonRewards')seasonRewardsScreen();else if(scene==='achievements')seasonAchievementsScreen();else if(scene==='mastery')masteryScreen();else if(scene==='analysis')matchAnalysisScreen();else if(scene==='characterAnalysis')characterAnalysisScreen();else if(scene==='codex')codexScreen();else if(scene==='bulkSimulation'||scene==='bulkResults')bulkSimulationScreen();else if(scene==='modeSelect')modeSelectScreen();else if(scene==='rankedSelect')rankedSelectScreen();else if(scene==='rankedHistory')rankedHistoryScreen();else if(scene==='simulationSelect')simulationSelectScreen();else if(scene==='onlineSelect')onlineSelectScreen();else if(scene==='twoSelect')twoPlayerSelectScreen();else if(scene==='select')selectScreen();else if(scene==='difficulty')difficultyScreen();else if(scene==='opponentMode')opponentModeScreen();else if(scene==='opponentSelect')opponentSelectScreen();else if(scene==='vs')vsScreen();else if(scene==='battle'||scene==='ending'){
  controls.hidden=((gameMode!=='direct'&&gameMode!=='ranked')||scene==='ending');
  if(gameMode==='online'&&scene==='battle'){twoControls.classList.toggle('online-host',onlineRole==='host');twoControls.classList.toggle('online-guest',onlineRole==='guest');}
  drawArena();
@@ -4689,8 +4909,8 @@ function loop(t){
   if(gameMode==='simulation')dt*=simulationSpeed;
   if(scene==='race')updateHorseRace(dt);
   if(scene==='fishingMap'||scene==='fishingGame')updateFishing(dt);
-  if(!(gameMode==='online'&&onlineRole==='guest'))update(dt);
-  if(gameMode==='online'&&onlineRole==='host'&&onlineConn?.open){onlineSendAccumulator+=dt;if(onlineSendAccumulator>=.055){onlineSendAccumulator=0;sendOnlineState();}}
+  if(!(gameMode==='online'&&onlineRole==='guest'))update(dt);else updateOnlineGuestVisuals(dt);
+   if(gameMode==='online'&&onlineRole==='host'&&onlineConn?.open){onlineSendAccumulator+=dt;const networkStep=1/30;if(onlineSendAccumulator>=networkStep){onlineSendAccumulator%=networkStep;sendOnlineState();}}
   const continuousRender=['battle','ending','vs','race','fishingMap','fishingGame'].includes(scene);
   idleRenderAccumulator+=dt;
   if(continuousRender||idleRenderAccumulator>=.10){idleRenderAccumulator=0;render();universalBackButton();}

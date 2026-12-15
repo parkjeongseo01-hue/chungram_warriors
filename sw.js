@@ -1,5 +1,5 @@
 /* 청람 워리어즈 PWA service worker. Bump CACHE_VERSION for every published web update. */
-const CACHE_VERSION = 'cw-pwa-v143';
+const CACHE_VERSION = 'cw-pwa-v145';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './index.html',
@@ -48,7 +48,7 @@ self.addEventListener('fetch', event => {
         const cached = await caches.match('./index.html');
         if (cached) return cached;
         return new Response('오프라인 상태입니다. 인터넷에 연결한 뒤 다시 실행해 주세요.', {
-          status: 503,
+          status:  503,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' }
         });
       }
