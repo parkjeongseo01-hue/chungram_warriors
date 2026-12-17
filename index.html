@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v167 · 성능 진단</title>
+<title>청람 워리어즈 v168 · 렌더링 최적화</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -349,7 +349,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v167';
+const APP_VERSION='v168';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 const g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -5640,24 +5640,31 @@ function difficultyScreen(){
 }
 function portrait(x,y,f){g.fillStyle=f.color;g.beginPath();g.arc(x,y,54,0,7);g.fill();g.fillStyle='#f5d7bd';g.beginPath();g.arc(x,y-70,31,0,7);g.fill();}
 function vsScreen(){g.fillStyle='#111923';g.fillRect(0,0,W,H);let t=clamp((2.2-vsTime)/1.2,0,1),x1=-100+370*t,x2=1060-370*t;portrait(x1,260,F[0]);portrait(x2,260,F[1]);txt('VS',480,275,68,'#f5d06f');txt(F[0].name,x1,355,25);txt(F[1].name,x2,355,25);if(vsTime<.65)txt('FIGHT!',480,440,48,'#ffdf72');}
+function cwSetText(el,value){if(el){const next=String(value);if(el.textContent!==next)el.textContent=next;}}
+function cwSetStyle(el,name,value){if(el&&el.style[name]!==value)el.style[name]=value;}
+function cwSetDisabled(el,value){if(el&&el.disabled!==!!value)el.disabled=!!value;}
+function cwSetAttr(el,name,value){if(el&&el.getAttribute(name)!==String(value))el.setAttribute(name,String(value));}
+function cwSetClass(el,name,value){if(el&&el.classList.contains(name)!==!!value)el.classList.toggle(name,!!value);}
+
 function syncDirectHackButton(){
  if(!D)return;
  const locked=!!(F[0]&&(F[0].hackLock||0)>0);
- D.disabled=locked;
- D.style.background=locked?'#56313a':'';
- D.style.borderColor=locked?'#ff6474':'';
- D.style.boxShadow=locked?'0 0 0 3px rgba(255,82,101,.24),0 0 18px rgba(255,64,91,.35)':'';
- D.setAttribute('aria-label',locked?'방어 불가: 해킹됨':'방어');
+ cwSetDisabled(D,locked);
+ cwSetStyle(D,'background',locked?'#56313a':'');
+ cwSetStyle(D,'borderColor',locked?'#ff6474':'');
+ cwSetStyle(D,'boxShadow',locked?'0 0 0 3px rgba(255,82,101,.24),0 0 18px rgba(255,64,91,.35)':'');
+ cwSetAttr(D,'aria-label',locked?'방어 불가: 해킹됨':'방어');
  const label=D.querySelector('.cd');
- if(label){label.textContent=locked?'×':'';label.style.display=locked?'grid':'';label.style.background=locked?'rgba(45,49,55,.9)':'';}
+ if(label){cwSetText(label,locked?'×':'');cwSetStyle(label,'display',locked?'grid':'');cwSetStyle(label,'background',locked?'rgba(45,49,55,.9)':'');}
 }
 function syncDirectDashButton(){
  if(!Dash)return;
  const f=F[0],remaining=f?Math.max(0,f.cdDash||0):0,locked=!!(f&&(f.hackLock||0)>0);
- Dash.disabled=!f||f.fallen||f.knock>0||locked||remaining>0||(f.evadeTimer||0)>0;
- Dash.style.opacity=Dash.disabled?'.68':'1';
+ const disabled=!f||f.fallen||f.knock>0||locked||remaining>0||(f.evadeTimer||0)>0;
+ cwSetDisabled(Dash,disabled);
+ cwSetStyle(Dash,'opacity',disabled?'.68':'1');
  const label=document.getElementById('cdDash');
- if(label)label.textContent=locked?'×':(remaining>0?remaining.toFixed(1):'');
+ if(label)cwSetText(label,locked?'×':(remaining>0?remaining.toFixed(1):''));
 }
 
 
@@ -5666,28 +5673,28 @@ function battleUI(){
  let p=F[0],e=F[1];
  if(twoControls){
    const showTwo=(gameMode==='twoPlayer'||gameMode==='online')&&(scene==='battle'||scene==='ending');
-   twoControls.style.display=showTwo?'flex':'none';
+   cwSetStyle(twoControls,'display',showTwo?'flex':'none');
    if(showTwo&&F.length>=2){
-     document.getElementById('twoP1Label').textContent=gameMode==='online'?`호스트 · ${p.name}`:`1P · ${p.name}`;
-     document.getElementById('twoP2Label').textContent=gameMode==='online'?`게스트 · ${e.name}`:`2P · ${e.name}`;
-     if(gameMode==='online'){twoControls.classList.toggle('online-host',onlineRole==='host');twoControls.classList.toggle('online-guest',onlineRole==='guest');}else twoControls.classList.remove('online-host','online-guest');
+     cwSetText(document.getElementById('twoP1Label'),gameMode==='online'?`호스트 · ${p.name}`:`1P · ${p.name}`);
+     cwSetText(document.getElementById('twoP2Label'),gameMode==='online'?`게스트 · ${e.name}`:`2P · ${e.name}`);
+     if(gameMode==='online'){cwSetClass(twoControls,'online-host',onlineRole==='host');cwSetClass(twoControls,'online-guest',onlineRole==='guest');}else{cwSetClass(twoControls,'online-host',false);cwSetClass(twoControls,'online-guest',false);}
      const cooldownButton=(id,f,key)=>{
        const el=document.getElementById(id),label=document.getElementById(id+'Cd');
        if(el){
          const remaining=Math.max(0,f[key]||0);
-         el.disabled=remaining>0||f.knock>0||!!f.fallen||((key==='cdD'||key==='cdDash')&&(f.hackLock||0)>0);
-         el.style.opacity=el.disabled?'.72':'1';
+         cwSetDisabled(el,remaining>0||f.knock>0||!!f.fallen||((key==='cdD'||key==='cdDash')&&(f.hackLock||0)>0));
+         cwSetStyle(el,'opacity',el.disabled?'.72':'1');
          const hacked=key==='cdD'&&(f.hackLock||0)>0;
          if(key==='cdD'){
-           el.style.background=hacked?'#55585e':'';
-           el.style.borderColor=hacked?'#999da3':'';
-           el.setAttribute('aria-label',hacked?'방어 불가: 해킹됨':(id.startsWith('p1')?'1P 방어':'2P 방어'));
+           cwSetStyle(el,'background',hacked?'#55585e':'');
+           cwSetStyle(el,'borderColor',hacked?'#999da3':'');
+           cwSetAttr(el,'aria-label',hacked?'방어 불가: 해킹됨':(id.startsWith('p1')?'1P 방어':'2P 방어'));
          }
          if(label){
-           label.textContent=hacked?'×':(remaining>0?remaining.toFixed(1):'');
-           label.classList.toggle('visible',hacked||remaining>0);
-           label.style.background=hacked?'rgba(45,49,55,.9)':'';
-           label.style.color=hacked?'#fff':'';
+           cwSetText(label,hacked?'×':(remaining>0?remaining.toFixed(1):''));
+           cwSetClass(label,'visible',hacked||remaining>0);
+           cwSetStyle(label,'background',hacked?'rgba(45,49,55,.9)':'');
+           cwSetStyle(label,'color',hacked?'#fff':'');
          }
        }
      };
@@ -5697,18 +5704,18 @@ function battleUI(){
  }
  if(simHud){
    const showSim=gameMode==='simulation'&&scene==='battle';
-   simHud.style.display=showSim?'flex':'none';
+   cwSetStyle(simHud,'display',showSim?'flex':'none');
    if(showSim&&F.length>=2){
-     const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v>0?v.toFixed(1):'';};
+     const put=(id,v)=>{const el=document.getElementById(id);if(el)cwSetText(el,v>0?v.toFixed(1):'');};
      const setDefense=(side,f)=>{
        const marker=document.getElementById(side+'D');
        const button=marker&&marker.parentElement;
        const locked=(f.hackLock||0)>0;
-       if(marker){marker.textContent=locked?'×':(f.cdD>0?f.cdD.toFixed(1):'');marker.classList.toggle('lock-mark',locked);}
-       if(button){button.classList.toggle('locked',locked);button.setAttribute('aria-label',locked?'방어 불가: 해킹됨':'방어 가능');}
+       if(marker){cwSetText(marker,locked?'×':(f.cdD>0?f.cdD.toFixed(1):''));cwSetClass(marker,'lock-mark',locked);}
+       if(button){cwSetClass(button,'locked',locked);cwSetAttr(button,'aria-label',locked?'방어 불가: 해킹됨':'방어 가능');}
      };
-     document.getElementById('simLeftName').textContent=`${p.name} (AI)`;
-     document.getElementById('simRightName').textContent=`${e.name} (AI)`;
+     cwSetText(document.getElementById('simLeftName'),`${p.name} (AI)`);
+     cwSetText(document.getElementById('simRightName'),`${e.name} (AI)`);
      put('simLeftA',p.cdA);put('simLeftS',p.cdS);put('simLeftDash',p.cdDash);
      put('simRightA',e.cdA);put('simRightS',e.cdS);put('simRightDash',e.cdDash);
      setDefense('simLeft',p);setDefense('simRight',e);
@@ -5733,12 +5740,12 @@ function battleUI(){
    }
    g.fillStyle='#8e3540';g.strokeStyle='#ff9ca5';g.lineWidth=2;rr(810,62,125,40,9);g.fill();g.stroke();txt('전투 끝내기',872,88,14,'#fff');
  }
- const cooldown=(id,value)=>{const el=document.getElementById(id);el.textContent=value>0?value.toFixed(1):'';};
+ const cooldown=(id,value)=>{const el=document.getElementById(id);cwSetText(el,value>0?value.toFixed(1):'');};
  cooldown('cdA',p.cdA);cooldown('cdD',p.cdD);cooldown('cdS',p.cdS);
- A.disabled=p.cdA>0||p.knock>0||!!p.fallen||!!p.cashBurst;
- D.disabled=p.cdD>0||p.knock>0||!!p.fallen||(p.hackLock||0)>0;
- S.disabled=p.cdS>0||p.knock>0||!!p.fallen||!!p.summonCast||!!(p.summon&&p.summon.hp>0);
- S.style.background=p.color;S.style.borderColor=p.color;S.style.color=(p.i===2||p.i===3)?'#24200b':'white';
+ cwSetDisabled(A,p.cdA>0||p.knock>0||!!p.fallen||!!p.cashBurst);
+ cwSetDisabled(D,p.cdD>0||p.knock>0||!!p.fallen||(p.hackLock||0)>0);
+ cwSetDisabled(S,p.cdS>0||p.knock>0||!!p.fallen||!!p.summonCast||!!(p.summon&&p.summon.hp>0));
+ cwSetStyle(S,'background',p.color);cwSetStyle(S,'borderColor',p.color);cwSetStyle(S,'color',(p.i===2||p.i===3)?'#24200b':'white');
 }
 function resultScreen(){
  g.fillStyle='#0c1622';g.fillRect(0,0,W,H);
@@ -5774,7 +5781,17 @@ function resultScreen(){
 }
 
 let cwActiveShadowBlurLimit=Infinity;
-function render(){cwActiveShadowBlurLimit=(isAndroidRenderDevice&&(scene==='battle'||scene==='ending'))?8:Infinity;if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';ensureDailyReset();const hintEl=document.getElementById('hint');if(hintEl){const fishingHints={fishingZones:'J 피싱 · 초급, 중급, 고급 낚시터를 선택하세요.',fishingMap:'호숫가 의뢰인에게는 지정 물고기만 전달하고, FISH SHOP 점원에게는 일반 물고기를 판매하세요.',fishingGame:'▲ 위로 / ▼ 아래로 · 물고기를 초록 허용 바에 넣어 포획 게이지를 채우세요.',fishingCodex:'낚시터별 물고기 도감 · 발견한 물고기와 최고 기록을 확인하세요.',fishingNpc:'의뢰인에게 지정 물고기를 전달하세요. 일반 물고기 판매는 FISH SHOP에서 할 수 있습니다.',fishingShop:'희귀도별 판매 버튼으로 물고기를 팔고 J 코인을 획득하세요.'};hintEl.textContent=fishingHints[scene]||(scene==='battle'&&F[0]?.i===9?'J 일반 공격 · K 방어 · L 특수공격 (누르면 후퇴하며 석주 생성, 석주 명중 후 놓으면 회전 돌도끼 투척)':'J 일반 공격 · K 방어 · L 특수공격 (송시율 1초 준비 후 찌르기 · 조영신 버튼을 누르는 동안 시간 역행)');hintEl.style.display=scene==='title'?'none':'';}if(scene==='fishingZones'){controls.hidden=true;twoControls.style.display='none';fishingDrawZoneSelect();}else if(scene==='fishingMap'){controls.hidden=true;twoControls.style.display='none';fishingDrawMap();}else if(scene==='fishingGame'){controls.hidden=true;twoControls.style.display='none';fishingDrawGame();}else if(scene==='fishingCodex'){controls.hidden=true;twoControls.style.display='none';fishingDrawCodex();}else if(scene==='fishingNpc'){controls.hidden=true;twoControls.style.display='none';fishingDrawQuestDialog();}else if(scene==='fishingShop'){controls.hidden=true;twoControls.style.display='none';fishingDrawShop();}else if(scene==='title')titleScreen();else if(scene==='more')moreMenuScreen();else if(scene==='wallet')walletScreen();else if(scene==='race')raceScreen();else if(scene==='shop')shopScreen();else if(scene==='roster')characterRosterScreen();else if(scene==='characterDetail')characterDetailScreen();else if(scene==='records')recordsScreen();else if(scene==='missions')missionScreen();else if(scene==='career')careerScreen();else if(scene==='seasonRewards')seasonRewardsScreen();else if(scene==='achievements')seasonAchievementsScreen();else if(scene==='mastery')masteryScreen();else if(scene==='analysis')matchAnalysisScreen();else if(scene==='characterAnalysis')characterAnalysisScreen();else if(scene==='codex')codexScreen();else if(scene==='bulkSimulation'||scene==='bulkResults')bulkSimulationScreen();else if(scene==='modeSelect')modeSelectScreen();else if(scene==='rankedSelect')rankedSelectScreen();else if(scene==='rankedHistory')rankedHistoryScreen();else if(scene==='simulationSelect')simulationSelectScreen();else if(scene==='onlineSelect')onlineSelectScreen();else if(scene==='twoSelect')twoPlayerSelectScreen();else if(scene==='select')selectScreen();else if(scene==='difficulty')difficultyScreen();else if(scene==='opponentMode')opponentModeScreen();else if(scene==='opponentSelect')opponentSelectScreen();else if(scene==='vs')vsScreen();else if(scene==='battle'||scene==='ending'){
+const cwFishingHints={fishingZones:'J 피싱 · 초급, 중급, 고급 낚시터를 선택하세요.',fishingMap:'호숫가 의뢰인에게는 지정 물고기만 전달하고, FISH SHOP 점원에게는 일반 물고기를 판매하세요.',fishingGame:'▲ 위로 / ▼ 아래로 · 물고기를 초록 허용 바에 넣어 포획 게이지를 채우세요.',fishingCodex:'낚시터별 물고기 도감 · 발견한 물고기와 최고 기록을 확인하세요.',fishingNpc:'의뢰인에게 지정 물고기를 전달하세요. 일반 물고기 판매는 FISH SHOP에서 할 수 있습니다.',fishingShop:'희귀도별 판매 버튼으로 물고기를 팔고 J 코인을 획득하세요.'};
+let cwHintElement=null,cwLastHintText=null,cwLastHintDisplay=null;
+function syncHintElement(){
+ if(!cwHintElement)cwHintElement=document.getElementById('hint');
+ if(!cwHintElement)return;
+ const hintText=cwFishingHints[scene]||(scene==='battle'&&F[0]?.i===9?'J 일반 공격 · K 방어 · L 특수공격 (누르면 후퇴하며 석주 생성, 석주 명중 후 놓으면 회전 돌도끼 투척)':'J 일반 공격 · K 방어 · L 특수공격 (송시율 1초 준비 후 찌르기 · 조영신 버튼을 누르는 동안 시간 역행)');
+ const hintDisplay=scene==='title'?'none':'';
+ if(hintText!==cwLastHintText){cwHintElement.textContent=hintText;cwLastHintText=hintText;}
+ if(hintDisplay!==cwLastHintDisplay){cwHintElement.style.display=hintDisplay;cwLastHintDisplay=hintDisplay;}
+}
+function render(){cwActiveShadowBlurLimit=(isAndroidRenderDevice&&(scene==='battle'||scene==='ending'))?8:Infinity;if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';ensureDailyReset();syncHintElement();if(scene==='fishingZones'){controls.hidden=true;twoControls.style.display='none';fishingDrawZoneSelect();}else if(scene==='fishingMap'){controls.hidden=true;twoControls.style.display='none';fishingDrawMap();}else if(scene==='fishingGame'){controls.hidden=true;twoControls.style.display='none';fishingDrawGame();}else if(scene==='fishingCodex'){controls.hidden=true;twoControls.style.display='none';fishingDrawCodex();}else if(scene==='fishingNpc'){controls.hidden=true;twoControls.style.display='none';fishingDrawQuestDialog();}else if(scene==='fishingShop'){controls.hidden=true;twoControls.style.display='none';fishingDrawShop();}else if(scene==='title')titleScreen();else if(scene==='more')moreMenuScreen();else if(scene==='wallet')walletScreen();else if(scene==='race')raceScreen();else if(scene==='shop')shopScreen();else if(scene==='roster')characterRosterScreen();else if(scene==='characterDetail')characterDetailScreen();else if(scene==='records')recordsScreen();else if(scene==='missions')missionScreen();else if(scene==='career')careerScreen();else if(scene==='seasonRewards')seasonRewardsScreen();else if(scene==='achievements')seasonAchievementsScreen();else if(scene==='mastery')masteryScreen();else if(scene==='analysis')matchAnalysisScreen();else if(scene==='characterAnalysis')characterAnalysisScreen();else if(scene==='codex')codexScreen();else if(scene==='bulkSimulation'||scene==='bulkResults')bulkSimulationScreen();else if(scene==='modeSelect')modeSelectScreen();else if(scene==='rankedSelect')rankedSelectScreen();else if(scene==='rankedHistory')rankedHistoryScreen();else if(scene==='simulationSelect')simulationSelectScreen();else if(scene==='onlineSelect')onlineSelectScreen();else if(scene==='twoSelect')twoPlayerSelectScreen();else if(scene==='select')selectScreen();else if(scene==='difficulty')difficultyScreen();else if(scene==='opponentMode')opponentModeScreen();else if(scene==='opponentSelect')opponentSelectScreen();else if(scene==='vs')vsScreen();else if(scene==='battle'||scene==='ending'){
  controls.hidden=((gameMode!=='direct'&&gameMode!=='ranked')||scene==='ending');
  if(gameMode==='online'&&scene==='battle'){twoControls.classList.toggle('online-host',onlineRole==='host');twoControls.classList.toggle('online-guest',onlineRole==='guest');}
  drawArena();
@@ -5788,27 +5805,31 @@ function render(){cwActiveShadowBlurLimit=(isAndroidRenderDevice&&(scene==='batt
  g.restore();
  if(screenFlash>0){g.fillStyle=`rgba(255,255,255,${Math.min(.22,screenFlash*1.25)})`;g.fillRect(0,0,W,H);}
  battleUI();
- cwDrawPerfHud();
+ if(cwPerfEnabled)cwDrawPerfHud();
 }else if(scene==='result'){twoControls.style.display='none';resultScreen();}}
+const cwPerfEnabled=/(?:^|[?&])perf=1(?:&|$)/.test(location.search);
 let cwPerfFps=0,cwPerfRenderedFrames=0,cwPerfWindowStart=0,cwPerfUpdateMs=0,cwPerfRenderMs=0;
 function cwMeasuredUpdate(dt,onlineGuest){
+ if(!cwPerfEnabled){if(onlineGuest)updateOnlineGuestVisuals(dt);else update(dt);return;}
  const started=performance.now();
  if(onlineGuest)updateOnlineGuestVisuals(dt);else update(dt);
  cwPerfUpdateMs=performance.now()-started;
 }
 function cwMeasuredRender(){
+ if(!cwPerfEnabled){render();return;}
  const started=performance.now();
  render();
  cwPerfRenderMs=performance.now()-started;
  cwPerfRenderedFrames++;
 }
 function cwSamplePerf(t){
+ if(!cwPerfEnabled)return;
  if(!cwPerfWindowStart)cwPerfWindowStart=t;
  const elapsed=t-cwPerfWindowStart;
  if(elapsed>=1000){cwPerfFps=cwPerfRenderedFrames*1000/elapsed;cwPerfRenderedFrames=0;cwPerfWindowStart=t;}
 }
 function cwDrawPerfHud(){
- if(!isAndroidRenderDevice||(scene!=='battle'&&scene!=='ending'))return;
+ if(!cwPerfEnabled||!isAndroidRenderDevice||(scene!=='battle'&&scene!=='ending'))return;
  const label=`FPS ${cwPerfFps.toFixed(0)} · U ${cwPerfUpdateMs.toFixed(1)}ms · R ${cwPerfRenderMs.toFixed(1)}ms · FX ${effects.length} · P ${projectiles.length}`;
  g.save();g.font='8px system-ui';const width=g.measureText(label).width+12;
  g.fillStyle='rgba(3,9,16,.66)';rr(W-width-8,H-23,width,15,4);g.fill();
@@ -5879,7 +5900,7 @@ function loop(t){
     startupFirstFrameRendered=true;
    }
   }
-  cwSamplePerf(t);
+  if(cwPerfEnabled)cwSamplePerf(t);
   dismissStartupLoading();
   if(startupRecovery)startupRecovery.hidden=true;
   requestAnimationFrame(loop);
