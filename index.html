@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v168 · 렌더링 최적화</title>
+<title>청람 워리어즈 v169 · 허영재 밸런스 조정</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -349,7 +349,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v168';
+const APP_VERSION='v169';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 const g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -3135,8 +3135,7 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
  const enemyPreparing=((!!e.prep||(!e.player&&e.aiState==='warning'))&&!enemyMoneyWindup);
  const enemyGuarding=e.guard>0;
  const tendency=profile||{aggression:.5,guarding:.2,approaching:.2,retreating:.1,attackRate:.5,specialRate:.3};
- const incomingPillar=e.i===9?incomingYoungjaePillar(e,f):null;
- const incoming=projectiles.some(p=>p.target===f&&!p.hit&&!p.banknote)||!!incomingPillar;
+ const incoming=projectiles.some(p=>p.target===f&&!p.hit&&!p.banknote); // 석주보다 후속 투사체 방어를 우선한다.
  const closeThreat=enemyPreparing&&d<normalReach+115;
  const danger=incoming?1:(closeThreat?.88:0);
  const hpUrgency=hp<.18?1:(hp<.35?.72:(hp<.5?.35:0));
@@ -3296,13 +3295,8 @@ function updateOne(f,e,dt){
        ready=remaining<=incomingAncientAxe.speed*(hardcore?.48:(level==='hard'?.44:(level==='normal'?.38:.30)));
        threatRange=9999;
      }else if(incomingPillar){
-       if(incomingPillar.phase==='rise'){
-         const riseProgress=e.pillarCast?e.pillarCast.elapsed/YOUNGJAE_PILLAR_RISE_TIME:0;
-         ready=riseProgress>=(level==='easy'?.56:(level==='normal'?.40:(hardcore?.24:.30)));
-       }else{
-         const window=hardcore?.52:(level==='hard'?.48:(level==='normal'?.42:.34));
-         ready=incomingPillar.timeToImpact<=window;
-       }
+       // 석주는 맞고 후속 도끼를 방어하도록 방어 쿨타임을 보존한다.
+       ready=false;
        threatRange=9999;
      }else if(e.prep==='special'&&e.i===0){
        // DNA 장판은 넓은 범위이므로 충전 막바지에 미리 방어합니다.
@@ -3335,7 +3329,7 @@ function updateOne(f,e,dt){
        const isHackWarning=enemyAIWarning&&e.i===4&&e.aiType==='special';
        const youngjaeDefenseChance=incomingPillar
          ?(level==='easy'?.54:(level==='normal'?.80:(hardcore?.97:.91)))
-         :(incomingAncientAxe?(level==='easy'?.48:(level==='normal'?.76:(hardcore?.96:.88))):null);
+         :(incomingAncientAxe?(level==='easy'?.44:(level==='normal'?.62:(hardcore?.86:.72))):null);
        const billDefenseChance=incomingBanknote?Math.max(defenseChance,level==='easy'?.18:(level==='normal'?.62:.96)):(youngjaeDefenseChance??defenseChance);
        if(Math.random()<billDefenseChance){
          f.aiDefendChecked=true;f.aiBillGuardTarget=incomingBanknote||null;
