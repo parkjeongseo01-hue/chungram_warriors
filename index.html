@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v169 · 허영재 밸런스 조정</title>
+<title>청람 워리어즈 v173 · AI 판단 강화 · 전투 규칙 보존</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -349,7 +349,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v169';
+const APP_VERSION='v173';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 const g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -2383,6 +2383,7 @@ function attack(a,b,type){
  let target=b;if(b.summon&&b.summon.hp>0&&!b.summon.fallen){const sd=distance(a,b.summon),od=distance(a,b),intercept=a.range+a.r+b.summon.r+34;if(sd<=intercept&&sd<od+12)target=b.summon;}
  // At release/AI execution time, aim at the current target center.
  b=target;
+ const defenderLevel=b.aiLevel||aiDifficulty;
  const ang=angleTo(a,b),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;
  const reach=a.range+(special?18:0)+a.r+b.r;
  const forward=dx*Math.cos(ang)+dy*Math.sin(ang);
@@ -2391,12 +2392,12 @@ function attack(a,b,type){
  const aligned=!b.fallen&&forward>0&&forward<=reach&&lateral<=(special?43:31)&&dist<=reach+8;
  if(aligned&&!b.player&&!b.fallen&&b.guard<=0&&(b.hackLock||0)<=0&&b.evadeTimer<=0){
    if(!special&&b.cdDash<=0&&!b.aiDashChecked){
-     const instantDashChance=aiDifficulty==='easy'?.035:(aiDifficulty==='normal'?.11:(aiDifficulty==='hardcore'?.30:.21));
+     const instantDashChance=defenderLevel==='easy'?.035:(defenderLevel==='normal'?.11:(defenderLevel==='hardcore'?.48:.21));
      if(Math.random()<instantDashChance)startDash(b,a,'ai');
    }
    // Special attacks can never be evaded with dash. AI may only answer with its guard.
    if(b.evadeTimer<=0&&b.cdD<=0){
-     const instantGuardChance=special?(aiDifficulty==='easy'?.12:(aiDifficulty==='normal'?.34:(aiDifficulty==='hardcore'?.82:.66))):(aiDifficulty==='easy'?.025:(aiDifficulty==='normal'?.08:(aiDifficulty==='hardcore'?.22:.15)));
+     const instantGuardChance=special?(defenderLevel==='easy'?.12:(defenderLevel==='normal'?.34:(defenderLevel==='hardcore'?.98:.66))):(defenderLevel==='easy'?.025:(defenderLevel==='normal'?.08:(defenderLevel==='hardcore'?.48:.15)));
      if(Math.random()<instantGuardChance){b.guard=.55;b.cdD=2.0;playSfx('defend',b.i);}
    }
  }
@@ -3045,7 +3046,12 @@ function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','
  else if(scene==='select'&&y>105&&y<460){const col=x<330?0:(x<630?1:2);const row=Math.round((y+selectScroll-164)/120);const idx=row*3+col;const cy=164+row*120-selectScroll;if(row>=0&&x>=45&&x<=915&&Math.abs(y-cy)<=52&&idx>=0&&idx<names.length){chosen=idx;selectedOpponent=null;scene='opponentMode';}}
  else if(scene==='opponentMode'&&y>205&&y<390){if(x<480){selectedOpponent=null;scene='difficulty';}else{opponentSelectScroll=0;scene='opponentSelect';}}
  else if(scene==='opponentSelect'&&y>=134&&y<=485){const available=names.map((_,i)=>i).filter(i=>i!==chosen);const col=x>=53&&x<=317?0:(x>=348&&x<=612?1:(x>=643&&x<=907?2:-1)),row=Math.floor((y+opponentSelectScroll-136)/126),slot=row*3+col,cardCenter=187+row*126-opponentSelectScroll;if(col>=0&&row>=0&&row<Math.ceil(available.length/3)&&slot>=0&&slot<available.length&&Math.abs(y-cardCenter)<=51){selectedOpponent=available[slot];scene='difficulty';}}
- else if(scene==='difficulty'&&y>325&&y<445){aiDifficulty=x<320?'easy':(x<640?'normal':'hard');begin(false,selectedOpponent);}
+ else if(scene==='difficulty'){
+   // Practice difficulty selection uses the same card layout as difficultyScreen.
+   // Only the visible select buttons start a match; all four IDs map directly to AI logic.
+   const picked=PRACTICE_DIFFICULTY_CARDS.find(q=>x>=q.x-76&&x<=q.x+76&&y>=365&&y<=405);
+   if(picked){aiDifficulty=picked.id;begin(false,selectedOpponent);}
+ }
  else if(scene==='result'&&y>410&&y<500){
    if(gameMode==='online'){
      if(x<320){recordsReturnScene='result';scene='records';}
@@ -3099,87 +3105,80 @@ function ring(f){
  }
 }
 function updateHardcoreMemory(f,e,dt){
- // 경기 중 상대의 실제 행동 전환을 기록한다. 단순히 매 프레임 같은 행동을 더하지 않는다.
+ // 상대의 반복 행동을 기억하되 현재 준비 동작까지 분류한다.
  if(!f.hcMemory)f.hcMemory={attack:0,special:0,guard:0,approach:0,retreat:0,attackEvents:0,specialEvents:0,guardEvents:0};
- const m=f.hcMemory,decay=Math.exp(-dt/10);
- ['attack','special','guard','approach','retreat','attackEvents','specialEvents','guardEvents'].forEach(k=>m[k]*=decay);
+ const m=f.hcMemory,decay=Math.exp(-dt/8);
+ for(const k of ['attack','special','guard','approach','retreat','attackEvents','specialEvents','guardEvents'])m[k]*=decay;
  f.hcObserveTimer=(f.hcObserveTimer||0)-dt;
- const dist=distance(f,e);
- const state=e.prep==='special'||(!e.player&&e.aiState==='warning'&&e.aiType==='special')?'special':(e.prep==='attack'||e.attackAnim>0?'attack':(e.guard>0?'guard':'idle'));
- if(state!==f.hcLastObservedState){
-   if(state==='attack')m.attackEvents+=1;
-   if(state==='special')m.specialEvents+=1;
-   if(state==='guard')m.guardEvents+=1;
-   f.hcLastObservedState=state;
- }
- if(f.hcObserveTimer<=0){
-   f.hcObserveTimer=.18;
-   if(state==='attack')m.attack+=1;
-   if(state==='special')m.special+=1.25;
-   if(state==='guard')m.guard+=.9;
-   if(Number.isFinite(f.hcLastDistance)){
-     const delta=dist-f.hcLastDistance;
-     if(delta<-8)m.approach+=.6;else if(delta>8)m.retreat+=.6;
-   }
-   f.hcLastDistance=dist;
- }
- const total=Math.max(.001,m.attack+m.special+m.guard+m.approach+m.retreat);
- return {aggression:(m.attack+m.special)/total,guarding:m.guard/total,approaching:m.approach/total,retreating:m.retreat/total,dist,
-   attackRate:m.attackEvents/Math.max(.1,m.attackEvents+m.specialEvents+m.guardEvents),
-   specialRate:m.specialEvents/Math.max(.1,m.attackEvents+m.specialEvents+m.guardEvents)};
+ const dist=distance(f,e),warning=!e.player&&e.aiState==='warning';
+ const state=(e.prep==='special'||(warning&&e.aiType==='special'))?'special':((e.prep==='attack'||(warning&&e.aiType==='attack')||e.attackAnim>0)?'attack':(e.guard>0?'guard':'idle'));
+ if(state!==f.hcLastObservedState){if(state==='attack')m.attackEvents++;else if(state==='special')m.specialEvents++;else if(state==='guard')m.guardEvents++;f.hcLastObservedState=state;}
+ if(f.hcObserveTimer<=0){f.hcObserveTimer=.12;if(state==='attack')m.attack++;if(state==='special')m.special+=1.3;if(state==='guard')m.guard++;if(Number.isFinite(f.hcLastDistance)){const delta=dist-f.hcLastDistance;if(delta<-7)m.approach+=.7;else if(delta>7)m.retreat+=.7;}f.hcLastDistance=dist;}
+ const total=Math.max(.001,m.attack+m.special+m.guard+m.approach+m.retreat),events=Math.max(.1,m.attackEvents+m.specialEvents+m.guardEvents);
+ return {aggression:(m.attack+m.special)/total,guarding:m.guard/total,approaching:m.approach/total,retreating:m.retreat/total,attackRate:m.attackEvents/events,specialRate:m.specialEvents/events,guardRate:m.guardEvents/events,dist};
 }
 function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
- // 하드코어 전용 상황 평가: 위협, 사거리, 회복 상태, 상대 습관을 한 번에 비교한다.
+ // 하드코어는 공격/특수 공격의 선택과 타이밍만 더 정교하게 판단한다.
+ // 접근·후퇴·측면 이동 등 이동 명령은 여기서 만들지 않는다.
  const hp=f.hp/Math.max(1,f.max),enemyHp=e.hp/Math.max(1,e.max);
- const enemyMoneyWindup=e.i===6&&!!e.cashBurst&&e.cashBurst.phase==='charging';
- const enemyPreparing=((!!e.prep||(!e.player&&e.aiState==='warning'))&&!enemyMoneyWindup);
  const enemyGuarding=e.guard>0;
- const tendency=profile||{aggression:.5,guarding:.2,approaching:.2,retreating:.1,attackRate:.5,specialRate:.3};
- const incoming=projectiles.some(p=>p.target===f&&!p.hit&&!p.banknote); // 석주보다 후속 투사체 방어를 우선한다.
- const closeThreat=enemyPreparing&&d<normalReach+115;
- const danger=incoming?1:(closeThreat?.88:0);
- const hpUrgency=hp<.18?1:(hp<.35?.72:(hp<.5?.35:0));
- const recovering=(e.attackAnim>0||e.knock>0||e.aiState==='recover');
- const safeRange=normalReach+8;
- const inAttack=d<=safeRange;
- const specialWindow=f.i===0?245:(f.i===3?390:(f.i===4?250:(f.i===5?260:(f.i===6?850:(f.i===7?900:(f.i===9?390:specialReach+14))))));
- const inSpecial=f.i===10?(f.dopingTimer||0)<=0:(f.i===7?(d>=58&&d<=168&&!enemyGuarding):d<=specialWindow);
- let scores={attack:-100,special:-100,guard:-100,approach:-100,retreat:-100,strafe:-100,hold:-100};
- if(f.cdA<=0&&inAttack&&!f.prep){
-   scores.attack=58+(recovering?15:0)+(enemyPreparing?-7:0)-(enemyGuarding?24:0)+(tendency.retreating*7)+(enemyHp<.16?5:0);
+ const enemyRecovering=e.knock>.06||e.aiState==='recover'||e.attackAnim>.10;
+ const warning=!e.player&&e.aiState==='warning';
+ const enemyAttack=e.prep==='attack'||(warning&&e.aiType==='attack');
+ const enemySpecial=e.prep==='special'||(warning&&e.aiType==='special');
+ const longCharge=enemySpecial&&[0,3,4,6].includes(e.i);
+ const targetUnavailable=e.cdD>0||e.knock>.06||e.hackLock>0||e.evadeTimer>0;
+ const incoming=projectiles.some(p=>p.target===f&&!p.hit&&(p.potion||p.ancientAxe||p.banknote||p.moneyWave))||(e.i===9&&!!incomingYoungjaePillar(e,f));
+ const closeAttack=enemyAttack&&d<normalReach+125;
+ const tendency=profile||{guarding:.2,retreating:.1,aggression:.5,specialRate:.3,attackRate:.5};
+ const canAct=!f.prep&&!f.fallen&&f.knock<=0;
+ const inNormal=d<=normalReach+16;
+ let attackScore=-Infinity,specialScore=-Infinity;
+
+ // 사용 가능한 일반 공격은 사거리 안에서 계속 선택지로 남겨 둔다.
+ if(canAct&&f.cdA<=0&&inNormal){
+   attackScore=76+(enemyRecovering?22:0)+(targetUnavailable?12:0)+(enemyHp<.18?8:0)
+     -(enemyGuarding?14:0)+(tendency.guarding>.34&&!enemyGuarding?6:0);
+   if(longCharge&&d<normalReach+40)attackScore+=8;
  }
- if(f.i!==8&&f.cdS<=0&&inSpecial&&!f.prep){
-   const longWindup=[0,3,4,6,9].includes(f.i);
-   scores.special=48+(recovering?17:0)+(enemyGuarding?-17:0)+(tendency.guarding*10)+(f.i===2?12:0)+(f.i===5&&hp<.7?12:0);
-   if(longWindup){scores.special+=d>190?13:-27;if(danger>.5)scores.special-=30;}
-   // 김민성의 해킹은 3초 충전형 기술이므로 AI가 기회를 놓치지 않게 우선순위를 보정한다.
-   if(f.i===4)scores.special= Math.max(scores.special,82+(recovering?4:0)-(enemyGuarding?5:0));
-   if(f.i===6)scores.special=Math.max(scores.special,72+(recovering?5:0)-(enemyGuarding?4:0));
-   if(f.i===7){
-   // 송시율의 짧은 정밀 찌르기는 상대가 공격 후 회복하거나 이동 중인 순간을 적극적으로 노린다.
-   scores.special=Math.max(scores.special,86+(recovering?10:0)-(danger>.5?12:0));
+
+ // 특수 공격은 캐릭터별 기존 사거리/조건을 그대로 사용하고, 성공 가능성이 높은 때만 선택한다.
+ if(canAct&&f.cdS<=0&&f.i!==8){
+   let valid=d<=specialReach+18;
+   if([0,3,4].includes(f.i))valid=d>=140&&d<=430;
+   if(f.i===2)valid=d>=85&&d<=330;
+   if(f.i===5)valid=d>=95&&d<=560;
+   if(f.i===6)valid=d<=850;
+   if(f.i===7)valid=d>=58&&d<=168&&!enemyGuarding;
+   if(f.i===9)valid=d>=110&&d<=400;
+   if(f.i===10)valid=(f.dopingTimer||0)<=0;
+   if(valid){
+     specialScore=66+(enemyRecovering?25:0)+(targetUnavailable?15:0)
+       +(tendency.guarding*9)+(tendency.retreating*4)-(enemyGuarding?27:0);
+     if(e.cdD>0)specialScore+=12;
+     if([0,3].includes(f.i)){
+       specialScore+=(d>220?15:-16)+(enemyRecovering?16:0);
+       if(!enemyRecovering&&d<210)specialScore-=20;
+       if(closeAttack||incoming)specialScore-=32;
+     }
+     if(f.i===2)specialScore+=(d>125?14:0)+(enemyRecovering?10:0);
+     if(f.i===4){specialScore+=(enemyRecovering?20:-18);if(closeAttack||incoming)specialScore-=34;if(longCharge)specialScore-=14;}
+     if(f.i===5)specialScore+=(d>170?12:0)+(enemyRecovering?10:0);
+     if(f.i===6)specialScore+=(d>230?15:0)+(enemyRecovering?15:0);
+     if(f.i===7)specialScore+=(enemyRecovering?18:0)+(e.cdD>0?12:0);
+     if(f.i===9)specialScore+=(enemyRecovering?18:0)+(d>160?9:0);
+     if(f.i===10)specialScore=100+(hp<.55?8:0);
+     if(f.i===1)specialScore+=(enemyRecovering?16:0)+(e.cdD>0?12:0);
+     if(f.i===7&&enemyGuarding)specialScore=-Infinity;
+   }
  }
-   if(f.i===9)scores.special=Math.max(scores.special,76+(recovering?10:0)+(enemyGuarding?5:0));
-   if(f.i===10)scores.special=Math.max(scores.special,88+(hp<.55?8:0));
-   if(f.i===5&&hp>.85)scores.special-=13;
- }
- if(f.cdD<=0&&danger>.25&&d<normalReach+145){
-   scores.guard=55+danger*30+hpUrgency*15+(tendency.attackRate*6)-(f.guard>0?65:0);
- }
- if(d>safeRange){
-   scores.approach=43+(hp>.45?5:0)+(tendency.retreating*6)-(danger*25)+(d>specialReach+90?9:0);
- }
- if(hp<.48&&d<220){scores.retreat=30+hpUrgency*32+danger*15-(f.cdD<=0?5:0);}
- if(d<90&&danger<.35){scores.strafe=38+(enemyGuarding?9:0)+(tendency.attackRate*5);}
- if(d<=safeRange&&!recovering&&!enemyPreparing&&!enemyGuarding){scores.hold=35;}
- const scoreKeys=['attack','special','guard','approach','retreat','strafe','hold'];
- let best=scoreKeys[0],bestValue=scores[best];
- for(let si=1;si<scoreKeys.length;si++){const key=scoreKeys[si],value=scores[key];if(value>bestValue){best=key;bestValue=value;}}
- // 계획 유지(hysteresis): 점수가 비슷할 때 프레임마다 행동이 뒤집히는 현상을 막는다.
- const prior=f.hcPlan;
- if(prior&&scores[prior]!==undefined&&scores[prior]>=scores[best]-7)best=prior;
- f.hcScores=scores;
- return best;
+
+ // 새 공격 기회가 생기면 이전 선택을 고집하지 않는다.
+ if(Number.isFinite(specialScore)&&specialScore>=attackScore+5)return 'special';
+ if(attackScore>-Infinity)return 'attack';
+ // 쿨타임/사거리 때문에 공격할 수 없을 때는 잠시 기다린다.
+ // 캐릭터 이동은 updateOne의 기존 공통 이동 규칙이 담당한다.
+ return 'wait';
 }
 const fighterCountdownKeys=['guard','cdA','cdD','cdS','cdDash','evadeTimer','turnLock','flash','warning','knock','damageT','attackAnim'];
 function updateOne(f,e,dt){
@@ -3245,10 +3244,10 @@ function updateOne(f,e,dt){
  }
  if((f.turnLock||0)<=0&&!(f.i===7&&f.prep==='special')){f.aim=desiredAngle;f.facing=desiredAngle;}
  // 난이도 설정은 방어 판단보다 먼저 선언해야 합니다. (이전 버전의 정지 오류 수정)
- const level=aiDifficulty;
+ const level=f.aiLevel||aiDifficulty;
  const hardcore=level==='hardcore';
  const hcProfile=(!f.player&&hardcore)?updateHardcoreMemory(f,e,dt):null;
- const defenseChance=level==='easy'?.12:(level==='normal'?.34:(hardcore?.86:.70));
+ const defenseChance=level==='easy'?.12:(level==='normal'?.34:(hardcore?.98:.70));
 
  if(!f.player){
    // 해킹당한 동안에는 방어 상태를 강제로 해제합니다.
@@ -3267,8 +3266,8 @@ function updateOne(f,e,dt){
    const enemyThreat=((!!e.prep||enemyAIWarning)&&!enemyPotionWindup&&!enemyMoneyWindup&&!enemyDopingWindup)||!!incomingDamagePotion||!!incomingBanknote||!!incomingAncientAxe||!!incomingPillar;
    // Dash is reserved for ordinary attacks. It is deliberately never used to evade special attacks.
    const normalAttackThreat=!enemyMoneyWindup&&(e.prep==='attack'||(enemyAIWarning&&e.aiType==='attack'));
-   const dashChance=level==='easy'?.035:(level==='normal'?.12:(hardcore?.32:.22));
-   const dashWindow=level==='easy'?.06:(level==='normal'?.11:(hardcore?.22:.17));
+   const dashChance=level==='easy'?.035:(level==='normal'?.12:(hardcore?.48:.22));
+   const dashWindow=level==='easy'?.06:(level==='normal'?.11:(hardcore?.30:.17));
    const incomingAngle=angleTo(e,f);
    const aimError=Math.abs(angleDiff(Number.isFinite(e.aim)?e.aim:e.facing,incomingAngle));
    const threatReach=e.range+e.r+f.r+34;
@@ -3278,7 +3277,7 @@ function updateOne(f,e,dt){
      f.aiDashChecked=true;
      if(Math.random()<dashChance)startDash(f,e,'ai');
    }
-   if(hardcore){if(enemyThreat&&!f.aiDefendChecked&&!f.hcReactPending){f.hcReactTimer=rand(.16,.29);f.hcReactPending=true;}if(enemyThreat&&f.hcReactPending)f.hcReactTimer=Math.max(0,(f.hcReactTimer||0)-dt);if(!enemyThreat){f.hcReactTimer=0;f.hcReactPending=false;}}
+   if(hardcore){if(enemyThreat&&!f.aiDefendChecked&&!f.hcReactPending){f.hcReactTimer=rand(.025,.055);f.hcReactPending=true;}if(enemyThreat&&f.hcReactPending)f.hcReactTimer=Math.max(0,(f.hcReactTimer||0)-dt);if(!enemyThreat){f.hcReactTimer=0;f.hcReactPending=false;}}
    if(!enemyThreat)f.aiDefendChecked=false;
    else if((e.hackLock||0)<=0&&!f.aiDefendChecked&&f.cdD<=0&&f.guard<=0&&f.knock<=0&&(f.evadeTimer||0)<=0){
      let ready=false,threatRange=f.range+f.r+e.r+42;
@@ -3320,21 +3319,21 @@ function updateOne(f,e,dt){
   // 해킹은 3초 충전이 끝나기 직전에 방어 타이밍을 맞춘다.
   // 난이도별 방어 지속시간 안에 충격이 들어오도록 판정 시점을 조정한다.
   const reactionWindow=isHackWindup
-   ?(hardcore?.90:(level==='hard'?.82:(level==='normal'?.66:.48)))
-   :(hardcore?(special?.11:.085):(level==='hard'?.24:.14));
+   ?(hardcore?.98:(level==='hard'?.82:(level==='normal'?.66:.48)))
+   :(hardcore?(special?.24:.34):(level==='hard'?.24:.14));
        ready=e.aiTimer<=reactionWindow;
        threatRange=special?(e.i===0?245:(e.i===3?390:180)):(f.range+f.r+e.r+48);
      }
      if(ready&&d<=threatRange&&(!hardcore||(f.hcReactTimer||0)<=0)){
        const isHackWarning=enemyAIWarning&&e.i===4&&e.aiType==='special';
        const youngjaeDefenseChance=incomingPillar
-         ?(level==='easy'?.54:(level==='normal'?.80:(hardcore?.97:.91)))
-         :(incomingAncientAxe?(level==='easy'?.44:(level==='normal'?.62:(hardcore?.86:.72))):null);
+         ?(level==='easy'?.54:(level==='normal'?.80:(hardcore?.99:.91)))
+         :(incomingAncientAxe?(level==='easy'?.44:(level==='normal'?.62:(hardcore?.96:.72))):null);
        const billDefenseChance=incomingBanknote?Math.max(defenseChance,level==='easy'?.18:(level==='normal'?.62:.96)):(youngjaeDefenseChance??defenseChance);
        if(Math.random()<billDefenseChance){
          f.aiDefendChecked=true;f.aiBillGuardTarget=incomingBanknote||null;
          const impactWait=incomingPillar?incomingPillar.timeToImpact:(incomingAncientAxe?Math.max(0,((f.x-incomingAncientAxe.x)*incomingAncientAxe.dx+(f.y-incomingAncientAxe.y)*incomingAncientAxe.dy)/incomingAncientAxe.speed):0);
-         f.guard=incomingPillar?clamp(impactWait+.18,.68,1.55):(incomingAncientAxe?clamp(impactWait+.16,.58,1.05):(hardcore?1.02:(level==='hard'?.95:(level==='normal'?.78:.62))));playSfx('defend',f.i);
+         f.guard=incomingPillar?clamp(impactWait+.18,.68,1.55):(incomingAncientAxe?clamp(impactWait+.16,.58,1.05):((hardcore||level==='hard')?.95:(level==='normal'?.78:.62)));playSfx('defend',f.i);
          f.cdD=2.0;
        }else if(!isHackWarning){
          // 일반 공격은 기존처럼 한 번만 방어 판정을 한다.
@@ -3372,15 +3371,15 @@ function updateOne(f,e,dt){
    const normalReach=f.range+f.r+e.r;
    const specialReach=normalReach+18;
    const attackDistance=normalReach-5;
-   const chaseScale=level==='easy'?.68:(level==='normal'?.88:(hardcore?1.16:1.12));
-   const strafeScale=level==='easy'?.18:(level==='normal'?.28:(hardcore?.46:.38));
+   const chaseScale=level==='easy'?.68:(level==='normal'?.88:1.12);
+   const strafeScale=level==='easy'?.18:(level==='normal'?.28:.38);
    const specialChance=f.i===7
      ?(level==='easy'?.30:(level==='normal'?.60:(hardcore?.88:.82)))
      :f.i===9?(level==='easy'?.26:(level==='normal'?.54:(hardcore?.88:.78)))
      :(level==='easy'?.18:(level==='normal'?.42:(hardcore?clamp(.62+(hcProfile?.guarding||0)*.20-(hcProfile?.aggression||0)*.10,.48,.84):.72)));
-   const thinkMin=level==='easy'?.38:(level==='normal'?.20:(hardcore?.055:.08));
-   const thinkMax=level==='easy'?.62:(level==='normal'?.38:(hardcore?.11:.18));
-   const attackWindup=level==='easy'?.62:(level==='normal'?.46:(hardcore?rand(.20,.28):.30));
+   const thinkMin=level==='easy'?.38:(level==='normal'?.20:(hardcore?.025:.08));
+   const thinkMax=level==='easy'?.62:(level==='normal'?.38:(hardcore?.065:.18));
+   const attackWindup=level==='easy'?.62:(level==='normal'?.46:.30);
    const specialWindup=(f.i===0||f.i===3)?3.0:(f.i===7?1.0:(level==='easy'?.72:(level==='normal'?.58:.42)));
    if(f.aiState==='warning'){
      // Aim continuously during wind-up; the hit check occurs at release.
@@ -3412,11 +3411,8 @@ function updateOne(f,e,dt){
        f.aiState='recover';f.aiTimer=f.aiType==='special'?.76:.48;if(f.i===7)f.siyulAim=null;
      }
    }else if(f.aiState==='recover'){
-     // 하드코어는 회복 중 불필요하게 빙빙 돌지 않고, 안전한 공격 거리를 유지한다.
-     if(hardcore){
-       if(d>normalReach+24)move(f,e.x,e.y,f.spd*.72,dt);
-       else if(d<Math.max(78,normalReach*.58)&&!enemyPreparing)retreatAlongArena(f,e,f.spd*.34,dt);
-     }else if(d<105){
+     // 어려움/하드코어는 동일한 기존 회복 이동 규칙을 사용한다.
+     if(d<105){
        const sideX=-Math.sin(desiredAngle)*f.aiSide,sideY=Math.cos(desiredAngle)*f.aiSide;
        move(f,f.x+sideX*75,f.y+sideY*75,f.spd*.42,dt);
      }else{
@@ -3424,32 +3420,9 @@ function updateOne(f,e,dt){
      }
      if(f.aiTimer<=0){f.aiState='idle';f.aiTimer=rand(thinkMin,thinkMax);}
    }else{
-     // 하드코어는 행동 선택과 이동을 같은 전술 판단으로 연결한다.
-     const tacticalMove=hardcore?chooseHardcoreAction(f,e,d,normalReach,specialReach,hcProfile):null;
-     if(hardcore){
-       // 측면 방향은 매 프레임 무작위로 바꾸지 않는다. 안전한 경기장 안쪽 방향을 우선 선택한다.
-       if(!f.hcSide)f.hcSide=(f.i%2===0?1:-1);
-       const sideX=-Math.sin(desiredAngle)*f.hcSide,sideY=Math.cos(desiredAngle)*f.hcSide;
-       const edgeX=(f.x-arena.x)/arena.rx,edgeY=(f.y-arena.y)/arena.ry;
-       const edgePressure=edgeX*edgeX+edgeY*edgeY>.72;
-       if(edgePressure){
-         // 가장자리에서는 측면 이동보다 중앙 방향으로 복귀한다.
-         move(f,arena.x,arena.y,f.spd*.78,dt);
-       }else if(tacticalMove==='retreat'){
-         if(d<175)retreatAlongArena(f,e,f.spd*.72,dt);
-         else if(d>235)move(f,e.x,e.y,f.spd*.35,dt);
-       }else if(tacticalMove==='approach'&&d>attackDistance){
-         move(f,e.x,e.y,f.spd*1.12,dt);
-       }else if(tacticalMove==='strafe'){
-         move(f,f.x+sideX*62,f.y+sideY*62,f.spd*.38,dt);
-       }else if(tacticalMove==='hold'){
-         // 유효 사거리 안에서는 불필요한 배회 없이 공격 기회를 기다린다.
-       }else if(tacticalMove==='guard'){
-         // 방어 판단 중에는 위치를 크게 바꾸지 않는다.
-       }else if(d>attackDistance+32){
-         move(f,e.x,e.y,f.spd*.92,dt);
-       }
-     }else if(d>attackDistance){
+     // 모든 AI 난이도는 동일한 추격/측면 이동 규칙을 사용한다.
+     // 하드코어는 행동 선택만 더 정교하게 하며, 별도의 강제 이동 명령은 내리지 않는다.
+     if(d>attackDistance){
        move(f,e.x,e.y,f.spd*chaseScale,dt);
      }else if(d<82){
        const sideX=-Math.sin(desiredAngle)*f.aiSide,sideY=Math.cos(desiredAngle)*f.aiSide;
@@ -3459,10 +3432,10 @@ function updateOne(f,e,dt){
        move(f,f.x+sideX*30,f.y+sideY*30,f.spd*.20,dt);
      }
      f.aiDecision-=dt;
-     if(f.aiDecision<=0){if(!hardcore)f.aiSide=Math.random()<.5?-1:1;f.aiDecision=hardcore?1.2:rand(.55,1.05);}
+     if(f.aiDecision<=0){f.aiSide=Math.random()<.5?-1:1;f.aiDecision=rand(.55,1.05);}
      if(f.aiTimer<=0){
        if(hardcore){
-         const plan=tacticalMove||chooseHardcoreAction(f,e,d,normalReach,specialReach,hcProfile);
+         const plan=chooseHardcoreAction(f,e,d,normalReach,specialReach,hcProfile);
          f.hcPlan=plan;f.hcLastDecision=plan;f.hcDecisionAt=0;
          if(plan==='special'){
            if(f.i===10){activateDoping(f);f.aiState='recover';f.aiTimer=.32;}
@@ -3475,14 +3448,9 @@ function updateOne(f,e,dt){
            else{f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);}
          }else if(plan==='attack'){
            f.aiType='attack';f.aiState='warning';f.aiTimer=attackWindup;f.warning=attackWindup;
-         }else if(plan==='guard'){
-           f.guard=.72;f.cdD=2.15;playSfx('defend',f.i);f.aiTimer=.22;
-         }else if(plan==='retreat'){
-           f.aiTimer=.22;
-         }else if(plan==='strafe'){
-           f.aiTimer=.16;
          }else{
-           f.aiTimer=rand(.10,.18);
+           // wait는 이동을 정지시키지 않는다. 위의 공통 이동 규칙은 매 업데이트 계속 적용된다.
+           f.aiTimer=rand(thinkMin,thinkMax);
          }
        }else{
          const inNormal=d<=normalReach+16;
@@ -5613,22 +5581,24 @@ function opponentSelectScreen(){
  }
  txt('목록을 위아래로 밀어 다른 상대를 확인하세요.',480,510,12,'#b8c5d3');
 }
+const PRACTICE_DIFFICULTY_CARDS=[
+ {id:'easy',x:120,color:'#39bd70',title:'쉬움',sub:'EASY',lines:['느린 반응','낮은 공격 빈도','방어와 회피가 드묾']},
+ {id:'normal',x:360,color:'#e8bd35',title:'보통',sub:'NORMAL',lines:['균형 잡힌 반응','상황에 맞는 공격','가끔 방어와 회피']},
+ {id:'hard',x:600,color:'#ef5555',title:'어려움',sub:'HARD',lines:['빠른 추격과 판단','적극적인 공격','기존 어려움 AI']},
+ {id:'hardcore',x:840,color:'#a98aff',title:'하드코어',sub:'HARDCORE',lines:['상대 행동을 분석','공격 시점을 예측','상황에 따라 전략 변경']}
+];
 function difficultyScreen(){
  g.fillStyle='#111b26';g.fillRect(0,0,W,H);
  txt('AI 난이도 선택',480,72,38,'#f3f7fb');
  txt(`${names[chosen]} 선택 완료`,480,108,17,colors[chosen]);
- const cards=[
-  {id:'easy',x:160,color:'#39bd70',title:'쉬움',sub:'EASY',lines:['느린 반응','낮은 공격 빈도','방어와 회피가 드묾']},
-  {id:'normal',x:480,color:'#e8bd35',title:'보통',sub:'NORMAL',lines:['균형 잡힌 반응','상황에 맞는 공격','가끔 방어와 회피']},
-  {id:'hard',x:800,color:'#ef5555',title:'어려움',sub:'HARD',lines:['빠른 추격과 판단','적극적인 공격','기존 어려움 AI']}
- ];
- for(const q of cards){
+ for(const q of PRACTICE_DIFFICULTY_CARDS){
   const x=q.x;
   g.fillStyle='#202e3b';g.strokeStyle=q.color;g.lineWidth=3;rr(x-108,145,216,275,16);g.fill();g.stroke();
   g.fillStyle=q.color;g.beginPath();g.arc(x,190,12,0,Math.PI*2);g.fill();
-  txt(q.title,x,238,25,q.id==='hardcore'?'#f3f3f3':q.color);txt(q.sub,x,262,12,'#d8e2ec');
-  q.lines.forEach((line,i)=>txt(line,x,307+i*29,12.5,'#e4ebf2'));
-  g.fillStyle=q.color;rr(x-76,365,152,40,9);g.fill();txt('선택하고 시작',x,391,13,q.id==='hardcore'?'#fff':'#101720');
+  txt(q.title,x,238,25,q.color);txt(q.sub,x,262,12,'#d8e2ec');
+  q.lines.forEach((line,i)=>txt(line,x,302+i*25,11.8,'#e4ebf2'));
+  g.fillStyle=q.color;rr(x-76,365,152,40,9);g.fill();
+  txt('선택하고 시작',x,391,13,q.id==='hardcore'?'#171323':'#101720');
  }
  txt('원하는 난이도를 선택하세요.',480,463,13,'#b8c5d3','center',900);
 }
@@ -5717,7 +5687,7 @@ function battleUI(){
  }
  txt(p.name,35,32,19,p.color,'left');txt(`${Math.ceil(p.hp)} / ${p.max}`,35,55,14,'#fff','left',500);
  txt(e.name,925,32,19,e.color,'right');txt(`${Math.ceil(e.hp)} / ${e.max}`,925,55,14,'#fff','right',500);
- const diffLabel=aiDifficulty==='easy'?'쉬움':(aiDifficulty==='normal'?'보통':(aiDifficulty==='hardcore'?'하드코어':'어려움'));const diffColor=aiDifficulty==='easy'?'#39bd70':(aiDifficulty==='normal'?'#e8bd35':(aiDifficulty==='hardcore'?'#111111':'#ef5555'));txt(gameMode==='simulation'?`양쪽 모두 AI · ${diffLabel}`:(gameMode==='online'?'ONLINE · HOST VS GUEST':(gameMode==='twoPlayer'?'1P vs 2P · 친구 대전':(gameMode==='ranked'?`RANKED MATCH · ${competitiveLeague(competitiveRecord(F[0].i).trophies).name} · AI ${diffLabel}`:`AI ${diffLabel}`))),480,34,14,gameMode==='online'?'#5fe0c1':diffColor,'center',800);
+ const diffLabel=aiDifficulty==='easy'?'쉬움':(aiDifficulty==='normal'?'보통':(aiDifficulty==='hardcore'?'하드코어':'어려움'));const diffColor=aiDifficulty==='easy'?'#39bd70':(aiDifficulty==='normal'?'#e8bd35':(aiDifficulty==='hardcore'?'#b99aff':'#ef5555'));txt(gameMode==='simulation'?`양쪽 모두 AI · ${diffLabel}`:(gameMode==='online'?'ONLINE · HOST VS GUEST':(gameMode==='twoPlayer'?'1P vs 2P · 친구 대전':(gameMode==='ranked'?`RANKED MATCH · ${competitiveLeague(competitiveRecord(F[0].i).trophies).name} · AI ${diffLabel}`:`AI ${diffLabel}`))),480,34,14,gameMode==='online'?'#5fe0c1':diffColor,'center',800);
  if(gameMode==='simulation'){
    // 배속 메뉴는 기본 접힘. 펼쳤을 때만 배속 선택지를 노출한다.
    g.fillStyle='#263746';g.strokeStyle='#8ba9bd';g.lineWidth=1.5;rr(440,62,simulationSpeedOpen?100:130,40,9);g.fill();g.stroke();
