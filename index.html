@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v184 · 적응형 전술 AI+++ · 기존 전투 규칙 유지</title>
+<title>청람 워리어즈 v185 · 적응형 전술 AI+++ · 기존 전투 규칙 유지</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -349,7 +349,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v184';
+const APP_VERSION='v185';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 const g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -745,80 +745,51 @@ function fishingQuestAction(){
 }
 function fishingDrawFish(fish,x,y,w=76,h=42,t=fishingAnim,alpha=1,silhouette=false){
  if(!fish)return;
+ // Compact pixel-art fish: each species has its own body profile, tail and markings.
  const no=Math.max(1,parseInt(String(fish.id).slice(1),10)||1),shape=Number(fish.shape??(no%8))%8;
- const palettes=[['#bceff0','#428eaa','#f1ffff'],['#ffd39a','#b65d45','#fff1c8'],['#c5efb3','#3d866c','#edffd9'],['#f3b4df','#8f55ad','#ffebf8'],['#ffe17c','#bc7437','#fff8c8'],['#b6d7ff','#5368ae','#eff6ff'],['#d4c4ff','#6d53ad','#fff2ff'],['#a8f4e6','#287e83','#e6fff9']];
+ const palettes=[['#8de5ee','#328eaa','#e8fbff'],['#ffbd65','#d66a46','#fff0b0'],['#a6e5a4','#398b72','#eaffd4'],['#e99bd0','#9b5eb9','#ffe2f3'],['#f5d45d','#e78a35','#fff5b6'],['#83b9ff','#536cc4','#dceaff'],['#b7a4ff','#7354b9','#f0e7ff'],['#6de0cf','#318b8e','#d8fff2']];
  const pal=palettes[(no*3+(fish.zone==='intermediate'?2:fish.zone==='advanced'?4:0))%palettes.length];
- const main=silhouette?'#172a36':(fish.a||pal[0]),shade=silhouette?'#10232f':(fish.b||pal[1]),light=silhouette?'#172a36':pal[2];
- const tailWiggle=Math.sin(t*7.2+no)*.13;
- g.save();g.translate(x,y);g.globalAlpha*=alpha;g.scale(w/160,h/90);
- // 물고기 그림자와 꼬리 지느러미
- if(!silhouette){g.fillStyle='rgba(2,12,20,.19)';g.beginPath();g.ellipse(-2,28,54,8,0,0,Math.PI*2);g.fill();}
- g.save();g.translate(-49,0);g.rotate(tailWiggle);
- const tailGrad=g.createLinearGradient(-40,0,5,0);tailGrad.addColorStop(0,shade);tailGrad.addColorStop(1,main);g.fillStyle=tailGrad;
- g.beginPath();
- if(shape%5===0){g.moveTo(0,0);g.quadraticCurveTo(-29,-38,-45,-35);g.quadraticCurveTo(-40,-8,-26,0);g.quadraticCurveTo(-40,17,-45,35);g.quadraticCurveTo(-22,33,0,0);}
- else if(shape%5===1){g.moveTo(0,0);g.quadraticCurveTo(-26,-31,-42,-28);g.lineTo(-32,0);g.quadraticCurveTo(-39,27,-42,29);g.quadraticCurveTo(-18,24,0,0);}
- else if(shape%5===2){g.moveTo(0,0);g.lineTo(-39,-31);g.quadraticCurveTo(-34,0,-39,31);g.closePath();}
- else if(shape%5===3){g.moveTo(0,0);g.quadraticCurveTo(-34,-42,-48,-22);g.quadraticCurveTo(-36,0,-48,22);g.quadraticCurveTo(-30,39,0,0);}
- else{g.moveTo(0,0);g.quadraticCurveTo(-25,-24,-38,-20);g.quadraticCurveTo(-30,0,-38,20);g.quadraticCurveTo(-20,24,0,0);}
- g.closePath();g.fill();
- if(!silhouette){g.strokeStyle='rgba(255,255,255,.24)';g.lineWidth=2;g.beginPath();g.moveTo(-4,0);g.lineTo(-33,-19);g.moveTo(-4,0);g.lineTo(-33,18);g.stroke();}
- g.restore();
- // 본체: 종별 체형을 조금씩 다르게 구성
- const bodyGrad=g.createLinearGradient(-44,-28,48,30);bodyGrad.addColorStop(0,shade);bodyGrad.addColorStop(.42,main);bodyGrad.addColorStop(1,light);
- g.fillStyle=bodyGrad;g.beginPath();
- if(shape===6){g.moveTo(-48,0);g.quadraticCurveTo(-27,-22,0,-23);g.quadraticCurveTo(28,-20,48,0);g.quadraticCurveTo(26,21,0,23);g.quadraticCurveTo(-27,20,-48,0);}
- else if(shape===7){g.moveTo(-48,0);g.quadraticCurveTo(-30,-25,5,-23);g.quadraticCurveTo(36,-19,49,-1);g.quadraticCurveTo(32,20,2,22);g.quadraticCurveTo(-33,20,-48,0);}
- else if(shape===4){g.moveTo(-48,0);g.quadraticCurveTo(-31,-18,-2,-19);g.quadraticCurveTo(31,-21,49,-2);g.quadraticCurveTo(42,12,15,18);g.quadraticCurveTo(-24,24,-48,0);}
- else if(shape===5){g.moveTo(-48,0);g.quadraticCurveTo(-31,-26,2,-24);g.quadraticCurveTo(35,-23,48,0);g.quadraticCurveTo(29,24,-2,24);g.quadraticCurveTo(-34,22,-48,0);}
- else{g.moveTo(-49,0);g.bezierCurveTo(-36,-22,-13,-27,12,-23);g.bezierCurveTo(34,-19,48,-10,50,0);g.bezierCurveTo(43,15,20,24,-8,23);g.bezierCurveTo(-31,20,-45,12,-49,0);}
- g.closePath();g.fill();
- // 옆면 음영과 등 라인
- if(!silhouette){g.save();g.globalAlpha*=.24;g.fillStyle='#102a3b';g.beginPath();g.ellipse(1,13,43,10,0,0,Math.PI);g.fill();g.restore();g.strokeStyle='rgba(255,255,255,.48)';g.lineWidth=2.3;g.beginPath();g.moveTo(-30,-14);g.quadraticCurveTo(2,-29,34,-12);g.stroke();}
- // 등지느러미와 배지느러미
- g.fillStyle=shade;g.beginPath();g.moveTo(-11,-20);g.quadraticCurveTo(1,-39,18,-23);g.quadraticCurveTo(6,-22,-11,-20);g.fill();
- g.fillStyle=main;g.beginPath();g.moveTo(-7,17);g.quadraticCurveTo(3,37,19,19);g.quadraticCurveTo(5,17,-7,17);g.fill();
- g.fillStyle=shade;g.beginPath();g.moveTo(4,-20);g.quadraticCurveTo(17,-37,28,-21);g.quadraticCurveTo(16,-20,4,-20);g.fill();
+ const main=silhouette?'#17272e':(fish.a||pal[0]),shade=silhouette?main:(fish.b||pal[1]),light=silhouette?main:pal[2],unit=Math.max(1,Math.floor(Math.min(w/18,h/12)));
+ const frame=Math.sin(t*8+no)*.7,tailShift=Math.round(frame*unit*1.2);
+ g.save();g.translate(x,y);g.globalAlpha*=alpha;g.scale(unit,unit);g.translate(-9,-6);
+ // Tail profile varies by fish ID: fork, fan, square, ribbon, or rounded.
+ const tails=[[[1,5],[4,3],[4,8]],[[1,5],[4,2],[4,9]],[[1,4],[4,4],[4,7]],[[1,5],[4,1],[3,5],[4,10]],[[1,5],[4,3],[3,8]]];
+ const tail=tails[shape%tails.length];g.fillStyle=shade;g.beginPath();g.moveTo(4,5);tail.forEach(([tx,ty],i)=>g.lineTo(tx,ty+tailShift/unit));g.closePath();g.fill();
+ // Unique chunky body silhouettes.
+ const profiles=[[[4,4],[6,2],[12,2],[15,4],[16,6],[14,8],[7,8],[4,6]],[[4,4],[7,1],[13,2],[16,5],[14,8],[7,9],[4,6]],[[4,3],[7,2],[12,2],[15,4],[15,7],[12,9],[7,8],[4,6]],[[4,4],[6,2],[10,1],[14,3],[16,5],[14,7],[10,9],[6,8],[4,6]],[[4,4],[8,2],[13,3],[15,5],[13,8],[8,9],[4,6]],[[4,4],[6,2],[12,1],[15,3],[16,6],[13,8],[7,8],[4,6]],[[4,4],[7,1],[12,1],[15,3],[17,5],[15,7],[12,9],[7,9],[4,6]],[[4,5],[6,2],[11,2],[14,3],[16,5],[14,7],[11,8],[6,8]]];
+ const profile=profiles[shape];g.fillStyle=main;g.beginPath();g.moveTo(profile[0][0],profile[0][1]);profile.slice(1).forEach(pt=>g.lineTo(pt[0],pt[1]));g.closePath();g.fill();
+ // Top and lower fins use stepped pixels.
+ g.fillStyle=shade;[[8,2],[9,1],[10,1],[11,2],[12,3],[8,8],[9,9],[10,9],[11,8],[12,8]].forEach(([px,py])=>g.fillRect(px,py,1,1));
  if(!silhouette){
-   // 비늘: 종별 무늬와 색을 살려 크기별로 밀도를 조절
-   const pattern=Number(fish.pattern||0)%10;
-   if(pattern===0||pattern===4||pattern===8){g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.15;for(let row=-1;row<=1;row++){for(let col=0;col<5;col++){const sx=-26+col*13+(row%2)*5,sy=row*9;g.beginPath();g.arc(sx,sy,5.6,.18,Math.PI-.18);g.stroke();}}}
-   else if(pattern===1||pattern===5){g.fillStyle=light;for(let i=0;i<7;i++){const sx=-25+(i%4)*17,sy=-10+Math.floor(i/4)*17+(i%2)*3;g.beginPath();g.ellipse(sx,sy,3.5,5,.2,0,Math.PI*2);g.fill();}}
-   else if(pattern===2||pattern===6){g.strokeStyle=light;g.lineWidth=3.2;for(let i=0;i<3;i++){const sx=-21+i*21;g.beginPath();g.moveTo(sx,-16);g.quadraticCurveTo(sx+5,0,sx,15);g.stroke();}}
-   else{g.strokeStyle=light;g.lineWidth=2.2;g.beginPath();g.moveTo(-28,0);g.quadraticCurveTo(0,-5,33,0);g.stroke();g.fillStyle=light;for(let i=0;i<5;i++){g.beginPath();g.arc(-20+i*12,Math.sin(i*1.7)*8,2.3,0,Math.PI*2);g.fill();}}
-   // 아가미, 눈, 입
-   g.strokeStyle='rgba(22,40,52,.55)';g.lineWidth=2.1;g.beginPath();g.arc(27,0,10,-1.15,1.15);g.stroke();
-   g.fillStyle='#fff';g.beginPath();g.arc(35,-6,5.2,0,Math.PI*2);g.fill();g.fillStyle='#132637';g.beginPath();g.arc(37,-6,2.5,0,Math.PI*2);g.fill();
-   g.strokeStyle='rgba(24,43,52,.75)';g.lineWidth=1.4;g.beginPath();g.moveTo(43,4);g.quadraticCurveTo(48,6,51,3);g.stroke();
-   if(shape===4){g.strokeStyle=shade;g.lineWidth=2;g.beginPath();g.moveTo(39,8);g.quadraticCurveTo(51,18,57,10);g.moveTo(39,9);g.quadraticCurveTo(51,25,60,19);g.stroke();}
-   if(shape===7){g.strokeStyle=light;g.lineWidth=4;g.beginPath();g.moveTo(44,-10);g.lineTo(61,-22);g.stroke();g.fillStyle=light;g.beginPath();g.arc(62,-23,3,0,Math.PI*2);g.fill();}
-   if(fish.rarity==='영웅'||fish.rarity==='전설'){g.strokeStyle='rgba(255,255,255,.72)';g.lineWidth=1.7;g.beginPath();g.arc(-2,-1,31,-2.7,-.55);g.stroke();}
+   // Species markings: bands, spots, or a bright lateral stripe.
+   const pattern=Number(fish.pattern||0)%4;
+   if(pattern===0){g.fillStyle=light;[7,9,11].forEach((px,i)=>g.fillRect(px,3+(i%2),1,4));}
+   else if(pattern===1){g.fillStyle=light;[[7,4],[10,3],[12,5],[9,7],[13,6]].forEach(([px,py])=>g.fillRect(px,py,1,1));}
+   else if(pattern===2){g.fillStyle=light;g.fillRect(6,5,8,1);g.fillRect(8,4,4,1);}
+   else {g.fillStyle=light;[[7,3],[8,4],[9,5],[10,6],[11,7],[12,6]].forEach(([px,py])=>g.fillRect(px,py,1,1));}
+   // Pixel eye and gill.
+   g.fillStyle='#fff';g.fillRect(13,4,2,2);g.fillStyle='#18232c';g.fillRect(14,4,1,1);g.fillStyle=shade;g.fillRect(12,4,1,3);
+   // Tiny highlight for higher rarity only, kept restrained.
+   if(fish.rarity==='영웅'||fish.rarity==='전설'){g.fillStyle=light;g.fillRect(9,2,2,1);}
  }
  g.restore();
 }
 function fishingDrawFisher(x,y,dir=1,walk=0,t=fishingAnim,scale=1){
- // 작은 낚시꾼을 모자·조끼·장화·낚싯대가 보이는 실루엣으로 개선
+ // J피싱 캐릭터: 기존 전투 캐릭터 박정서(0번)의 초록 몸통과 살구색 머리 실루엣을 그대로 사용.
  g.save();g.translate(x,y+Math.sin(t*3)*.8);g.scale(dir*scale,scale);
- const bob=Math.sin(walk)*1.1,rodSwing=Math.sin(t*2.1+walk*.25)*.045;
- g.fillStyle='rgba(4,15,22,.34)';g.beginPath();g.ellipse(0,12,22,6,0,0,Math.PI*2);g.fill();
- // 장화와 다리
- g.strokeStyle='#283f4a';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-6,7+bob);g.lineTo(-9,18);g.moveTo(6,7+bob);g.lineTo(10,18);g.stroke();
- g.fillStyle='#374f59';g.beginPath();g.ellipse(-10,19,7,3,.08,0,Math.PI*2);g.ellipse(11,19,7,3,-.08,0,Math.PI*2);g.fill();
- // 몸통과 낚시 조끼
- g.fillStyle=colors[0];g.beginPath();g.ellipse(0,-1+bob,18,19,0,0,Math.PI*2);g.fill();g.strokeStyle='#e9f1f8';g.lineWidth=2.5;g.stroke();
- g.fillStyle='#d9b76d';g.beginPath();g.moveTo(-7,-14+bob);g.lineTo(0,8+bob);g.lineTo(7,-14+bob);g.closePath();g.fill();
- g.fillStyle='#284b58';g.fillRect(-14,-5+bob,5,9);g.fillRect(9,-5+bob,5,9);
- // 얼굴과 챙이 있는 모자
+ g.fillStyle='rgba(4,15,22,.34)';g.beginPath();g.ellipse(0,11,20,6,0,0,Math.PI*2);g.fill();
+ const bob=Math.sin(walk)*1.1,rodSwing=Math.sin(t*2.1+walk*.25)*.035;
+ g.fillStyle=colors[0];g.beginPath();g.arc(0,-1+bob,18,0,Math.PI*2);g.fill();
+ g.strokeStyle='#e9f1f8';g.lineWidth=3;g.stroke();
  g.fillStyle='#f5d7bd';g.beginPath();g.arc(0,-24+bob,11,0,Math.PI*2);g.fill();
- g.fillStyle='#b7834b';g.beginPath();g.arc(0,-28+bob,10,Math.PI,Math.PI*2);g.lineTo(13,-26+bob);g.quadraticCurveTo(0,-21+bob,-13,-26+bob);g.closePath();g.fill();
- g.fillStyle='#e0bd7d';g.fillRect(-13,-27+bob,26,3);
- g.fillStyle='#263b48';g.beginPath();g.arc(4,-24+bob,1.3,0,Math.PI*2);g.fill();
- // 낚싯대, 릴, 가는 낚싯줄
- g.save();g.translate(7,-7+bob);g.rotate(-.63+rodSwing);g.lineCap='round';g.lineJoin='round';
- g.strokeStyle='#402b22';g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(3,-39);g.stroke();
- g.strokeStyle='#caa879';g.lineWidth=2;g.beginPath();g.moveTo(3,-39);g.quadraticCurveTo(13,-51,11,-64);g.stroke();
- g.strokeStyle='rgba(240,250,238,.86)';g.lineWidth=1.1;g.beginPath();g.moveTo(11,-64);g.quadraticCurveTo(24,-42,19,-23);g.stroke();
- g.fillStyle='#d5b77c';g.beginPath();g.arc(0,-1,3.4,0,Math.PI*2);g.fill();g.strokeStyle='#f0d7a4';g.lineWidth=1.2;g.beginPath();g.arc(0,-1,4.8,0,Math.PI*2);g.stroke();
+ // 전투 캐릭터의 무기 위치처럼 몸통 오른쪽 어깨에서 낚싯대를 들고 있다.
+ g.save();g.translate(7,-7+bob);g.rotate(-.63+rodSwing);
+ g.lineCap='round';g.lineJoin='round';
+ g.strokeStyle='#5b3c28';g.lineWidth=4.2;g.beginPath();g.moveTo(0,0);g.lineTo(3,-39);g.stroke();
+ g.strokeStyle='#caa879';g.lineWidth=1.7;g.beginPath();g.moveTo(3,-39);g.quadraticCurveTo(13,-51,11,-64);g.stroke();
+ g.strokeStyle='rgba(240,250,238,.86)';g.lineWidth=1;g.beginPath();g.moveTo(11,-64);g.quadraticCurveTo(24,-42,19,-23);g.stroke();
+ g.fillStyle='#d5b77c';g.beginPath();g.arc(0,-1,3,0,Math.PI*2);g.fill();
+ g.strokeStyle='#f0d7a4';g.lineWidth=1.2;g.beginPath();g.arc(0,-1,4.4,0,Math.PI*2);g.stroke();
  g.restore();g.restore();
 }
 function fishingDrawTree(x,y,s=1,t=fishingAnim){g.save();g.translate(x,y);g.scale(s,s);const treePalette=fishingZoneId==='advanced'?['#4c5b91','#6177b3']:fishingZoneId==='intermediate'?['#294e4d','#3c716a']:['#2b684c','#357a54'];g.fillStyle=fishingZoneId==='advanced'?'#34324c':'#392f2a';g.fillRect(-5,-48,10,50);for(let i=0;i<4;i++){const yy=-56+i*14;g.fillStyle=i%2?treePalette[0]:treePalette[1];g.beginPath();g.ellipse(Math.sin(t*.7+i)*2,-70+i*13,30-i*3,25-i*2,0,0,Math.PI*2);g.fill();g.strokeStyle='rgba(185,225,166,.22)';g.lineWidth=1;g.beginPath();g.arc(-8,-73+i*13,17-i*2,3.7,5.5);g.stroke();}g.restore();}
