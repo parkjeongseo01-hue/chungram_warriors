@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v199 · 메인 콘텐츠 통합 및 iPad 최적화</title>
+<title>청람 워리어즈 v202 · 터치 및 하우스 디자인 개선</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -353,7 +353,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v199';
+const APP_VERSION='v202';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -3153,7 +3153,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)cwClearKeyb
 // 클릭 후 캔버스를 포커스하면 블루투스 키보드에서도 입력이 안정적으로 전달됩니다.
 if(c){c.tabIndex=0;c.setAttribute('role','application');c.setAttribute('aria-label','청람 워리어즈 게임 화면. 키보드 J 공격, K 방어, L 특수 공격, Shift 대시.');c.addEventListener('pointerdown',()=>{try{c.focus({preventScroll:true});}catch(_){try{c.focus();}catch(__){}}},{passive:true});}
 // J 피싱 전용 터치 입력: 왼쪽 가상 조이스틱, 낚시 중 위/아래 버튼 길게 누르기.
-function fishingCanvasPoint(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+let cwCanvasPressFeedback=null;
+function cwCanvasPoint(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function cwDrawCanvasPressFeedback(){
+ if(!cwCanvasPressFeedback||cwCanvasPressFeedback.scene!==scene)return;
+ const f=cwCanvasPressFeedback,age=performance.now()-f.at;
+ if(!f.down&&age>230){cwCanvasPressFeedback=null;return;}
+ const k=f.down?1:Math.max(0,1-age/230),radius=f.down?20:12+age*.07;
+ g.save();g.globalAlpha=.20*k;g.fillStyle='#fff4d5';g.beginPath();g.arc(f.x,f.y,radius,0,Math.PI*2);g.fill();
+ g.globalAlpha=.62*k;g.strokeStyle='#f4d995';g.lineWidth=1.5;g.beginPath();g.arc(f.x,f.y,radius+3,0,Math.PI*2);g.stroke();g.restore();
+}
+c.addEventListener('pointerdown',e=>{const p=cwCanvasPoint(e);cwCanvasPressFeedback={...p,scene,at:performance.now(),down:true,pointerId:e.pointerId};},{passive:true});
+c.addEventListener('pointerup',e=>{if(cwCanvasPressFeedback&&cwCanvasPressFeedback.pointerId===e.pointerId){cwCanvasPressFeedback.down=false;cwCanvasPressFeedback.at=performance.now();}},{passive:true});
+c.addEventListener('pointercancel',e=>{if(cwCanvasPressFeedback&&cwCanvasPressFeedback.pointerId===e.pointerId){cwCanvasPressFeedback.down=false;cwCanvasPressFeedback.at=performance.now()-180;}},{passive:true});
+function fishingCanvasPoint(e){return cwCanvasPoint(e);}
 function fishingUpdateJoystick(e){const p=fishingCanvasPoint(e);let dx=(p.x-94)/42,dy=(p.y-435)/42;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}fishingJoystick.x=dx;fishingJoystick.y=dy;}
 function jfarmUpdateJoystick(e){const p=fishingCanvasPoint(e),cx=scene==='jfarmInterior'?88:57,cy=scene==='jfarmInterior'?480:476;let dx=(p.x-cx)/43,dy=(p.y-cy)/43;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}jfarmJoystick.x=dx;jfarmJoystick.y=dy;}
 c.addEventListener('pointerdown',e=>{
@@ -3164,6 +3177,10 @@ c.addEventListener('pointerdown',e=>{
    if(p.x>=675&&p.x<=820&&p.y>=205&&p.y<=290)fishingReelDirection=-1;
    else if(p.x>=675&&p.x<=820&&p.y>=305&&p.y<=390)fishingReelDirection=1;
    if(fishingReelDirection!==0){try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
+ }else if((scene==='jfarmComputerShop'||scene==='jfarmShop')&&e.pointerType==='touch'){
+   // Capture the complete tap so iPad Safari does not retarget the release
+   // or drop it when the user's finger drifts a few pixels on a canvas button.
+   try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();
  }
 },{passive:false});
 c.addEventListener('pointermove',e=>{if(jfarmJoystick.active&&jfarmJoystick.pointerId===e.pointerId){jfarmUpdateJoystick(e);e.preventDefault();}else if(fishingJoystick.active&&fishingJoystick.pointerId===e.pointerId){fishingUpdateJoystick(e);e.preventDefault();}},{passive:false});
@@ -3179,9 +3196,13 @@ c.addEventListener('pointerup',e=>{
  if(e.pointerType!=='touch'||!canvasTouchStart||canvasTouchStart.id!==e.pointerId)return;
  const moved=Math.hypot(e.clientX-canvasTouchStart.x,e.clientY-canvasTouchStart.y);
  canvasTouchStart=null;
- if(moved<=14&&!(dragScroll&&dragScroll.moved)){
+ if(moved<=18&&!(dragScroll&&dragScroll.moved)){
    unlockAudio();playSfx('button');
-   handleCanvasClick(e);
+   // iPad Safari can deliver a synthetic click after a canvas pointer sequence.
+   // Dispatch store taps directly so seed/order buttons never depend on that click.
+   if(scene==='jfarmComputerShop'||scene==='jfarmShop'){
+    const p=cwCanvasPoint(e);jfarmHandleClick(p.x,p.y);
+   }else handleCanvasClick(e);
    suppressSyntheticClick();
  }
 }, {passive:false});
@@ -6030,6 +6051,9 @@ function titleScreen(){
  g.fillStyle='#18283a';txt('CW',0,4,11,'#18283a','center',1000);g.restore();
  txt('청람 워리어즈',77,38,16,'#f5f7fb','left',950);
  txt('CHUNGRAM FIGHTING LEAGUE  ·  SEASON 01',77,54,8,'#8baebe','left',750);
+ // Persistent, clearly readable build marker on the home screen.
+ g.fillStyle='rgba(37,57,72,.92)';rr(650,24,78,36,10);g.fill();g.strokeStyle='rgba(123,170,190,.62)';g.lineWidth=1;rr(650.5,24.5,77,35,9);g.stroke();
+ txt('VERSION',689,36,6.5,'#9db7c4','center',800);txt(APP_VERSION,689,51,12,'#f2d58e','center',950);
  // J coin wallet shortcut.
  g.fillStyle='rgba(25,39,52,.88)';rr(744,24,126,36,10);g.fill();
  g.strokeStyle='rgba(219,184,103,.65)';rr(744,24,126,36,10);g.stroke();
@@ -6066,35 +6090,27 @@ function titleScreen(){
  // All icons are drawn from Canvas primitives; no image assets are embedded.
  const farmLevel=(typeof jfarm!=='undefined'&&jfarm)?(jfarm.farmLevel||1):1;
  const activityCards=[
-  {x:54,w:121,title:'J팜',sub:`농장 Lv.${farmLevel}`,top:'#3b6548',bottom:'#203d30',edge:'#9bc777',kind:'farm'},
-  {x:183,w:121,title:'J피싱',sub:'낚시 탐험',top:'#285b68',bottom:'#193847',edge:'#70cfce',kind:'fish'},
-  {x:312,w:121,title:'청람 더비',sub:'경주 기록',top:'#665236',bottom:'#3c2e25',edge:'#e5bb60',kind:'derby'}
+  {x:54,w:121,title:'J팜',sub:`농장 Lv.${farmLevel}`,kind:'farm',accent:'#a8d883'},
+  {x:183,w:121,title:'J피싱',sub:'낚시 탐험',kind:'fish',accent:'#83d8d2'},
+  {x:312,w:121,title:'청람 더비',sub:'경주 기록',kind:'derby',accent:'#e5c27b'}
  ];
  for(const card of activityCards){
-  const grad=g.createLinearGradient(card.x,395,card.x,465);grad.addColorStop(0,card.top);grad.addColorStop(1,card.bottom);
-  g.save();g.shadowColor=card.edge;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,7);
-  g.fillStyle=grad;rr(card.x,395,121,70,11);g.fill();g.restore();
-  g.strokeStyle=card.edge;g.lineWidth=1.45;rr(card.x+.5,395.5,120,69,10);g.stroke();
-  g.fillStyle='rgba(255,255,255,.07)';rr(card.x+5,400,111,8,4);g.fill();
-  g.save();g.translate(card.x+19,420);g.lineCap='round';g.lineJoin='round';
+  // Simple flat panels: one shared surface, thin outline and a restrained icon accent.
+  g.fillStyle='#142334';rr(card.x,395,121,70,9);g.fill();
+  g.strokeStyle='#354b5e';g.lineWidth=1;rr(card.x+.5,395.5,120,69,8);g.stroke();
+  g.fillStyle=card.accent;rr(card.x+9,408,3,42,1.5);g.fill();
+  g.save();g.translate(card.x+29,424);g.lineCap='round';g.lineJoin='round';g.strokeStyle=card.accent;g.fillStyle='rgba(255,255,255,.06)';g.lineWidth=2;
   if(card.kind==='farm'){
-   g.strokeStyle='#e4d39a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,9);g.lineTo(0,-5);g.stroke();
-   g.fillStyle='#a8d883';g.strokeStyle='#e1f0bd';g.lineWidth=1;
-   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-13,-13,-14,-3);g.quadraticCurveTo(-11,5,0,0);g.fill();g.stroke();
-   g.beginPath();g.moveTo(0,-4);g.quadraticCurveTo(13,-17,15,-6);g.quadraticCurveTo(12,2,0,-4);g.fill();g.stroke();
+   g.beginPath();g.moveTo(0,12);g.lineTo(0,-7);g.stroke();g.beginPath();g.moveTo(0,-1);g.quadraticCurveTo(-15,-15,-15,-4);g.quadraticCurveTo(-10,5,0,-1);g.fill();g.stroke();g.beginPath();g.moveTo(0,-5);g.quadraticCurveTo(14,-19,15,-7);g.quadraticCurveTo(11,1,0,-5);g.fill();g.stroke();
   }else if(card.kind==='fish'){
-   g.fillStyle='#a4e2dc';g.strokeStyle='#d8f3e9';g.lineWidth=1.2;g.beginPath();g.ellipse(0,0,11,6,0,0,Math.PI*2);g.fill();g.stroke();
-   g.beginPath();g.moveTo(9,0);g.lineTo(17,-6);g.lineTo(17,6);g.closePath();g.fill();g.stroke();
-   g.fillStyle='#183b45';g.beginPath();g.arc(-5,-1,1.2,0,Math.PI*2);g.fill();
+   g.beginPath();g.ellipse(-1,0,11,6,0,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(9,0);g.lineTo(17,-7);g.lineTo(17,7);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(-5,-1,1.2,0,Math.PI*2);g.fill();
   }else{
-   g.strokeStyle='#f1d79b';g.lineWidth=2.2;g.beginPath();g.moveTo(-9,7);g.lineTo(-2,-3);g.lineTo(4,7);g.stroke();
-   g.beginPath();g.moveTo(3,7);g.lineTo(10,-3);g.lineTo(15,7);g.stroke();
-   g.fillStyle='#e5bb60';g.beginPath();g.arc(3,-7,3,0,Math.PI*2);g.fill();
+   g.beginPath();g.moveTo(-12,10);g.lineTo(-7,-5);g.lineTo(0,10);g.lineTo(7,-5);g.lineTo(12,10);g.stroke();g.beginPath();g.arc(0,-10,3,0,Math.PI*2);g.fill();
   }
   g.restore();
-  txt(card.title,card.x+39,423,card.kind==='derby'?12.5:14,'#fff7e4','left',950);
-  txt(card.sub,card.x+12,449,9,'#e0e8dd','left',700);
-  txt('바로가기  ›',card.x+110,459,7.5,'#f3dfaa','right',750);
+  txt(card.title,card.x+48,423,card.kind==='derby'?12:14,'#f4f6f5','left',900);
+  txt(card.sub,card.x+48,444,8.5,'#9eb1bd','left',700);
+  g.fillStyle=card.accent;g.fillRect(card.x+48,452,25,2);
  }
  txt('매일 새로운 도전이 기다립니다.',56,477,10,'#7897a9','left',650);
  txt(APP_VERSION,930,484,8,'#718797','right',600);
@@ -6923,6 +6939,20 @@ function jfarmHouseInteract(){
   const planted=jfarmPlantedCount(),ready=jfarmReadyCount(),cropCount=Object.values(jfarm.inventory.crops||{}).reduce((a,b)=>a+(Number(b)||0),0);
   house.journalDay=day;jfarmAddXp(4);jfarmHouseClockAdvance(15);jfarmNotice(`농장 일지 작성 · 재배 ${planted}칸 · 수확 대기 ${ready}칸 · 보관 작물 ${cropCount}개 · 경험치 +4`,5200);jfarmSave();return;
  }
+ if(type==='sofa'){
+  if(house.sofaRestDay!==day){house.sofaRestDay=day;house.sofaRestUses=0;}
+  if((house.sofaRestUses||0)>=2){jfarmNotice('오늘은 소파에서 충분히 쉬었습니다. 내일 다시 이용하세요.');return;}
+  house.sofaRestUses=(house.sofaRestUses||0)+1;jfarm.energy=Math.min(jfarm.maxEnergy||100,(Number(jfarm.energy)||0)+10);jfarmHouseClockAdvance(20);jfarmNotice('소파에 앉아 편하게 쉬었습니다. 기력 +10 · 20분 경과');jfarmSave();return;
+ }
+ if(type==='diningTable'){
+  if(house.mealDay===day){jfarmNotice('오늘은 이미 식사를 했습니다. 내일 다시 이용하세요.');return;}
+  house.mealDay=day;jfarm.energy=Math.min(jfarm.maxEnergy||100,(Number(jfarm.energy)||0)+8);jfarmHouseClockAdvance(30);jfarmNotice('식탁에서 식사를 마쳤습니다. 기력 +8 · 30분 경과');jfarmSave();return;
+ }
+ if(type==='television'){house.tvOn=!house.tvOn;jfarmNotice(house.tvOn?'TV를 켰습니다. 집 안에서 잠시 쉬어 가세요.':'TV를 껐습니다.');jfarmSave();return;}
+ if(type==='mirror'){jfarmNotice('거울에 비친 최마래의 모습을 확인했습니다.');return;}
+ if(type==='nightstand'){jfarmNotice('협탁 서랍에 농장 생활에 필요한 작은 물건들을 보관할 수 있습니다.');return;}
+ if(type==='petBed'){jfarmNotice('폭신한 방석이 놓인 아늑한 공간입니다.');return;}
+ if(type==='coffeeTable'){jfarmNotice('원목 테이블을 정돈했습니다.');return;}
  if(type==='chair'){
   if(house.chairUsesDay!==day){house.chairUsesDay=day;house.chairUses=0;}
   if((house.chairUses||0)>=4){jfarmNotice('오늘은 의자에서 충분히 쉬었습니다. 내일 다시 이용하세요.');return;}
@@ -6932,7 +6962,7 @@ function jfarmHouseInteract(){
   if(house.rugRestDay===day){jfarmNotice('오늘은 러그에서 이미 휴식했습니다.');return;}
   house.rugRestDay=day;jfarm.energy=Math.min(jfarm.maxEnergy||100,(Number(jfarm.energy)||0)+5);jfarmHouseClockAdvance(15);jfarmNotice('러그 위에서 편하게 쉬었습니다. 기력 +5');jfarmSave();return;
  }
- if(type==='lamp'){house.lampOn=!house.lampOn;jfarmNotice(house.lampOn?'스탠드 조명을 켰습니다.':'스탠드 조명을 껐습니다.');jfarmSave();return;}
+ if(type==='lamp'||type==='floorLamp'){house.lampOn=!house.lampOn;jfarmNotice(house.lampOn?'집 안 조명을 켰습니다.':'집 안 조명을 껐습니다.');jfarmSave();return;}
  if(type==='radio'){house.radioOn=!house.radioOn;jfarmNotice(house.radioOn?'라디오를 켰습니다.':'라디오를 껐습니다.');jfarmSave();return;}
  if(type==='aquarium'){const count=Number(economy.fishing?.totalCaught)||0;jfarmNotice(`작은 수조를 살펴봅니다. 지금까지 낚은 물고기 ${count}마리 · 낚시 도감에서 기록을 확인할 수 있어요.`,4500);return;}
  if(type==='clock'){jfarmNotice(`${jfarmDateText()} · ${jfarmClockText()} · 오늘의 날씨 ${jfarm.weather.kind==='rain'?'비':jfarm.weather.kind==='snow'?'눈':jfarm.weather.kind==='cloudy'?'흐림':'맑음'}`);return;}
@@ -6962,7 +6992,12 @@ function jfarmUpdate(dt){
  }
 }
 function jfarmBack(){if(scene==='jfarmMap'){jfarmKeys={up:false,down:false,left:false,right:false};jfarmJoystick.x=jfarmJoystick.y=0;scene='jfarmZones';jfarmSave();return true;}if(scene==='jfarmComputerShop'){scene='jfarmInterior';return true;}if(scene==='jfarmInterior'){jfarmExitInterior();return true;}if(scene==='jfarmHome'){scene='jfarmInterior';return true;}if(['jfarmShop','jfarmInventory','jfarmCodex'].includes(scene)){scene='jfarmMap';jfarmSave();return true;}if(scene==='jfarmZones'){title();return true;}return false;}
-function jfarmPixelButton(x,y,w,h,label,fill='#315a4b',stroke='#a6d18a',size=13){g.fillStyle=fill;rr(x,y,w,h,7);g.fill();g.strokeStyle=stroke;g.lineWidth=1.5;rr(x,y,w,h,7);g.stroke();txt(label,x+w/2,y+h/2+size*.34,size,'#fff','center',900);}
+function jfarmPixelButton(x,y,w,h,label,fill='#315a4b',stroke='#a6d18a',size=13){
+ const press=cwCanvasPressFeedback,pressed=!!(press&&press.down&&press.scene===scene&&press.x>=x&&press.x<=x+w&&press.y>=y&&press.y<=y+h);
+ const oy=pressed?2:0;g.save();g.fillStyle='rgba(0,0,0,.25)';rr(x+1,y+3,w,h,7);g.fill();g.fillStyle=fill;rr(x,y+oy,w,h,7);g.fill();
+ if(pressed){g.fillStyle='rgba(255,255,255,.14)';rr(x+2,y+oy+2,w-4,Math.max(3,h*.32),5);g.fill();}
+ g.strokeStyle=stroke;g.lineWidth=pressed?1.1:1.5;rr(x+.5,y+oy+.5,w-1,h-1,7);g.stroke();txt(label,x+w/2,y+oy+h/2+size*.34,size,'#fff','center',900);g.restore();
+}
 function jfarmDrawSignatureCrop(crop,stage,x,y,scale=1){
  const st=clamp(stage|0,0,4),pal=crop.palette||['#e65a45','#ffc18c','#39824a','#9ecb6a'];
  const cropKey=String(crop.id||'').split('_').slice(1).join('_')||crop.id;
@@ -7008,7 +7043,6 @@ function jfarmDrawSignatureCrop(crop,stage,x,y,scale=1){
  }else{
   stem();leafShape(-10,-17,-.55,.72);leafShape(10,-19,.48,.72);
  }
- if(st>=4){g.fillStyle='#fff0ad';g.fillRect(-1,-35,2,2);g.fillRect(7,-30,2,2);g.fillRect(-8,-29,2,2);}
  g.restore();
 }
 function jfarmDrawRichGenericCrop(crop,stage,x,y,scale=1){
@@ -7056,7 +7090,6 @@ function jfarmDrawRichGenericCrop(crop,stage,x,y,scale=1){
    positions.forEach(([fx,fy],i)=>drawFruit(fx,fy,form==='berry'?'cluster':form==='vine'&&crop.name.includes('수박')?'round':form==='vine'?'pear':form==='pod'?'long':'round',form==='berry'?5.7:6.8));
   }
  }
- if(st>=4){g.fillStyle='#fff0a8';g.globalAlpha=.9;g.beginPath();g.arc(-14,-29,1.5,0,Math.PI*2);g.arc(14,-34,1.2,0,Math.PI*2);g.arc(0,-40,1.1,0,Math.PI*2);g.fill();g.globalAlpha=1;}
  g.restore();
 }
 function jfarmDrawPixelCrop(crop,stage,x,y,scale=1){
@@ -7111,7 +7144,6 @@ function jfarmDrawPixelCrop(crop,stage,x,y,scale=1){
     }
    }
   }
-  if(st>=4){g.fillStyle='#fff0a5';g.fillRect(-1,-34,3,3);g.fillRect(5,-30,2,2);g.fillRect(-7,-27,2,2);}
  }
  g.restore();
 }
@@ -7239,6 +7271,20 @@ function jfarmBuildPlotBase(def,plot,cells){
  }finally{g=screenContext;}
  return canvas;
 }
+function jfarmDrawHarvestReadyMark(centerX,topY){
+ // A compact, high-contrast exclamation badge floats above each harvest-ready crop.
+ // It is drawn in the farm layer (not baked into cached crop sprites), so it vanishes
+ // immediately after harvest and never appears on immature crops.
+ const bob=Math.sin(Date.now()/420)*.8;
+ g.save();
+ g.translate(Math.round(centerX),Math.round(topY+bob));
+ // Small pointer makes the badge read as an alert attached to the crop below.
+ g.fillStyle='#713b27';g.beginPath();g.moveTo(-3,8);g.lineTo(3,8);g.lineTo(0,12);g.closePath();g.fill();
+ g.fillStyle='#b95b34';g.strokeStyle='#ffe4a3';g.lineWidth=1.6;
+ rr(-8,-11,16,20,7);g.fill();g.stroke();
+ g.fillStyle='#fff8e6';g.font='900 16px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('!',0,-1);
+ g.restore();
+}
 function jfarmDrawPlot(def,target=null){
  const plot=jfarmPlotState(def.id),cells=jfarmEnsurePlotCells(plot),x=def.x,y=def.y;
  const baseKey=`${jfarm.activeZone}:${def.id}:${plot.owned?1:0}:${cells.map(c=>c.tilled?'1':'0').join('')}`;
@@ -7251,7 +7297,7 @@ function jfarmDrawPlot(def,target=null){
    const crop=jfarmCropById(cell.crop.cropId),stage=jfarmCropStage(cell);
    // Every crop is clipped to its own 2×2 tile; tall leaves and fruit can never spill into a neighbor.
    const cropSprite=jfarmGetCropSprite(crop,stage);if(cropSprite)g.drawImage(cropSprite,cx+3,cy+3);
-   if(stage===4){g.fillStyle='#fff2b0';g.fillRect(cx+42,cy+5,2,2);g.fillRect(cx+49,cy+8,2,2);g.fillRect(cx+36,cy+10,2,2);}
+   if(stage===4)jfarmDrawHarvestReadyMark(cx+46,cy+5);
    if(Number(cell.crop.waterBuffUntil||0)>Date.now()){
     g.fillStyle='#b9e8f3';g.fillRect(cx+78,cy+5,3,5);g.fillRect(cx+76,cy+9,2,2);g.fillStyle='rgba(222,248,255,.75)';g.fillRect(cx+79,cy+4,2,2);
    }
@@ -7634,7 +7680,15 @@ const jfarmFurnitureCatalog=[
  {id:'plant',name:'도자기 화분',category:'furniture',price:150,recovery:0,w:38,h:38,type:'plant',desc:'물뿌리개로 매일 물을 줄 수 있습니다.'},
  {id:'radio',name:'나무 라디오',category:'furniture',price:300,recovery:0,w:48,h:36,type:'radio',desc:'라디오를 켜고 끄며 집 분위기를 바꿉니다.'},
  {id:'aquarium',name:'작은 열대어 수조',category:'furniture',price:850,recovery:0,w:76,h:48,type:'aquarium',desc:'낚시에서 잡은 물고기 기록을 살펴봅니다.'},
- {id:'clock',name:'벽걸이 시계',category:'furniture',price:120,recovery:0,w:36,h:36,type:'clock',desc:'농장의 날짜와 시간을 확인합니다.'}
+ {id:'clock',name:'벽걸이 시계',category:'furniture',price:120,recovery:0,w:36,h:36,type:'clock',desc:'농장의 날짜와 시간을 확인합니다.'},
+ {id:'sofa',name:'3인용 월넛 패브릭 소파',category:'furniture',price:1450,recovery:0,w:132,h:72,type:'sofa',desc:'쿠션이 넉넉한 거실 소파 · 앉아 쉬면 기력이 회복됩니다.'},
+ {id:'coffee_table',name:'타원형 거실 테이블',category:'furniture',price:520,recovery:0,w:92,h:54,type:'coffeeTable',desc:'소파 앞에 두기 좋은 입체 원목 테이블'},
+ {id:'nightstand',name:'협탁과 서랍장',category:'furniture',price:480,recovery:0,w:56,h:48,type:'nightstand',desc:'침대 옆에 놓는 작은 수납 가구'},
+ {id:'mirror',name:'아치형 전신 거울',category:'furniture',price:680,recovery:0,w:48,h:92,type:'mirror',desc:'외형을 확인할 수 있는 원목 프레임 거울'},
+ {id:'television',name:'스마트 TV와 낮은 장식장',category:'furniture',price:1750,recovery:0,w:106,h:68,type:'television',desc:'화면을 켜고 끌 수 있는 거실 가구'},
+ {id:'floor_lamp',name:'패브릭 갓 플로어 조명',category:'furniture',price:460,recovery:0,w:38,h:68,type:'floorLamp',desc:'집 안의 따뜻한 조명을 켜고 끕니다.'},
+ {id:'dining_table',name:'4인용 원목 식탁',category:'furniture',price:1280,recovery:0,w:122,h:78,type:'diningTable',desc:'하루 한 번 식탁에서 간단히 식사하고 기력을 회복합니다.'},
+ {id:'pet_bed',name:'반려동물 쿠션 방석',category:'furniture',price:360,recovery:0,w:70,h:52,type:'petBed',desc:'집 한쪽에 놓을 수 있는 폭신한 장식 방석'}
 ];
 function jfarmFurnitureDef(id){return jfarmFurnitureCatalog.find(x=>x.id===id)||null;}
 function jfarmEnsureStarterHouse(){
@@ -7688,8 +7742,14 @@ function jfarmBuildRoomBackground(){
    const shift=(row%2)*54;
    for(let x=56-shift;x<910;x+=108){g.strokeStyle='rgba(57,34,22,.20)';g.lineWidth=1;g.beginPath();g.moveTo(x,y+2);g.lineTo(x,y+39);g.stroke();g.fillStyle='rgba(245,211,161,.20)';g.fillRect(x+9,y+8,22,1);g.fillRect(x+49,y+30,14,1);}
   }
-  // Floor gloss and warm ambient falloff.
-  const sheen=g.createLinearGradient(56,174,904,456);sheen.addColorStop(0,'rgba(255,224,172,.08)');sheen.addColorStop(.5,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(28,18,12,.17)');g.fillStyle=sheen;g.fillRect(56,174,848,282);
+  // Perspective floor seams and bevel lighting give the flat 2D room a deeper 2.5D read.
+  g.save();g.beginPath();g.rect(56,174,848,282);g.clip();
+  for(let col=-5;col<=5;col++){
+   const topX=480+col*19,bottomX=480+col*79;g.strokeStyle='rgba(48,28,18,.12)';g.lineWidth=1;g.beginPath();g.moveTo(topX,174);g.lineTo(bottomX,456);g.stroke();
+  }
+  g.restore();
+  const sheen=g.createLinearGradient(56,174,904,456);sheen.addColorStop(0,'rgba(255,224,172,.12)');sheen.addColorStop(.38,'rgba(255,255,255,.015)');sheen.addColorStop(1,'rgba(28,18,12,.24)');g.fillStyle=sheen;g.fillRect(56,174,848,282);
+  const ambient=g.createRadialGradient(480,250,18,480,270,390);ambient.addColorStop(0,'rgba(255,218,153,.12)');ambient.addColorStop(1,'rgba(12,8,4,0)');g.fillStyle=ambient;g.fillRect(56,174,848,282);
   // Skirting, threshold and a detailed entrance door.
   g.fillStyle='#513626';g.fillRect(52,452,856,9);g.fillStyle='#d4b27a';g.fillRect(52,452,856,3);
   g.fillStyle='rgba(25,16,10,.28)';rr(439,405,82,58,5);g.fill();g.fillStyle='#553923';rr(445,399,70,62,4);g.fill();g.fillStyle='#986a43';rr(450,404,60,57,3);g.fill();g.strokeStyle='#d9b57a';g.lineWidth=2;rr(452,406,56,53,2);g.stroke();
@@ -7728,6 +7788,29 @@ function jfarmDrawFurniture(item,x,y,scale=1,ghost=false,uid=null){
    g.fillStyle='#4c3426';rr(-19,-h/2+14,29,7,2);g.fill();g.fillStyle='#d9c59f';g.fillRect(-16,-h/2+16,22,1);g.fill();
    g.fillStyle='#ded6bb';g.beginPath();g.ellipse(16,-h/2+18,4,3,0,0,Math.PI*2);g.fill();g.strokeStyle='#9f8a6c';g.lineWidth=1;g.stroke();
   }
+ }else if(d.type==='sofa'){
+  const w=d.w,h=d.h;
+  g.fillStyle='#4a2e20';rr(-w/2+5,-h/2+8,w-10,h-2,11);g.fill();
+  g.fillStyle='#6b4934';rr(-w/2+3,-h/2+1,w-6,h-13,10);g.fill();
+  const fabric=g.createLinearGradient(-w/2,-h/2,w/2,h/2);fabric.addColorStop(0,'#bd9270');fabric.addColorStop(.48,'#91664e');fabric.addColorStop(1,'#674735');g.fillStyle=fabric;rr(-w/2+7,-h/2+4,w-14,h-19,9);g.fill();
+  g.fillStyle='#d4b18d';rr(-w/2+11,-h/2+9,w-22,22,7);g.fill();
+  for(let i=0;i<3;i++){const px=-w/2+13+i*(w-30)/3;g.fillStyle=['#d4b18d','#e1c5a1','#c69b7c'][i];rr(px,-h/2+34,(w-34)/3,25,6);g.fill();g.strokeStyle='rgba(73,45,30,.28)';g.lineWidth=1;rr(px+.5,-h/2+34.5,(w-35)/3,24,5);g.stroke();}
+  g.fillStyle='#533724';rr(-w/2+11,h/2-13,w-22,8,3);g.fill();g.fillStyle='#d8b58d';g.fillRect(-w/2+16,h/2-13,w-32,2);
+ }else if(d.type==='coffeeTable'){
+  const w=d.w,h=d.h;g.fillStyle='#4a3020';g.fillRect(-w/2+12,-h/2+8,7,h+2);g.fillRect(w/2-19,-h/2+8,7,h+2);
+  g.fillStyle='#7a4d2f';rr(-w/2,-h/2+1,w,h-8,14);g.fill();const top=g.createLinearGradient(-w/2,-h/2,w/2,h/2);top.addColorStop(0,'#e0b77f');top.addColorStop(.55,'#b9804d');top.addColorStop(1,'#80502e');g.fillStyle=top;rr(-w/2+2,-h/2,w-4,h-12,13);g.fill();g.strokeStyle='#f0cd94';g.lineWidth=2;rr(-w/2+5,-h/2+3,w-10,h-19,10);g.stroke();g.fillStyle='rgba(255,255,255,.24)';g.fillRect(-w/2+15,-h/2+8,w-30,2);
+ }else if(d.type==='nightstand'){
+  const w=d.w,h=d.h;g.fillStyle='#4b2f20';rr(-w/2,-h/2+3,w,h-3,5);g.fill();const wood=g.createLinearGradient(-w/2,0,w/2,0);wood.addColorStop(0,'#6c452a');wood.addColorStop(.5,'#ba8755');wood.addColorStop(1,'#74482c');g.fillStyle=wood;rr(-w/2+3,-h/2,w-6,h-9,4);g.fill();g.fillStyle='#d9b17a';rr(-w/2+8,-h/2+8,w-16,13,3);g.fill();g.fillStyle='#6a452c';g.beginPath();g.arc(0,-h/2+14,2.5,0,Math.PI*2);g.fill();g.fillStyle='#9b7047';rr(-w/2+6,2,w-12,13,3);g.fill();g.fillStyle='#e8c78f';g.fillRect(-2,7,4,2);
+ }else if(d.type==='mirror'){
+  g.fillStyle='rgba(15,10,8,.22)';g.beginPath();g.ellipse(0,d.h*.46,22,5,0,0,Math.PI*2);g.fill();g.fillStyle='#583a27';rr(-d.w/2,-d.h/2,d.w,d.h,21);g.fill();g.fillStyle='#d7b47d';rr(-d.w/2+4,-d.h/2+4,d.w-8,d.h-8,18);g.fill();const glass=g.createLinearGradient(-d.w/2,0,d.w/2,0);glass.addColorStop(0,'#71969a');glass.addColorStop(.45,'#d1e2d8');glass.addColorStop(1,'#68878d');g.fillStyle=glass;rr(-d.w/2+8,-d.h/2+8,d.w-16,d.h-16,14);g.fill();g.fillStyle='rgba(255,255,255,.48)';g.beginPath();g.moveTo(-12,-d.h/2+14);g.lineTo(-4,-d.h/2+14);g.lineTo(6,d.h/2-14);g.lineTo(-2,d.h/2-14);g.closePath();g.fill();g.fillStyle='#69472e';rr(-d.w/2+5,d.h/2-5,d.w-10,7,2);g.fill();
+ }else if(d.type==='television'){
+  const w=d.w,h=d.h;g.fillStyle='#4a3022';rr(-w/2+9,-h/2+20,w-18,h-18,5);g.fill();g.fillStyle='#8d603a';rr(-w/2+3,h/2-13,w-6,8,3);g.fill();g.fillStyle='#17242a';rr(-w/2+1,-h/2,w-2,42,5);g.strokeStyle='#d7b781';g.lineWidth=2;rr(-w/2+1.5,-h/2+.5,w-3,41,5);g.stroke();const tv=g.createLinearGradient(0,-h/2,0,-h/2+38);tv.addColorStop(0,'#9bd4cf');tv.addColorStop(1,'#24576b');g.fillStyle=tv;rr(-w/2+7,-h/2+6,w-14,29,2);g.fill();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-w/2+12,-h/2+11,18,2);g.fillStyle='#d7bc83';g.fillRect(-5,-h/2+43,10,4);
+ }else if(d.type==='floorLamp'){
+  g.fillStyle='#553a29';g.beginPath();g.ellipse(0,d.h*.38,14,5,0,0,Math.PI*2);g.fill();g.fillStyle='#9a754c';g.fillRect(-3,-d.h*.13,6,d.h*.55);g.fillStyle='#d0aa6e';g.beginPath();g.moveTo(-17,-d.h*.2);g.lineTo(-12,-d.h*.5);g.lineTo(12,-d.h*.5);g.lineTo(17,-d.h*.2);g.closePath();g.fill();g.strokeStyle='#f3d9a3';g.lineWidth=2;g.stroke();g.fillStyle='#fff1bd';g.beginPath();g.ellipse(0,-d.h*.2,11,4,0,0,Math.PI*2);g.fill();
+ }else if(d.type==='diningTable'){
+  const w=d.w,h=d.h;g.fillStyle='#4c2f1e';g.fillRect(-w/2+12,-h/2+18,8,h);g.fillRect(w/2-20,-h/2+18,8,h);const top=g.createLinearGradient(-w/2,-h/2,w/2,h/2);top.addColorStop(0,'#e2ba82');top.addColorStop(.5,'#b9824e');top.addColorStop(1,'#74472b');g.fillStyle=top;rr(-w/2,-h/2,w,h-15,10);g.fill();g.strokeStyle='#f2d19c';g.lineWidth=2;rr(-w/2+3,-h/2+3,w-6,h-22,7);g.stroke();g.fillStyle='#efe0bd';rr(-10,-h/2+9,20,13,3);g.fill();g.fillStyle='#7c4d2f';g.fillRect(-1,-h/2+9,2,13);
+ }else if(d.type==='petBed'){
+  g.fillStyle='#593b2c';rr(-d.w/2,-d.h/2,d.w,h,15);g.fill();g.fillStyle='#bd8c69';rr(-d.w/2+5,-d.h/2+5,d.w-10,h-10,13);g.fill();g.fillStyle='#e2b998';rr(-d.w/2+12,-d.h/2+10,d.w-24,h-22,10);g.fill();g.fillStyle='rgba(255,255,255,.22)';g.fillRect(-d.w/2+14,-d.h/2+14,d.w-28,3);
  }else if(d.type==='chair'){
   g.fillStyle='#5e3e2b';rr(-d.w/2,-d.h/2,d.w,d.h,7);g.fill();g.fillStyle='#c18b56';rr(-d.w/2+5,-d.h/2+5,d.w-10,d.h-10,6);g.fill();g.fillStyle='#e5c28a';g.fillRect(-d.w/2+7,-d.h/2+7,d.w-14,3);
  }else if(d.type==='bookshelf'){
@@ -7791,7 +7874,6 @@ function jfarmDrawComputerShop(){
  jfarmPixelButton(32,25,90,29,'← 집으로','#49634e','#c8d8b9',9);
  ['#e87970','#e5bd62','#75ae84'].forEach((col,i)=>{g.fillStyle=col;g.beginPath();g.arc(143+i*18,39,5,0,Math.PI*2);g.fill();});
  g.fillStyle='#f8faf8';rr(206,27,570,25,8);g.fill();g.fillStyle='#8a9691';txt('🔒  https://shop.chungram-home.kr',224,44,9,'#78847e','left',650);
- jfarmPixelButton(38,25,0,0,'');
  g.fillStyle='#eef2ee';rr(28,70,904,447,6);g.fill();
  // Website top navigation and logo.
  const top=g.createLinearGradient(0,70,0,129);top.addColorStop(0,'#244438');top.addColorStop(1,'#17372e');g.fillStyle=top;g.fillRect(28,70,904,59);
@@ -7807,9 +7889,9 @@ function jfarmDrawComputerShop(){
  const items=jfarmFurnitureCatalog.filter(x=>x.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0),visible=items.slice(page*6,page*6+6);
  visible.forEach((item,i)=>{
   const col=i%2,row=Math.floor(i/2),x=60+col*428,y=226+row*83;
-  g.fillStyle='rgba(46,61,48,.10)';rr(x+2,y+3,410,74,9);g.fill();
-  g.fillStyle='#ffffff';rr(x,y,410,73,9);g.fill();g.strokeStyle='#d0dad0';g.lineWidth=1;rr(x+.5,y+.5,409,72,9);g.stroke();
-  g.fillStyle='#eef2e9';rr(x+8,y+7,76,59,7);g.fill();jfarmDrawFurniture(item.id,x+46,y+39,.44,false,null);
+  g.fillStyle='rgba(31,47,37,.16)';rr(x+2,y+4,410,74,10);g.fill();
+  g.fillStyle='#ffffff';rr(x,y,410,73,10);g.fill();g.strokeStyle='#c9d5ca';g.lineWidth=1;rr(x+.5,y+.5,409,72,10);g.stroke();
+  g.fillStyle='#edf1e8';rr(x+8,y+7,76,59,8);g.fill();g.strokeStyle='#d5ded4';rr(x+8.5,y+7.5,75,58,7);g.stroke();jfarmDrawFurniture(item.id,x+46,y+39,.44,false,null);
   txt(item.name,x+99,y+23,11,'#344b3c','left',900);txt(item.desc,x+99,y+40,7.5,'#78867b','left',650);
   if(item.recovery)txt(`수면 회복 ${item.recovery}%`,x+99,y+56,7.5,'#557b5c','left',800);
   txt(`${item.price.toLocaleString('ko-KR')} J`,x+99,y+69,9.5,'#9a713a','left',950);
@@ -7891,11 +7973,11 @@ function jfarmHandleClick(x,y){
   return;
  }
  if(scene==='jfarmComputerShop'){
-  if(x>=30&&x<=175&&y>=20&&y<=64){scene='jfarmInterior';return;}
-  if(y>=185&&y<=218){jfarm.house.shopFilter=x<490?'beds':'furniture';jfarm.house.shopScroll=0;return;}
-  const items=jfarmFurnitureCatalog.filter(q=>q.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0);
-  if(y>=470&&y<=506){if(x<430)jfarm.house.shopScroll=Math.max(0,page-1);else if(x>530)jfarm.house.shopScroll=Math.min(Math.max(0,Math.ceil(items.length/6)-1),page+1);return;}
-  if(y>=226&&y<=475){const col=x<480?0:1,row=Math.floor((y-226)/83),item=items[page*6+row*2+col];if(item&&item.price>0)jfarmOrderFurniture(item);else if(item)jfarmNotice('기본 제공 가구입니다. 이미 집에 배치되어 있어요.');return;}return;
+  if(x>=26&&x<=180&&y>=17&&y<=67){scene='jfarmInterior';playSfx('button');return;}
+  if(y>=181&&y<=220){if(x>=52&&x<=276)jfarm.house.shopFilter='beds';else if(x>=276&&x<=510)jfarm.house.shopFilter='furniture';jfarm.house.shopScroll=0;playSfx('button');return;}
+  const items=jfarmFurnitureCatalog.filter(q=>q.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0),pages=Math.max(1,Math.ceil(items.length/6));
+  if(y>=466&&y<=510){if(x>=300&&x<=430)jfarm.house.shopScroll=Math.max(0,page-1);else if(x>=530&&x<=660)jfarm.house.shopScroll=Math.min(pages-1,page+1);playSfx('button');return;}
+  if(y>=222&&y<=468&&x>=52&&x<=910){const row=clamp(Math.floor((y-226)/83),0,2),col=x<480?0:1,item=items[page*6+row*2+col];if(item&&item.price>0)jfarmOrderFurniture(item);else if(item)jfarmNotice('기본 제공 가구입니다. 이미 집에 배치되어 있어요.');return;}return;
  }
  if(scene==='jfarmMap'){
   // Side navigation has only farm and crop encyclopedia. Trading is available
@@ -7939,7 +8021,7 @@ function jfarmHandleClick(x,y){
  if(scene==='jfarmCodex'){if(x<180&&y<70){scene='jfarmMap';return;}if(y>=99&&y<=130){const i=Math.max(0,Math.min(2,Math.floor((x-230)/170)));jfarm.codexZone=jfarmZoneDefs[i].id;return;}}
 }
 
-<!-- J FARM v199: affordable furniture, walkable house interior, proximity interactions and home activities. -->
+<!-- J FARM v202: touch-safe shopping, tactile button feedback, expanded 2.5D furniture and simplified home navigation. -->
 <!-- End J FARM integration block -->
 
 let cwActiveShadowBlurLimit=Infinity;
@@ -7968,7 +8050,7 @@ function render(){cwActiveShadowBlurLimit=isMobileRenderDevice?10:Infinity;if(ga
  if(screenFlash>0){g.fillStyle=`rgba(255,255,255,${Math.min(.22,screenFlash*1.25)})`;g.fillRect(0,0,W,H);}
  battleUI();
  if(cwPerfEnabled)cwDrawPerfHud();
-}else if(scene==='result'){twoControls.style.display='none';resultScreen();}}
+}else if(scene==='result'){twoControls.style.display='none';resultScreen();}cwDrawCanvasPressFeedback();}
 const cwPerfEnabled=/(?:^|[?&])perf=1(?:&|$)/.test(location.search);
 let cwPerfFps=0,cwPerfRenderedFrames=0,cwPerfWindowStart=0,cwPerfUpdateMs=0,cwPerfRenderMs=0;
 function cwMeasuredUpdate(dt,onlineGuest){

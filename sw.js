@@ -1,5 +1,5 @@
 /* 청람 워리어즈 PWA service worker. Cache version must change for every published update. */
-const CACHE_VERSION = 'cw-pwa-v200-house-polish';
+const CACHE_VERSION = 'cw-pwa-v202-touch-shop-house';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './',
