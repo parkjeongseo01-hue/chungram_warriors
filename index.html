@@ -3155,10 +3155,10 @@ if(c){c.tabIndex=0;c.setAttribute('role','application');c.setAttribute('aria-lab
 // J 피싱 전용 터치 입력: 왼쪽 가상 조이스틱, 낚시 중 위/아래 버튼 길게 누르기.
 function fishingCanvasPoint(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function fishingUpdateJoystick(e){const p=fishingCanvasPoint(e);let dx=(p.x-94)/42,dy=(p.y-435)/42;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}fishingJoystick.x=dx;fishingJoystick.y=dy;}
-function jfarmUpdateJoystick(e){const p=fishingCanvasPoint(e),cx=scene==='jfarmInterior'?76:57,cy=scene==='jfarmInterior'?484:476;let dx=(p.x-cx)/42,dy=(p.y-cy)/42;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}jfarmJoystick.x=dx;jfarmJoystick.y=dy;}
+function jfarmUpdateJoystick(e){const p=fishingCanvasPoint(e),cx=scene==='jfarmInterior'?88:57,cy=scene==='jfarmInterior'?480:476;let dx=(p.x-cx)/43,dy=(p.y-cy)/43;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}jfarmJoystick.x=dx;jfarmJoystick.y=dy;}
 c.addEventListener('pointerdown',e=>{
  const p=fishingCanvasPoint(e);
- if((scene==='jfarmMap'&&p.x>=12&&p.x<=112&&p.y>=428&&p.y<=535)||(scene==='jfarmInterior'&&!jfarm.house.editMode&&p.x>=14&&p.x<=145&&p.y>=418&&p.y<=535)){jfarmJoystick.active=true;jfarmJoystick.pointerId=e.pointerId;jfarmUpdateJoystick(e);try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
+ if((scene==='jfarmMap'&&p.x>=12&&p.x<=112&&p.y>=428&&p.y<=535)||(scene==='jfarmInterior'&&!jfarm.house.editMode&&p.x>=12&&p.x<=174&&p.y>=425&&p.y<=535)){jfarmJoystick.active=true;jfarmJoystick.pointerId=e.pointerId;jfarmUpdateJoystick(e);try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
  else if(scene==='fishingMap'&&p.x>=22&&p.x<=168&&p.y>=365&&p.y<=505){fishingJoystick.active=true;fishingJoystick.pointerId=e.pointerId;fishingUpdateJoystick(e);try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
  else if(scene==='fishingGame'&&fishingMini?.phase==='play'){
    if(p.x>=675&&p.x<=820&&p.y>=205&&p.y<=290)fishingReelDirection=-1;
@@ -6672,7 +6672,7 @@ function jfarmEnsureData(){
   economy.jfarm.calendar={...base.calendar,...(old.calendar||{})};
  }
  const state=economy.jfarm,inv=state.inventory||(state.inventory={tools:[],seeds:{},crops:{},lots:{},water:0,waterCapacity:0,pesticide:0,scarecrow:0});
- const houseBase={furniture:[],storage:{},orders:[],parcels:[],nextUid:1,editMode:false,placingId:null,movingUid:null,shopFilter:'beds',shopScroll:0,player:{x:480,y:350,dir:1,walk:0},outdoorPlayer:null,lampOn:true,readDay:-1,journalDay:-1,chairUsesDay:-1,chairUses:0,plantWateredDay:-1,radioOn:false};
+ const houseBase={furniture:[],storage:{},orders:[],parcels:[],nextUid:1,computerUid:null,starterRoomLayoutV200:false,editMode:false,placingId:null,movingUid:null,shopFilter:'beds',shopScroll:0,player:{x:480,y:350,dir:1,walk:0},outdoorPlayer:null,lampOn:true,readDay:-1,journalDay:-1,chairUsesDay:-1,chairUses:0,plantWateredDay:-1,radioOn:false};
  state.house={...houseBase,...(state.house||{})};
  state.house.furniture=Array.isArray(state.house.furniture)?state.house.furniture:[];
  state.house.storage=state.house.storage&&typeof state.house.storage==='object'?state.house.storage:{};
@@ -6889,16 +6889,14 @@ function jfarmExitInterior(){
  jfarm.house.outdoorPlayer=null;jfarm.house.editMode=false;jfarm.house.placingId=null;jfarm.house.movingUid=null;scene='jfarmMap';jfarmSave();
 }
 function jfarmHouseTargets(){
- const targets=[{kind:'computer',name:'컴퓨터',x:480,y:177,range:70},{kind:'door',name:'현관문',x:480,y:430,range:65}];
- const hasBed=(jfarm.house.furniture||[]).some(f=>jfarmFurnitureDef(f.itemId)?.type==='bed');
- if(!hasBed)targets.push({kind:'floorBed',name:'기본 이불',x:300,y:330,range:68});
- for(const f of jfarm.house.furniture||[]){const d=jfarmFurnitureDef(f.itemId);if(!d)continue;targets.push({kind:'furniture',name:d.name,x:f.x,y:f.y,range:Math.max(d.w,d.h)*.5+34,furniture:f,def:d});}
+ const targets=[{kind:'door',name:'현관문',x:480,y:430,range:66}];
+ const desk=(jfarm.house.furniture||[]).find(f=>f.uid===jfarm.house.computerUid&&jfarmFurnitureDef(f.itemId)?.type==='desk');
+ if(desk){const d=jfarmFurnitureDef(desk.itemId);targets.push({kind:'computer',name:'컴퓨터',x:desk.x,y:desk.y+(d?.h||60)*.5+13,range:66,desk});}
+ for(const f of jfarm.house.furniture||[]){const d=jfarmFurnitureDef(f.itemId);if(!d)continue;targets.push({kind:'furniture',name:d.type==='desk'?(f.uid===jfarm.house.computerUid?'컴퓨터 책상':'책상'):d.name,x:f.x,y:f.y,range:Math.max(d.w,d.h)*.5+38,furniture:f,def:d});}
  const p=jfarm.player,ranked=targets.map(t=>({...t,distance:Math.hypot(p.x-t.x,p.y-t.y)})).sort((a,b)=>a.distance-b.distance);return ranked.find(t=>t.distance<=t.range)||ranked[0]||null;
 }
 function jfarmHouseBlocked(x,y){
  if(x<76||x>884||y<188||y>425)return true;
- // The built-in computer counter sits against the north wall.
- if(x>435&&x<525&&y<198)return true;
  for(const f of jfarm.house.furniture||[]){const d=jfarmFurnitureDef(f.itemId);if(!d||d.type==='rug'||d.type==='clock')continue;if(Math.abs(x-f.x)<d.w/2+13&&Math.abs(y-f.y)<d.h/2+13)return true;}
  return false;
 }
@@ -7620,6 +7618,8 @@ function jfarmDrawHome(){
  jfarmPixelButton(505,383,205,48,'하루 마무리하고 잠자기','#8a663c','#ecd092',12);
 }
 const jfarmFurnitureCatalog=[
+ {id:'bed_basic',name:'기본 원목 침대',category:'beds',price:0,recovery:30,w:82,h:104,type:'bed',desc:'기본 제공 · 위치를 자유롭게 옮길 수 있습니다.'},
+ {id:'desk_basic',name:'기본 컴퓨터 책상',category:'furniture',price:0,recovery:0,w:112,h:66,type:'desk',desc:'컴퓨터가 설치된 기본 책상 · 다른 책상으로 옮길 수 있습니다.'},
  {id:'bed_simple',name:'원목 싱글 침대',category:'beds',price:350,recovery:42,w:76,h:102,type:'bed',desc:'기력 42% 회복 · 처음 마련하기 좋은 침대'},
  {id:'bed_cozy',name:'포근한 퀼팅 침대',category:'beds',price:700,recovery:58,w:84,h:108,type:'bed',desc:'기력 58% 회복 · 폭신한 매트리스'},
  {id:'bed_double',name:'고급 더블 침대',category:'beds',price:1250,recovery:72,w:104,h:112,type:'bed',desc:'기력 72% 회복 · 넓은 수면 공간'},
@@ -7627,7 +7627,7 @@ const jfarmFurnitureCatalog=[
  {id:'bed_royal',name:'청람 로열 침대',category:'beds',price:4000,recovery:100,w:120,h:124,type:'bed',desc:'기력 100% 회복 · 최고급 수면 환경'},
  {id:'wardrobe',name:'월넛 옷장',category:'furniture',price:650,recovery:0,w:72,h:42,type:'wardrobe',desc:'보유한 모자 꾸미기를 바꿀 수 있습니다.'},
  {id:'rug',name:'꽃무늬 러그',category:'furniture',price:180,recovery:0,w:104,h:68,type:'rug',desc:'방 안 분위기를 바꾸는 부드러운 매트'},
- {id:'desk',name:'수제 원목 책상',category:'furniture',price:500,recovery:0,w:82,h:48,type:'desk',desc:'하루 한 번 농장 일지를 작성합니다.'},
+ {id:'desk',name:'수제 월넛 컴퓨터 책상',category:'furniture',price:980,recovery:0,w:118,h:70,type:'desk',desc:'넓은 원목 상판과 서랍이 있는 업그레이드 책상 · 컴퓨터가 함께 옮겨집니다.'},
  {id:'chair',name:'쿠션 회전 의자',category:'furniture',price:250,recovery:0,w:42,h:42,type:'chair',desc:'앉아서 기력을 조금 회복합니다.'},
  {id:'bookshelf',name:'대형 책장',category:'furniture',price:700,recovery:0,w:92,h:46,type:'bookshelf',desc:'하루 한 번 책을 읽고 농장 경험치를 얻습니다.'},
  {id:'lamp',name:'황동 스탠드 조명',category:'furniture',price:220,recovery:0,w:34,h:38,type:'lamp',desc:'조명을 켜고 끌 수 있습니다.'},
@@ -7637,38 +7637,97 @@ const jfarmFurnitureCatalog=[
  {id:'clock',name:'벽걸이 시계',category:'furniture',price:120,recovery:0,w:36,h:36,type:'clock',desc:'농장의 날짜와 시간을 확인합니다.'}
 ];
 function jfarmFurnitureDef(id){return jfarmFurnitureCatalog.find(x=>x.id===id)||null;}
+function jfarmEnsureStarterHouse(){
+ const house=jfarm.house;house.furniture=Array.isArray(house.furniture)?house.furniture:[];
+ let changed=false;
+ const beds=house.furniture.filter(f=>jfarmFurnitureDef(f.itemId)?.type==='bed');
+ if(!beds.length){const uid=`f${house.nextUid++}`;house.furniture.push({uid,itemId:'bed_basic',x:270,y:324});changed=true;}
+ let desks=house.furniture.filter(f=>jfarmFurnitureDef(f.itemId)?.type==='desk');
+ if(!desks.length){const uid=`f${house.nextUid++}`;house.furniture.push({uid,itemId:'desk_basic',x:500,y:238});desks=house.furniture.filter(f=>jfarmFurnitureDef(f.itemId)?.type==='desk');changed=true;}
+ if(!house.computerUid||!house.furniture.some(f=>f.uid===house.computerUid&&jfarmFurnitureDef(f.itemId)?.type==='desk')){house.computerUid=desks[0]?.uid||null;changed=true;}
+ if(!house.starterRoomLayoutV200){house.starterRoomLayoutV200=true;changed=true;}
+ if(changed&&typeof jfarmSave==='function')jfarmSave();
+}
+jfarmEnsureStarterHouse();
 function jfarmDayNumber(){const c=jfarmCalendar();return (c.year-1)*112+c.season*28+(c.day-1);}
 function jfarmBestBed(){return (jfarm.house.furniture||[]).map(f=>jfarmFurnitureDef(f.itemId)).filter(x=>x&&x.type==='bed').sort((a,b)=>b.recovery-a.recovery)[0]||null;}
 function jfarmSleepRecovery(){const bed=jfarmBestBed();return bed?bed.recovery:22;}
 function jfarmCollectParcel(){const parcel=jfarm.house.parcels.shift();if(!parcel)return;const item=jfarmFurnitureDef(parcel.itemId);if(!item)return;jfarm.house.storage[item.id]=(Number(jfarm.house.storage[item.id])||0)+1;jfarmNotice(`${item.name} 택배를 받았습니다. 집 안에서 원하는 위치에 배치하세요.`,5000);jfarmSave();}
 function jfarmDeliverOrders(){const day=jfarmDayNumber(),due=[],keep=[];for(const order of (jfarm.house.orders||[])){if(Number(order.deliveryDay)<=day)due.push(order);else keep.push(order);}jfarm.house.orders=keep;for(const order of due)jfarm.house.parcels.push({uid:order.uid||`parcel_${Date.now()}_${Math.random()}`,itemId:order.itemId,arrivedDay:day});if(due.length)jfarmNotice(`택배 ${due.length}개가 현관 앞에 도착했습니다!`,6000);}
 function jfarmOrderFurniture(item){if(!item)return;if(economy.coins<item.price){jfarmNotice('J코인이 부족합니다.');return;}economy.coins-=item.price;jfarm.house.orders.push({uid:`order_${Date.now()}_${jfarm.house.nextUid++}`,itemId:item.id,deliveryDay:jfarmDayNumber()+1,price:item.price});jfarmNotice(`${item.name} 주문 완료 · 하루 뒤 현관 앞에 배송됩니다.`,4800);jfarmSave();playSfx('button');}
-function jfarmCanPlaceFurniture(itemId,x,y,ignoreUid=null){const d=jfarmFurnitureDef(itemId);if(!d)return false;const left=x-d.w/2,right=x+d.w/2,top=y-d.h/2,bottom=y+d.h/2;if(left<150||right>710||top<190||bottom>425)return false;if(Math.abs(x-jfarm.player.x)<d.w/2+24&&Math.abs(y-jfarm.player.y)<d.h/2+24)return false;for(const f of jfarm.house.furniture){if(f.uid===ignoreUid)continue;const q=jfarmFurnitureDef(f.itemId);if(!q)continue;if(Math.abs(x-f.x)<(d.w+q.w)/2-6&&Math.abs(y-f.y)<(d.h+q.h)/2-6)return false;}return true;}
-function jfarmDrawRoomBase(){
- g.fillStyle='#202a22';g.fillRect(0,0,W,H);
- const wall=g.createLinearGradient(0,44,0,174);wall.addColorStop(0,'#7d5a3d');wall.addColorStop(1,'#4e392d');g.fillStyle=wall;g.fillRect(42,40,876,126);
- g.fillStyle='#d4b482';g.fillRect(52,151,856,13);g.fillStyle='#634632';g.fillRect(52,164,856,8);
- g.fillStyle='#8c6747';g.fillRect(52,172,856,268);
- for(let y=180;y<440;y+=26){g.fillStyle=y%52?'#a77d54':'#9b714c';g.fillRect(54,y,852,2);for(let x=60+(Math.floor(y/26)%2)*34;x<900;x+=68){g.fillStyle='rgba(57,37,26,.19)';g.fillRect(x,y+2,1,22);}}
- g.fillStyle='#63452f';g.fillRect(42,438,876,18);g.fillStyle='#d0ad78';g.fillRect(42,438,876,4);
- // The computer is built in. A simple floor futon provides a free fallback sleeping place; other furniture is ordered.
- for(const wx of [170,790]){g.fillStyle='#553d2d';rr(wx-48,62,96,70,5);g.fill();g.fillStyle='#87b6b8';rr(wx-42,68,84,58,3);g.fill();g.fillStyle='#e4c48b';g.fillRect(wx-3,69,6,56);g.fillRect(wx-40,94,80,5);g.fillStyle='rgba(246,224,170,.28)';g.fillRect(wx-34,74,24,16);}
- g.fillStyle='#523927';rr(420,104,120,16,4);g.fill();g.fillStyle='#b88755';rr(416,99,128,10,4);g.fill();
- g.fillStyle='#28333a';rr(449,56,62,47,5);g.fill();g.strokeStyle='#d8bd8b';g.lineWidth=2;rr(449,56,62,47,5);g.stroke();
- const screen=g.createLinearGradient(0,59,0,99);screen.addColorStop(0,'#8bc9be');screen.addColorStop(1,'#315f63');g.fillStyle=screen;rr(454,61,52,35,2);g.fill();g.fillStyle='#d4e8bd';g.fillRect(461,68,20,3);g.fillRect(461,75,36,2);g.fillRect(461,81,29,2);g.fillStyle='#8c9a91';g.fillRect(472,103,16,7);g.fillStyle='#39454a';g.fillRect(466,109,28,3);g.fillStyle='#4a3023';g.fillRect(446,118,68,8);g.fillStyle='#e7d2a5';g.fillRect(451,117,57,2);
- g.fillStyle='#3d2b20';g.fillRect(447,414,66,42);g.fillStyle='#90613d';g.fillRect(453,419,54,37);g.fillStyle='#d8b172';g.fillRect(495,438,4,4);
+function jfarmCanPlaceFurniture(itemId,x,y,ignoreUid=null){const d=jfarmFurnitureDef(itemId);if(!d)return false;const left=x-d.w/2,right=x+d.w/2,top=y-d.h/2,bottom=y+d.h/2;if(left<112||right>848||top<188||bottom>422)return false;if(Math.abs(x-jfarm.player.x)<d.w/2+24&&Math.abs(y-jfarm.player.y)<d.h/2+24)return false;for(const f of jfarm.house.furniture){if(f.uid===ignoreUid)continue;const q=jfarmFurnitureDef(f.itemId);if(!q)continue;if(Math.abs(x-f.x)<(d.w+q.w)/2-6&&Math.abs(y-f.y)<(d.h+q.h)/2-6)return false;}return true;}
+let jfarmRoomBackgroundCache=null;
+function jfarmBuildRoomBackground(){
+ const previous=g,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;g=canvas.getContext('2d');
+ try{
+  g.fillStyle='#17221e';g.fillRect(0,0,W,H);
+  const outer=g.createLinearGradient(0,24,0,490);outer.addColorStop(0,'#34463a');outer.addColorStop(1,'#17251e');g.fillStyle=outer;rr(36,24,888,472,18);g.fill();
+  g.fillStyle='#73523b';rr(51,37,858,422,12);g.fill();
+  const wall=g.createLinearGradient(0,38,0,174);wall.addColorStop(0,'#8b6849');wall.addColorStop(.58,'#79563e');wall.addColorStop(1,'#60432f');g.fillStyle=wall;g.fillRect(56,40,848,128);
+  for(let x=66;x<900;x+=46){g.fillStyle='rgba(255,222,169,.035)';g.fillRect(x,44,2,115);g.fillStyle='rgba(37,24,18,.10)';g.fillRect(x+3,44,1,115);}
+  // Framed farm landscape over the former wall-mounted computer location.
+  g.fillStyle='rgba(29,20,15,.24)';rr(406,49,148,103,7);g.fill();g.fillStyle='#4b3527';rr(412,45,136,99,5);g.fill();g.strokeStyle='#d9b77e';g.lineWidth=4;rr(414,47,132,95,4);g.stroke();
+  const art=g.createLinearGradient(0,54,0,136);art.addColorStop(0,'#a7d0c1');art.addColorStop(.58,'#e7d39b');art.addColorStop(1,'#789b69');g.fillStyle=art;rr(421,54,118,81,2);g.fill();
+  g.fillStyle='#6b9365';g.beginPath();g.moveTo(421,112);g.lineTo(462,78);g.lineTo(486,102);g.lineTo(514,74);g.lineTo(539,108);g.lineTo(539,135);g.lineTo(421,135);g.closePath();g.fill();
+  g.fillStyle='#4d7650';g.beginPath();g.moveTo(421,122);g.lineTo(454,99);g.lineTo(478,117);g.lineTo(511,96);g.lineTo(539,120);g.lineTo(539,135);g.lineTo(421,135);g.closePath();g.fill();
+  g.fillStyle='#f3d99d';g.beginPath();g.arc(510,71,9,0,Math.PI*2);g.fill();
+  // Side windows with curtains, trim and highlights.
+  for(const wx of [150,810]){
+   g.fillStyle='rgba(30,22,16,.26)';rr(wx-57,52,114,98,8);g.fill();
+   g.fillStyle='#4b3528';rr(wx-52,47,104,94,6);g.fill();g.strokeStyle='#d8b981';g.lineWidth=3;rr(wx-48,51,96,86,4);g.stroke();
+   const glass=g.createLinearGradient(0,55,0,133);glass.addColorStop(0,'#b5d9d1');glass.addColorStop(1,'#76a7a7');g.fillStyle=glass;rr(wx-43,56,86,76,2);g.fill();
+   g.fillStyle='rgba(255,255,255,.24)';g.fillRect(wx-38,61,24,17);g.fillRect(wx+9,61,24,17);
+   g.fillStyle='#e7ca8f';g.fillRect(wx-3,56,6,76);g.fillRect(wx-43,91,86,5);
+   g.fillStyle='#a67b58';g.beginPath();g.moveTo(wx-54,46);g.lineTo(wx-45,46);g.lineTo(wx-45,142);g.lineTo(wx-54,132);g.closePath();g.fill();g.beginPath();g.moveTo(wx+54,46);g.lineTo(wx+45,46);g.lineTo(wx+45,142);g.lineTo(wx+54,132);g.closePath();g.fill();
+  }
+  g.fillStyle='#d8b77e';g.fillRect(52,160,856,9);g.fillStyle='#493327';g.fillRect(52,169,856,5);
+  // Rich honey-walnut floor, drawn once and reused every frame.
+  const floor=g.createLinearGradient(0,174,0,458);floor.addColorStop(0,'#a77b54');floor.addColorStop(.45,'#956b49');floor.addColorStop(1,'#765137');g.fillStyle=floor;g.fillRect(56,174,848,282);
+  for(let row=0;row<7;row++){
+   const y=178+row*40;g.fillStyle=row%2?'rgba(255,220,171,.08)':'rgba(52,31,20,.08)';g.fillRect(56,y,848,2);
+   const shift=(row%2)*54;
+   for(let x=56-shift;x<910;x+=108){g.strokeStyle='rgba(57,34,22,.20)';g.lineWidth=1;g.beginPath();g.moveTo(x,y+2);g.lineTo(x,y+39);g.stroke();g.fillStyle='rgba(245,211,161,.20)';g.fillRect(x+9,y+8,22,1);g.fillRect(x+49,y+30,14,1);}
+  }
+  // Floor gloss and warm ambient falloff.
+  const sheen=g.createLinearGradient(56,174,904,456);sheen.addColorStop(0,'rgba(255,224,172,.08)');sheen.addColorStop(.5,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(28,18,12,.17)');g.fillStyle=sheen;g.fillRect(56,174,848,282);
+  // Skirting, threshold and a detailed entrance door.
+  g.fillStyle='#513626';g.fillRect(52,452,856,9);g.fillStyle='#d4b27a';g.fillRect(52,452,856,3);
+  g.fillStyle='rgba(25,16,10,.28)';rr(439,405,82,58,5);g.fill();g.fillStyle='#553923';rr(445,399,70,62,4);g.fill();g.fillStyle='#986a43';rr(450,404,60,57,3);g.fill();g.strokeStyle='#d9b57a';g.lineWidth=2;rr(452,406,56,53,2);g.stroke();
+  g.fillStyle='#e9ca7d';g.beginPath();g.arc(497,435,3,0,Math.PI*2);g.fill();
+  // Soft interior edge shading.
+  const vignette=g.createRadialGradient(480,280,160,480,280,520);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(8,15,12,.30)');g.fillStyle=vignette;g.fillRect(36,24,888,472);
+ }finally{const built=g;g=previous;jfarmRoomBackgroundCache=canvas;}
 }
-function jfarmDrawFurniture(item,x,y,scale=1,ghost=false){
+function jfarmDrawRoomBase(){if(!jfarmRoomBackgroundCache)jfarmBuildRoomBackground();g.drawImage(jfarmRoomBackgroundCache,0,0);}
+function jfarmDrawFurniture(item,x,y,scale=1,ghost=false,uid=null){
  const d=jfarmFurnitureDef(item);if(!d)return;g.save();g.translate(Math.round(x),Math.round(y));g.scale(scale,scale);g.globalAlpha=ghost?.58:1;
  g.fillStyle='rgba(20,16,12,.24)';g.beginPath();g.ellipse(0,d.h*.39,d.w*.46,5,0,0,Math.PI*2);g.fill();
  if(d.type==='bed'){
-  const w=d.w,h=d.h;g.fillStyle='#5b3828';rr(-w/2,-h/2,w,h,7);g.fill();g.strokeStyle='#d6b27d';g.lineWidth=3;rr(-w/2,-h/2,w,h,7);g.stroke();g.fillStyle='#d8c2a0';rr(-w/2+6,-h/2+6,w-12,h-12,5);g.fill();g.fillStyle='#f1e7d1';rr(-w/2+9,-h/2+9,w-18,26,5);g.fill();g.fillStyle=d.id==='bed_royal'?'#6c5d91':d.id==='bed_luxury'?'#547f8c':d.id==='bed_double'?'#819d68':d.id==='bed_cozy'?'#b06d69':'#a77a4e';rr(-w/2+8,-h/2+37,w-16,h-46,4);g.fill();for(let i=0;i<4;i++){g.fillStyle='rgba(255,239,201,.24)';g.fillRect(-w/2+15+i*12,-h/2+45,2,h-62);}g.fillStyle='#a07850';g.fillRect(-w/2+5,h/2-7,w-10,5);
+  const w=d.w,h=d.h;g.fillStyle='#5b3828';rr(-w/2,-h/2,w,h,7);g.fill();g.strokeStyle='#d6b27d';g.lineWidth=3;rr(-w/2,-h/2,w,h,7);g.stroke();g.fillStyle='#d8c2a0';rr(-w/2+6,-h/2+6,w-12,h-12,5);g.fill();g.fillStyle='#f1e7d1';rr(-w/2+9,-h/2+9,w-18,26,5);g.fill();g.fillStyle=d.id==='bed_royal'?'#6c5d91':d.id==='bed_luxury'?'#547f8c':d.id==='bed_double'?'#819d68':d.id==='bed_cozy'?'#b06d69':'#a77a4e';rr(-w/2+8,-h/2+37,w-16,h-46,4);g.fill();for(let i=0;i<4;i++){g.fillStyle='rgba(255,239,201,.24)';g.fillRect(-w/2+15+i*12,-h/2+45,2,h-62);}g.fillStyle='#a07850';g.fillRect(-w/2+5,h/2-7,w-10,5);g.strokeStyle='rgba(255,247,220,.55)';g.lineWidth=1;g.beginPath();g.moveTo(-w/2+12,-h/2+32);g.lineTo(w/2-12,-h/2+32);g.stroke();g.fillStyle='rgba(255,255,255,.30)';g.fillRect(-w/2+12,-h/2+12,4,3);g.fillRect(w/2-16,-h/2+12,4,3);
  }else if(d.type==='wardrobe'){
   g.fillStyle='#543722';rr(-d.w/2,-d.h/2,d.w,d.h,4);g.fill();g.fillStyle='#9c7148';rr(-d.w/2+4,-d.h/2+4,d.w-8,d.h-8,3);g.fill();g.strokeStyle='#d6b27d';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-d.h/2+5);g.lineTo(0,d.h/2-5);g.stroke();g.fillStyle='#e6c77d';g.fillRect(-5,-2,2,8);g.fillRect(3,-2,2,8);
  }else if(d.type==='rug'){
   g.fillStyle='#553b31';rr(-d.w/2,-d.h/2,d.w,d.h,9);g.fill();g.fillStyle='#b96d6b';rr(-d.w/2+5,-d.h/2+5,d.w-10,d.h-10,7);g.fill();g.strokeStyle='#edc49a';g.lineWidth=2;rr(-d.w/2+10,-d.h/2+10,d.w-20,d.h-20,5);g.stroke();for(let i=-2;i<=2;i++){g.fillStyle='#f3d9a6';g.beginPath();g.arc(i*16,0,3,0,Math.PI*2);g.fill();}
  }else if(d.type==='desk'){
-  g.fillStyle='#563a26';rr(-d.w/2,-d.h/2,d.w,d.h,5);g.fill();g.fillStyle='#bd8b56';rr(-d.w/2+3,-d.h/2+3,d.w-6,d.h-7,4);g.fill();g.fillStyle='#63452e';g.fillRect(-d.w/2+7,d.h/2-7,6,12);g.fillRect(d.w/2-13,d.h/2-7,6,12);g.fillStyle='#e4c68b';g.fillRect(-d.w/2+8,-d.h/2+8,d.w-16,2);
+  const w=d.w,h=d.h;
+  // Carved walnut legs and a layered beveled tabletop.
+  g.fillStyle='#4a3020';rr(-w/2+7,-h/2+7,w-14,h-4,6);g.fill();
+  g.fillStyle='#6b452b';rr(-w/2+8,-h/2+7,12,h+7,3);g.fill();rr(w/2-20,-h/2+7,12,h+7,3);g.fill();
+  const top=g.createLinearGradient(-w/2,-h/2,w/2,h/2);top.addColorStop(0,'#d7a66c');top.addColorStop(.42,'#b9804b');top.addColorStop(1,'#80502f');g.fillStyle=top;rr(-w/2,-h/2,w,h-10,7);g.fill();
+  g.strokeStyle='#edc58a';g.lineWidth=2;rr(-w/2+2,-h/2+2,w-4,h-14,5);g.stroke();
+  g.strokeStyle='rgba(73,40,22,.35)';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();g.moveTo(-w/2+12,-h/2+12+k*8);g.quadraticCurveTo(0,-h/2+8+k*8,w/2-12,-h/2+12+k*8);g.stroke();}
+  g.fillStyle='#63402a';rr(-w/2+9,h/2-17,w-18,9,2);g.fill();g.fillStyle='#e4bd7e';g.fillRect(-w/2+11,h/2-17, w-22,2);
+  const hasComputer=uid?jfarm.house.computerUid===uid:(item==='desk_basic'||item==='desk');
+  if(hasComputer){
+   // Monitor, stand, keyboard and mouse sit ON the tabletop, never on the wall.
+   g.fillStyle='rgba(24,19,15,.28)';rr(-23,-h/2-3,46,37,4);g.fill();
+   const bezel=g.createLinearGradient(-20,-h/2-24,20,-h/2+7);bezel.addColorStop(0,'#39484a');bezel.addColorStop(1,'#121f25');g.fillStyle=bezel;rr(-22,-h/2-27,44,31,4);g.fill();g.strokeStyle='#d5c29a';g.lineWidth=1.6;rr(-22,-h/2-27,44,31,4);g.stroke();
+   const screen=g.createLinearGradient(0,-h/2-24,0,-h/2+1);screen.addColorStop(0,'#8fd0cf');screen.addColorStop(1,'#285a69');g.fillStyle=screen;rr(-17,-h/2-23,34,22,2);g.fill();
+   g.fillStyle='#e8e9ca';g.fillRect(-13,-h/2-18,12,2);g.fillRect(-13,-h/2-13,23,2);g.fillRect(-13,-h/2-8,18,2);
+   g.fillStyle='#87999a';g.fillRect(-3,-h/2+4,6,7);g.fillStyle='#435051';rr(-10,-h/2+9,20,3,1);g.fill();
+   g.fillStyle='#4c3426';rr(-19,-h/2+14,29,7,2);g.fill();g.fillStyle='#d9c59f';g.fillRect(-16,-h/2+16,22,1);g.fill();
+   g.fillStyle='#ded6bb';g.beginPath();g.ellipse(16,-h/2+18,4,3,0,0,Math.PI*2);g.fill();g.strokeStyle='#9f8a6c';g.lineWidth=1;g.stroke();
+  }
  }else if(d.type==='chair'){
   g.fillStyle='#5e3e2b';rr(-d.w/2,-d.h/2,d.w,d.h,7);g.fill();g.fillStyle='#c18b56';rr(-d.w/2+5,-d.h/2+5,d.w-10,d.h-10,6);g.fill();g.fillStyle='#e5c28a';g.fillRect(-d.w/2+7,-d.h/2+7,d.w-14,3);
  }else if(d.type==='bookshelf'){
@@ -7690,20 +7749,29 @@ function jfarmDrawBasicFuton(x=300,y=330){
  g.save();g.translate(x,y);g.fillStyle='rgba(22,16,12,.22)';g.beginPath();g.ellipse(0,31,39,9,0,0,Math.PI*2);g.fill();g.fillStyle='#72503b';rr(-34,-35,68,68,7);g.fill();g.fillStyle='#c9b18b';rr(-30,-31,60,60,6);g.fill();g.fillStyle='#e8dfc9';rr(-25,-25,50,17,5);g.fill();g.fillStyle='#a77a59';rr(-25,-2,50,27,5);g.fill();g.fillStyle='#f5e7c8';rr(-24,-22,17,13,4);g.fill();g.strokeStyle='#e0c18b';g.lineWidth=2;rr(-30,-31,60,60,6);g.stroke();g.restore();
 }
 function jfarmDrawHouseControls(){
- g.fillStyle='rgba(23,28,23,.84)';rr(14,446,128,82,12);g.fill();g.strokeStyle='#d4bd8c';rr(14.5,446.5,127,81,12);g.stroke();g.fillStyle='rgba(240,229,200,.18)';g.beginPath();g.arc(76,484,31,0,Math.PI*2);g.fill();g.strokeStyle='#d8c69d';g.lineWidth=2;g.beginPath();g.arc(76,484,31,0,Math.PI*2);g.stroke();g.fillStyle='#fff0c8';txt('이동',76,489,10,'#fff0c8','center',850);
- jfarmPixelButton(824,458,116,52,'E  상호작용','#536b48','#d7d8a2',12);
+ const cx=88,cy=480,near=jfarmHouseTargets(),ready=!!near&&near.distance<=near.range;
+ // A real thumb-stick: visible cardinal guides and a movable thumb that follows touch input.
+ g.save();g.fillStyle='rgba(11,19,15,.82)';rr(13,428,158,104,15);g.fill();g.strokeStyle='#d7c18c';g.lineWidth=2;rr(14,429,156,102,14);g.stroke();
+ const base=g.createRadialGradient(cx-9,cy-12,6,cx,cy,53);base.addColorStop(0,'#596454');base.addColorStop(.78,'#303d33');base.addColorStop(1,'#17251e');g.fillStyle=base;g.beginPath();g.arc(cx,cy,45,0,Math.PI*2);g.fill();g.strokeStyle='#e7d3a4';g.lineWidth=2.4;g.stroke();
+ g.strokeStyle='rgba(240,226,190,.35)';g.lineWidth=1;g.beginPath();g.arc(cx,cy,31,0,Math.PI*2);g.stroke();
+ const arrows=[[0,-1],[1,0],[0,1],[-1,0]];arrows.forEach(([ax,ay])=>{const px=cx+ax*34,py=cy+ay*34;g.fillStyle='rgba(248,238,213,.78)';g.beginPath();g.moveTo(px+ax*5,py+ay*5);g.lineTo(px-ay*5-ax*2,py-ax*5-ay*2);g.lineTo(px+ay*5-ax*2,py+ax*5-ay*2);g.closePath();g.fill();});
+ const kx=cx+(jfarmJoystick.x||0)*29,ky=cy+(jfarmJoystick.y||0)*29;const thumb=g.createRadialGradient(kx-5,ky-6,2,kx,ky,18);thumb.addColorStop(0,'#fff9e8');thumb.addColorStop(.55,'#d8cba8');thumb.addColorStop(1,'#867e66');g.fillStyle=thumb;g.beginPath();g.arc(kx,ky,16,0,Math.PI*2);g.fill();g.strokeStyle='#554a36';g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(kx-5,ky-6,4,0,Math.PI*2);g.fill();
+ g.restore();
+ const label=ready?`${near.name} 사용`:'가까이 이동';
+ const fill=ready?'#526f4e':'#3e4840',stroke=ready?'#f0d58c':'#828b7b';
+ g.fillStyle='rgba(0,0,0,.28)';rr(806,454,138,69,12);g.fill();g.fillStyle=fill;rr(812,458,128,59,10);g.fill();g.strokeStyle=stroke;g.lineWidth=2;rr(812.5,458.5,127,58,10);g.stroke();
+ g.fillStyle=ready?'#f0d68f':'#c2c7b9';g.beginPath();g.arc(831,487,11,0,Math.PI*2);g.fill();g.fillStyle=fill;g.font='900 9px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('E',831,487);
+ txt(label,884,482,ready?10:9,ready?'#fff4d5':'#d1d5c8','center',950);txt(ready?'누르면 사용':'대상 가까이 가기',884,501,7.5,'#e2ddc9','center',750);
 }
 function jfarmDrawInterior(){
  jfarmDrawRoomBase();
- const hasBed=(jfarm.house.furniture||[]).some(f=>jfarmFurnitureDef(f.itemId)?.type==='bed');
- if(!hasBed)jfarmDrawBasicFuton();
- const drawables=(jfarm.house.furniture||[]).map(f=>({y:f.y,draw:()=>jfarmDrawFurniture(f.itemId,f.x,f.y,1,!!jfarm.house.movingUid&&jfarm.house.movingUid===f.uid)}));
+ const drawables=(jfarm.house.furniture||[]).map(f=>({y:f.y,draw:()=>jfarmDrawFurniture(f.itemId,f.x,f.y,1,!!jfarm.house.movingUid&&jfarm.house.movingUid===f.uid,f.uid)}));
  drawables.push({y:jfarm.player.y,draw:()=>jfarmDrawPlayer()});drawables.sort((a,b)=>a.y-b.y);for(const item of drawables)item.draw();
  if(!jfarm.house.lampOn){g.fillStyle='rgba(15,23,38,.24)';g.fillRect(42,40,876,416);}else if((jfarmCalendar().minute>=1080||jfarmCalendar().minute<420)){const glow=g.createRadialGradient(475,300,8,475,300,300);glow.addColorStop(0,'rgba(255,204,112,.10)');glow.addColorStop(1,'rgba(255,204,112,0)');g.fillStyle=glow;g.fillRect(150,180,650,250);}
  g.fillStyle='rgba(24,32,25,.88)';rr(22,16,916,40,10);g.fill();g.strokeStyle='#d2b37a';rr(22.5,16.5,915,39,10);g.stroke();
  jfarmPixelButton(30,20,112,32,'← 농장','#425a42','#c3d5a0',11);txt('우리 집',480,42,17,'#fff0cb','center',950);
  jfarmPixelButton(632,20,100,32,jfarm.house.editMode?'배치 완료':'가구 배치',jfarm.house.editMode?'#82633c':'#4a6848','#e0c68c',10);
- txt(jfarm.house.editMode?'배치할 가구를 고르고 바닥을 눌러 놓으세요.':'집 안을 걸어 다니며 가구 가까이에서 E를 눌러 보세요.',480,47,8,'#d7e9d3','center',700);
+ txt(jfarm.house.editMode?'배치할 가구를 고르고 바닥을 눌러 놓으세요.':'최마래를 직접 움직여 책상과 침대 가까이에서 상호작용하세요.',480,70,8.5,'#fff0ca','center',750);
  if(jfarm.house.editMode){
   g.fillStyle='rgba(27,29,24,.94)';rr(735,76,196,426,10);g.fill();g.strokeStyle='#d8bd84';rr(735.5,76.5,195,425,10);g.stroke();txt('가구 보관함',833,101,14,'#fff0d0','center',900);
   const entries=Object.entries(jfarm.house.storage).filter(([id,n])=>Number(n)>0);if(!entries.length)txt('보관 중인 가구가 없습니다.',833,145,9,'#cbbd9f','center',700);
@@ -7714,18 +7782,51 @@ function jfarmDrawInterior(){
  if(jfarm.notice&&Date.now()<jfarm.noticeUntil){g.fillStyle='rgba(25,30,24,.94)';rr(280,492,400,29,8);g.fill();txt(jfarm.notice,480,511,9,'#fff0ca','center',850);}
 }
 function jfarmDrawComputerShop(){
- g.fillStyle='#1e2b26';g.fillRect(0,0,W,H);g.fillStyle='rgba(20,29,25,.97)';rr(24,16,912,508,16);g.fill();g.strokeStyle='#c9ae79';g.lineWidth=2;rr(24.5,16.5,911,507,16);g.stroke();jfarmPixelButton(38,25,128,34,'← 집으로','#425b43','#c9d7a8',11);
- txt('CHUNGRAM HOME SHOP',480,43,10,'#e6ca88','center',900);txt('집 꾸미기 온라인 쇼핑',480,78,24,'#fff0d0','center',950);txt(`보유 J코인  ${economy.coins.toLocaleString('ko-KR')}J`,480,104,11,'#f4d18d','center',850);
- const tabs=[['beds','침대'],['furniture','옷장 · 매트 · 책상 등']];tabs.forEach((t,i)=>jfarmPixelButton(245+i*245,116,220,32,t[1],jfarm.house.shopFilter===t[0]?'#6b7145':'#3c5140',jfarm.house.shopFilter===t[0]?'#f0d18b':'#94ad82',11));
- const items=jfarmFurnitureCatalog.filter(x=>x.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0),visible=items.slice(page*6,page*6+6);visible.forEach((item,i)=>{const col=i%2,row=Math.floor(i/2),x=55+col*430,y=160+row*91;g.fillStyle='rgba(58,69,50,.9)';rr(x,y,408,80,9);g.fill();g.strokeStyle='#897553';rr(x+.5,y+.5,407,79,9);g.stroke();jfarmDrawFurniture(item.id,x+49,y+41,.48);txt(item.name,x+91,y+25,12,'#fff0d0','left',900);txt(item.desc,x+91,y+45,8.5,'#c9d7bd','left',700);txt(`${item.price.toLocaleString('ko-KR')}J`,x+91,y+66,11,'#f1d18c','left',900);jfarmPixelButton(x+296,y+25,100,34,'주문하기','#80613c','#e8cb8d',10);});
- jfarmPixelButton(320,452,90,28,'이전','#435a45','#abc293',10);txt(`${page+1} / ${Math.max(1,Math.ceil(items.length/6))}`,480,471,10,'#d6d3b5','center',800);jfarmPixelButton(550,452,90,28,'다음','#435a45','#abc293',10);g.fillStyle='rgba(42,48,37,.9)';rr(180,490,600,24,6);g.fill();txt('배송 안내 · 주문 즉시 지급되지 않습니다. 하루 자고 일어나면 현관 앞에 택배가 도착합니다.',480,506,9,'#f0d7a0','center',800);
+ // A desktop browser window with store branding, search, account balance and product cards.
+ g.fillStyle='#14211f';g.fillRect(0,0,W,H);
+ const shadow=g.createLinearGradient(0,0,0,H);shadow.addColorStop(0,'rgba(5,13,12,.08)');shadow.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=shadow;g.fillRect(0,0,W,H);
+ g.fillStyle='#1d2528';rr(18,12,924,516,16);g.fill();g.strokeStyle='#71817a';g.lineWidth=1.5;rr(18.5,12.5,923,515,15);g.stroke();
+ // Browser chrome.
+ g.fillStyle='#d9dfdc';rr(27,20,906,43,10);g.fill();
+ jfarmPixelButton(32,25,90,29,'← 집으로','#49634e','#c8d8b9',9);
+ ['#e87970','#e5bd62','#75ae84'].forEach((col,i)=>{g.fillStyle=col;g.beginPath();g.arc(143+i*18,39,5,0,Math.PI*2);g.fill();});
+ g.fillStyle='#f8faf8';rr(206,27,570,25,8);g.fill();g.fillStyle='#8a9691';txt('🔒  https://shop.chungram-home.kr',224,44,9,'#78847e','left',650);
+ jfarmPixelButton(38,25,0,0,'');
+ g.fillStyle='#eef2ee';rr(28,70,904,447,6);g.fill();
+ // Website top navigation and logo.
+ const top=g.createLinearGradient(0,70,0,129);top.addColorStop(0,'#244438');top.addColorStop(1,'#17372e');g.fillStyle=top;g.fillRect(28,70,904,59);
+ g.fillStyle='#e7c783';g.beginPath();g.arc(62,99,16,0,Math.PI*2);g.fill();g.fillStyle='#345a45';txt('C',62,105,19,'#345a45','center',1000);
+ txt('CHUNGRAM',91,96,15,'#fff5da','left',950);txt('LIVING  ·  HOUSE & HOME',91,111,7,'#d8c79e','left',850);
+ g.fillStyle='#f8faf5';rr(326,82,278,30,8);g.fill();txt('침대, 책상, 조명 검색하기',340,102,9,'#96a19a','left',650);g.fillStyle='#d7e6d9';rr(573,86,25,22,5);g.fill();txt('⌕',585,102,15,'#315646','center',900);
+ g.fillStyle='rgba(255,255,255,.10)';rr(740,82,176,29,7);g.fill();txt(`내 지갑  ${economy.coins.toLocaleString('ko-KR')} J`,828,101,10,'#ffe6a8','center',900);
+ // Main heading and delivery ribbon.
+ txt('우리 집을 더 편안하게',60,156,19,'#31483b','left',950);txt('가구를 고르고 주문하세요. 배송은 하루 뒤 현관에서 받을 수 있어요.',60,173,8.5,'#758176','left',700);
+ g.fillStyle='#e5ece5';rr(690,139,226,38,8);g.fill();txt('무료 배송  ·  다음 날 도착',803,163,9,'#42634c','center',850);
+ // Category navigation.
+ const tabs=[['beds','침대'],['furniture','가구 · 책상 · 조명']];tabs.forEach((t,i)=>{const x=60+i*220,active=jfarm.house.shopFilter===t[0];g.fillStyle=active?'#365c48':'#dfe7df';rr(x,185,204,31,7);g.fill();g.strokeStyle=active?'#d4c28c':'#c6d1c5';rr(x+.5,185.5,203,30,7);g.stroke();txt(t[1],x+102,205,10,active?'#fff4d7':'#4d6557','center',900);});
+ const items=jfarmFurnitureCatalog.filter(x=>x.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0),visible=items.slice(page*6,page*6+6);
+ visible.forEach((item,i)=>{
+  const col=i%2,row=Math.floor(i/2),x=60+col*428,y=226+row*83;
+  g.fillStyle='rgba(46,61,48,.10)';rr(x+2,y+3,410,74,9);g.fill();
+  g.fillStyle='#ffffff';rr(x,y,410,73,9);g.fill();g.strokeStyle='#d0dad0';g.lineWidth=1;rr(x+.5,y+.5,409,72,9);g.stroke();
+  g.fillStyle='#eef2e9';rr(x+8,y+7,76,59,7);g.fill();jfarmDrawFurniture(item.id,x+46,y+39,.44,false,null);
+  txt(item.name,x+99,y+23,11,'#344b3c','left',900);txt(item.desc,x+99,y+40,7.5,'#78867b','left',650);
+  if(item.recovery)txt(`수면 회복 ${item.recovery}%`,x+99,y+56,7.5,'#557b5c','left',800);
+  txt(`${item.price.toLocaleString('ko-KR')} J`,x+99,y+69,9.5,'#9a713a','left',950);
+  const owned=(item.id==='bed_basic'||item.id==='desk_basic')?true:false;
+  if(owned){g.fillStyle='#e6ebe6';rr(x+300,y+20,100,30,7);g.fill();txt('기본 제공',x+350,y+39,8,'#69786d','center',800);}
+  else jfarmPixelButton(x+300,y+20,100,30,'주문하기','#416a50','#e1ca91',9.5);
+ });
+ // Pagination and delivery information.
+ jfarmPixelButton(320,475,90,27,'이전','#49644e','#c6d3b6',9.5);txt(`${page+1} / ${Math.max(1,Math.ceil(items.length/6))}`,480,493,9,'#728075','center',800);jfarmPixelButton(550,475,90,27,'다음','#49644e','#c6d3b6',9.5);
+ g.fillStyle='#e7eee7';rr(60,504,840,1,1);g.fill();txt('CHUNGRAM LIVING  ·  주문한 가구는 다음 날 현관 앞 택배로 배송됩니다.',480,514,7.5,'#768379','center',750);
 }
 function jfarmSelectFurnitureAt(x,y){for(let i=jfarm.house.furniture.length-1;i>=0;i--){const f=jfarm.house.furniture[i],d=jfarmFurnitureDef(f.itemId);if(d&&Math.abs(x-f.x)<=d.w/2&&Math.abs(y-f.y)<=d.h/2)return f;}return null;}
 function jfarmPlaceFurnitureAt(x,y){
  x=Math.round(x/8)*8;y=Math.round(y/8)*8;
  if(jfarm.house.movingUid){const f=jfarm.house.furniture.find(q=>q.uid===jfarm.house.movingUid);if(!f){jfarm.house.movingUid=null;return;}if(!jfarmCanPlaceFurniture(f.itemId,x,y,f.uid)){jfarmNotice('그 위치에는 가구를 놓을 수 없습니다.');return;}f.x=x;f.y=y;jfarm.house.movingUid=null;jfarmNotice('가구 위치를 변경했습니다.');jfarmSave();return;}
- const id=jfarm.house.placingId,count=Number(jfarm.house.storage[id])||0;if(!id||!count)return;if(!jfarmCanPlaceFurniture(id,x,y)){jfarmNotice('그 위치에는 가구를 놓을 수 없습니다.');return;}jfarm.house.storage[id]=count-1;if(jfarm.house.storage[id]<=0)delete jfarm.house.storage[id];jfarm.house.furniture.push({uid:`f${jfarm.house.nextUid++}`,itemId:id,x,y});jfarm.house.placingId=null;jfarmNotice('가구를 배치했습니다.');jfarmSave();}
-function jfarmRemoveFurnitureToStorage(){if(!jfarm.house.movingUid)return;const i=jfarm.house.furniture.findIndex(f=>f.uid===jfarm.house.movingUid);if(i<0)return;const f=jfarm.house.furniture.splice(i,1)[0];jfarm.house.storage[f.itemId]=(Number(jfarm.house.storage[f.itemId])||0)+1;jfarm.house.movingUid=null;jfarm.house.placingId=null;jfarmNotice('가구를 보관함으로 옮겼습니다.');jfarmSave();}
+ const id=jfarm.house.placingId,count=Number(jfarm.house.storage[id])||0;if(!id||!count)return;if(!jfarmCanPlaceFurniture(id,x,y)){jfarmNotice('그 위치에는 가구를 놓을 수 없습니다.');return;}jfarm.house.storage[id]=count-1;if(jfarm.house.storage[id]<=0)delete jfarm.house.storage[id];const uid=`f${jfarm.house.nextUid++}`;jfarm.house.furniture.push({uid,itemId:id,x,y});if(jfarmFurnitureDef(id)?.type==='desk'){jfarm.house.computerUid=uid;jfarmNotice('새 책상에 컴퓨터를 옮겼습니다. 이제 이 책상에서 컴퓨터를 사용할 수 있습니다.');}else jfarmNotice('가구를 배치했습니다.');jfarm.house.placingId=null;jfarmSave();}
+function jfarmRemoveFurnitureToStorage(){if(!jfarm.house.movingUid)return;if(jfarm.house.movingUid===jfarm.house.computerUid){jfarmNotice('컴퓨터가 설치된 책상입니다. 새 책상에 컴퓨터를 옮긴 뒤 보관할 수 있어요.');return;}const i=jfarm.house.furniture.findIndex(f=>f.uid===jfarm.house.movingUid);if(i<0)return;const f=jfarm.house.furniture.splice(i,1)[0];jfarm.house.storage[f.itemId]=(Number(jfarm.house.storage[f.itemId])||0)+1;jfarm.house.movingUid=null;jfarm.house.placingId=null;jfarmNotice('가구를 보관함으로 옮겼습니다.');jfarmSave();}
 
 function jfarmShopItems(tab=jfarm.shopTab){
  let items=[];
@@ -7781,7 +7882,7 @@ function jfarmHandleClick(x,y){
  if(scene==='jfarmInterior'){
   if(x>=24&&x<=150&&y>=14&&y<=58){jfarmExitInterior();return;}
   if(x>=632&&x<=735&&y>=14&&y<=58){jfarm.house.editMode=!jfarm.house.editMode;jfarm.house.placingId=null;jfarm.house.movingUid=null;playSfx('button');return;}
-  if(!jfarm.house.editMode&&x>=824&&x<=940&&y>=458&&y<=520){jfarmHouseInteract();return;}
+  if(!jfarm.house.editMode&&x>=808&&x<=946&&y>=450&&y<=525){const target=jfarmHouseTargets();if(target&&target.distance<=target.range)jfarmHouseInteract();else jfarmNotice('컴퓨터나 가구 가까이 이동한 뒤 사용하세요.');return;}
   if(jfarm.house.editMode){
    if(x>=748&&x<=920&&y>=118&&y<=428){const idx=Math.floor((y-118)/31),entries=Object.entries(jfarm.house.storage).filter(([id,n])=>Number(n)>0),entry=entries[idx];if(entry){jfarm.house.placingId=entry[0];jfarm.house.movingUid=null;jfarmNotice(`${jfarmFurnitureDef(entry[0])?.name||entry[0]} 선택 · 바닥의 위치를 눌러 배치하세요.`);}return;}
    if(x>=755&&x<=910&&y>=467&&y<=500){jfarmRemoveFurnitureToStorage();return;}
@@ -7791,10 +7892,10 @@ function jfarmHandleClick(x,y){
  }
  if(scene==='jfarmComputerShop'){
   if(x>=30&&x<=175&&y>=20&&y<=64){scene='jfarmInterior';return;}
-  if(y>=112&&y<=150){jfarm.house.shopFilter=x<490?'beds':'furniture';jfarm.house.shopScroll=0;return;}
+  if(y>=185&&y<=218){jfarm.house.shopFilter=x<490?'beds':'furniture';jfarm.house.shopScroll=0;return;}
   const items=jfarmFurnitureCatalog.filter(q=>q.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0);
-  if(y>=452&&y<=483){if(x<430)jfarm.house.shopScroll=Math.max(0,page-1);else if(x>530)jfarm.house.shopScroll=Math.min(Math.max(0,Math.ceil(items.length/6)-1),page+1);return;}
-  if(y>=160&&y<=432){const col=x<480?0:1,row=Math.floor((y-160)/91),item=items[page*6+row*2+col];if(item)jfarmOrderFurniture(item);return;}return;
+  if(y>=470&&y<=506){if(x<430)jfarm.house.shopScroll=Math.max(0,page-1);else if(x>530)jfarm.house.shopScroll=Math.min(Math.max(0,Math.ceil(items.length/6)-1),page+1);return;}
+  if(y>=226&&y<=475){const col=x<480?0:1,row=Math.floor((y-226)/83),item=items[page*6+row*2+col];if(item&&item.price>0)jfarmOrderFurniture(item);else if(item)jfarmNotice('기본 제공 가구입니다. 이미 집에 배치되어 있어요.');return;}return;
  }
  if(scene==='jfarmMap'){
   // Side navigation has only farm and crop encyclopedia. Trading is available
@@ -7947,7 +8048,7 @@ function loop(t){
    // 120Hz 이상 화면에서도 게임 업데이트는 최대 60Hz로 제한합니다.
    // 정적인 메뉴는 12Hz만 갱신하고, 움직이는 콘텐츠만 60Hz를 사용합니다.
    androidBattleRenderAccumulator=0;
-   const liveScene=['battle','ending','vs','race','fishingMap','fishingGame','jfarmMap'].includes(scene);
+   const liveScene=['battle','ending','vs','race','fishingMap','fishingGame','jfarmMap','jfarmInterior'].includes(scene);
    const updateStep=liveScene?1/60:1/12;
    generalUpdateAccumulator=Math.min(.12,generalUpdateAccumulator+rawDt);
    let dt=0;
@@ -7967,11 +8068,11 @@ function loop(t){
 
    const continuousRender=['battle','ending','vs','race','fishingMap','fishingGame'].includes(scene);
    const smoothScrollRender=!!dragScroll||performance.now()<scrollRenderBoostUntil;
-   if(scene==='jfarmMap'){
+   if(scene==='jfarmMap'||scene==='jfarmInterior'){
     jfarmRenderAccumulator+=dt;
     const moving=Math.hypot(jfarmJoystick.x||0,jfarmJoystick.y||0)>.06||jfarmKeys.up||jfarmKeys.down||jfarmKeys.left||jfarmKeys.right;
-    const animated=!!jfarm.event||jfarm.weather.kind==='rain'||jfarm.weather.kind==='snow';
-    const farmFrameInterval=moving?1/60:(animated?1/30:1/18);
+    const animated=scene==='jfarmMap'?(!!jfarm.event||jfarm.weather.kind==='rain'||jfarm.weather.kind==='snow'):!!jfarm.house.editMode&&!!jfarm.house.movingUid;
+    const farmFrameInterval=moving?1/60:(animated?1/30:(scene==='jfarmInterior'?1/12:1/18));
     if(jfarmRenderAccumulator>=farmFrameInterval||!startupFirstFrameRendered){jfarmRenderAccumulator%=farmFrameInterval;cwMeasuredRender();universalBackButton();startupFirstFrameRendered=true;}
    }else{
     jfarmRenderAccumulator=0;
