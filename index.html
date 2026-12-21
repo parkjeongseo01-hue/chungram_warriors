@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v206 · 경쟁전 AI 등급 개편</title>
+<title>청람 워리어즈 v207 · J팜 레시피 상자 개봉 연출</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -353,7 +353,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v206';
+const APP_VERSION='v207';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -7038,6 +7038,10 @@ function jfarmHouseInteract(){
 }
 function jfarmUpdate(dt){
  jfarmAnim+=dt;jfarmKitchenUpdate(dt);
+ if(scene==='jfarmRecipeBox'){
+  const boxState=jfarmKitchenEnsure();
+  if(boxState.boxOpening){boxState.boxOpening.elapsed=Math.min(3.9,(Number(boxState.boxOpening.elapsed)||0)+dt);if(boxState.boxOpening.elapsed>=3.9)jfarmRecipeBoxFinishOpening();}
+ }
  if(scene==='jfarmMap'){
   jfarmTick();
   const cal=jfarmCalendar();cal.elapsed=(cal.elapsed||0)+dt;cal.minute=Math.min(1560,cal.minute+dt*1.0);
@@ -7054,7 +7058,7 @@ function jfarmUpdate(dt){
   jfarm.house.player={x:p.x,y:p.y,dir:p.dir,walk:p.walk};
  }
 }
-function jfarmBack(){if(['jfarmRecipeBook','jfarmRecipeBox','jfarmFoodMarket','jfarmFridge','jfarmRecipeBoard','jfarmCooking'].includes(scene)){if(scene==='jfarmCooking'||scene==='jfarmFridge')scene='jfarmInterior';else if(scene==='jfarmRecipeBoard')scene=jfarm.kitchen.boardReturn==='box'?'jfarmRecipeBox':'jfarmInterior';else if(scene==='jfarmRecipeBook')scene=jfarm.kitchen.bookReturn==='cooking'?'jfarmCooking':'jfarmRecipeBox';else if(scene==='jfarmFoodMarket')scene='jfarmMap';else{jfarmSave();title();}return true;}if(scene==='jfarmMap'){jfarmKeys={up:false,down:false,left:false,right:false};jfarmJoystick.x=jfarmJoystick.y=0;scene='jfarmZones';jfarmSave();return true;}if(scene==='jfarmComputerShop'){scene='jfarmInterior';return true;}if(scene==='jfarmInterior'){jfarmExitInterior();return true;}if(scene==='jfarmHome'){scene='jfarmInterior';return true;}if(['jfarmShop','jfarmInventory','jfarmCodex'].includes(scene)){scene='jfarmMap';jfarmSave();return true;}if(scene==='jfarmZones'){jfarmSave();title();return true;}return false;}
+function jfarmBack(){if(scene==='jfarmRecipeBoard'&&jfarm?.kitchen?.viewRecipeId){jfarm.kitchen.viewRecipeId=null;return true;}if(['jfarmRecipeBook','jfarmRecipeBox','jfarmFoodMarket','jfarmFridge','jfarmRecipeBoard','jfarmCooking'].includes(scene)){if(scene==='jfarmCooking'||scene==='jfarmFridge')scene='jfarmInterior';else if(scene==='jfarmRecipeBoard')scene=jfarm.kitchen.boardReturn==='box'?'jfarmRecipeBox':'jfarmInterior';else if(scene==='jfarmRecipeBook')scene=jfarm.kitchen.bookReturn==='cooking'?'jfarmCooking':'jfarmRecipeBox';else if(scene==='jfarmFoodMarket')scene='jfarmMap';else{jfarmSave();title();}return true;}if(scene==='jfarmMap'){jfarmKeys={up:false,down:false,left:false,right:false};jfarmJoystick.x=jfarmJoystick.y=0;scene='jfarmZones';jfarmSave();return true;}if(scene==='jfarmComputerShop'){scene='jfarmInterior';return true;}if(scene==='jfarmInterior'){jfarmExitInterior();return true;}if(scene==='jfarmHome'){scene='jfarmInterior';return true;}if(['jfarmShop','jfarmInventory','jfarmCodex'].includes(scene)){scene='jfarmMap';jfarmSave();return true;}if(scene==='jfarmZones'){jfarmSave();title();return true;}return false;}
 function jfarmPixelButton(x,y,w,h,label,fill='#315a4b',stroke='#a6d18a',size=13){
  const press=cwCanvasPressFeedback,pressed=!!(press&&press.down&&press.scene===scene&&press.x>=x&&press.x<=x+w&&press.y>=y&&press.y<=y+h);
  const oy=pressed?2:0;g.save();g.fillStyle='rgba(0,0,0,.25)';rr(x+1,y+3,w,h,7);g.fill();g.fillStyle=fill;rr(x,y+oy,w,h,7);g.fill();
@@ -7542,18 +7546,19 @@ function jfarmDrawNavIcon(kind,x,y){
  else if(kind==='shop'){g.fillStyle='#e9e2d0';g.fillRect(-10,-7,20,4);for(let i=0;i<4;i++){g.fillStyle=i%2?'#f3e4c7':'#c85e4f';g.fillRect(-10+i*5,-3,5,5);}g.fillStyle='#d2a06b';g.fillRect(-8,2,16,8);}
  else if(kind==='bag'){g.fillStyle='#a56f3e';rr(-9,-5,18,15,3);g.fill();g.strokeStyle='#edc789';g.lineWidth=2;g.stroke();g.beginPath();g.arc(0,-5,5,Math.PI,0);g.stroke();g.fillStyle='#f6d78b';g.fillRect(-2,1,4,3);}
  else if(kind==='book'){g.fillStyle='#e8ddc4';g.fillRect(-9,-9,8,17);g.fillRect(1,-9,8,17);g.strokeStyle='#8c6a43';g.lineWidth=1;g.strokeRect(-9,-9,8,17);g.strokeRect(1,-9,8,17);g.fillStyle='#b18b5b';g.fillRect(-7,-5,4,1);g.fillRect(3,-5,4,1);}
+ else if(kind==='home'){g.fillStyle='#e7bd77';g.beginPath();g.moveTo(-12,-1);g.lineTo(0,-12);g.lineTo(12,-1);g.closePath();g.fill();g.fillStyle='#f6e6bf';g.fillRect(-9,-1,18,12);g.fillStyle='#795334';g.fillRect(-3,4,6,7);g.fillStyle='#f3d58f';g.fillRect(4,2,3,4);}
  else{g.fillStyle='#f2d47e';g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?4.5:10,px=Math.cos(a)*r,py=Math.sin(a)*r;if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}g.closePath();g.fill();g.fillStyle='#fff0b7';g.beginPath();g.arc(0,0,2.5,0,Math.PI*2);g.fill();}
  g.restore();
 }
 function jfarmDrawSideNav(){
- const items=[['farm','농장'],['book','도감']];
+ const items=[['farm','농장'],['book','도감'],['home','메인 화면']];
  items.forEach((it,i)=>{
   const y=83+i*51,active=(i===0&&scene==='jfarmMap')||(i===1&&scene==='jfarmCodex');
   g.fillStyle='rgba(23,31,25,.34)';rr(8,y+4,101,44,9);g.fill();
   const grd=g.createLinearGradient(0,y,0,y+44);grd.addColorStop(0,active?'#786044':'#554235');grd.addColorStop(.48,active?'#51402f':'#342a25');grd.addColorStop(1,'#28231f');
   g.fillStyle=grd;rr(7,y,101,44,9);g.fill();g.strokeStyle=active?'#f3d27e':'#b69a70';g.lineWidth=active?2.3:1.3;rr(7.5,y+.5,100,43,9);g.stroke();
   g.strokeStyle='rgba(255,236,195,.18)';rr(11,y+4,93,36,6);g.stroke();
-  jfarmDrawNavIcon(it[0],27,y+22);txt(it[1],68,y+27,12,active?'#fff2cb':'#e4d6bd','center',900);
+  jfarmDrawNavIcon(it[0],27,y+22);txt(it[1],68,y+27,it[0]==='home'?10.5:12,active?'#fff2cb':'#e4d6bd','center',900);
   if(active){g.fillStyle='#f2cf7a';g.fillRect(12,y+11,3,21);}
  });
 }
@@ -7802,6 +7807,7 @@ function jfarmKitchenEnsure(){
  k.active=Array.isArray(k.active)?k.active.filter(q=>q&&typeof q==='object'&&typeof q.stationUid==='string'):[];
  k.prep={stationUid:null,recipeId:'',slots:[],...(k.prep||{})};k.prep.slots=Array.isArray(k.prep.slots)?k.prep.slots.filter(id=>!!jfarmCropById(id)).slice(0,5):[];
  k.boardPins=k.boardPins&&typeof k.boardPins==='object'?k.boardPins:{};k.fridgeStorage=k.fridgeStorage&&typeof k.fridgeStorage==='object'?k.fridgeStorage:{};
+ if(k.boxOpening&&typeof k.boxOpening==='object'&&jfarmRecipeById(k.boxOpening.recipeId)){k.boxOpening={recipeId:k.boxOpening.recipeId,elapsed:clamp(Number(k.boxOpening.elapsed)||0,0,3.9)};}else k.boxOpening=null;
  jfarm.inventory.foods=jfarm.inventory.foods&&typeof jfarm.inventory.foods==='object'?jfarm.inventory.foods:{};
  for(const id of Object.keys(jfarm.inventory.foods))jfarm.inventory.foods[id]=Math.max(0,Math.floor(Number(jfarm.inventory.foods[id])||0));
  return k;
@@ -7813,15 +7819,24 @@ function jfarmKitchenOpenStation(uid){
  if(job?.status==='ready')jfarmNotice('완성된 요리가 기다리고 있습니다. 수령해 주세요.');
  else if(job?.status==='cooking')jfarmNotice('조리 중입니다. 다른 일을 하고 돌아와도 됩니다.');
 }
+function jfarmRecipeBoxFinishOpening(){
+ const k=jfarmKitchenEnsure(),opening=k.boxOpening;if(!opening)return;
+ const recipe=jfarmRecipeById(opening.recipeId);if(recipe)k.boxRevealId=recipe.id;
+ k.boxOpening=null;jfarmSave();playSfx('special');
+}
 function jfarmRecipeBoxOpen(){
- const k=jfarmKitchenEnsure(),remaining=jfarmRecipeCatalog.filter(r=>!k.recipes.includes(r.id));
+ const k=jfarmKitchenEnsure();
+ if(k.boxOpening){jfarmNotice('상자 개봉 연출이 진행 중입니다.');return;}
+ const remaining=jfarmRecipeCatalog.filter(r=>!k.recipes.includes(r.id));
  if(!remaining.length){jfarmNotice('모든 레시피를 수집했습니다! 새로운 레시피가 더 추가될 때까지 상자를 열 수 없습니다.');return;}
  if(economy.coins<250){jfarmNotice('레시피 상자는 250J가 필요합니다.');return;}
  const weighted=[['beginner',.55],['intermediate',.30],['advanced',.15]],available=weighted.filter(([tier])=>remaining.some(r=>r.tier===tier));
  let total=available.reduce((n,q)=>n+q[1],0),roll=Math.random()*total,tier=available[available.length-1][0];
  for(const [name,w] of available){roll-=w;if(roll<=0){tier=name;break;}}
  const choices=remaining.filter(r=>r.tier===tier),recipe=choices[Math.floor(Math.random()*choices.length)];
- economy.coins-=250;k.recipes.push(recipe.id);k.boxRevealId=recipe.id;jfarmSave();playSfx('special');
+ // Keep the existing collection and probability rules; only delay the visual reveal.
+ economy.coins-=250;k.recipes.push(recipe.id);k.boxRevealId=null;k.boxOpening={recipeId:recipe.id,elapsed:0};
+ jfarmSave();playSfx('button');
 }
 function jfarmCropCount(id){return Math.max(0,Math.floor(Number(jfarm.inventory.crops?.[id])||0));}
 function jfarmKitchenAddIngredient(id){
@@ -7901,20 +7916,79 @@ function jfarmKitchenPanel(titleText,eyebrow){
 }
 function jfarmDrawRecipeBox(){
  jfarmKitchenPanel('레시피 상자','CHUNGRAM RECIPE VAULT');
- // Illustrative wooden chest, fully drawn in Canvas.
- const pulse=.5+.5*Math.sin(jfarmAnim*2.2);g.save();g.translate(265,278);g.shadowColor='rgba(221,174,83,.5)';g.shadowBlur=12+pulse*8;
- g.fillStyle='#53351f';rr(-104,-48,208,112,15);g.fill();g.strokeStyle='#efcd82';g.lineWidth=4;rr(-104.5,-48.5,209,112,15);g.stroke();
- const lid=g.createLinearGradient(-100,-91,100,-40);lid.addColorStop(0,'#d5a45e');lid.addColorStop(.5,'#8b5a32');lid.addColorStop(1,'#57361f');g.fillStyle=lid;g.beginPath();g.moveTo(-106,-44);g.lineTo(-91,-99);g.quadraticCurveTo(0,-124,91,-99);g.lineTo(106,-44);g.closePath();g.fill();g.strokeStyle='#f4d796';g.lineWidth=3;g.stroke();g.shadowBlur=0;
- g.fillStyle='#d8b56b';rr(-17,-49,34,70,5);g.fill();g.strokeStyle='#fff0c3';g.lineWidth=2;rr(-17,-49,34,70,5);g.stroke();g.fillStyle='#6d4b28';g.beginPath();g.arc(0,-15,7,0,Math.PI*2);g.fill();g.restore();
- g.fillStyle='rgba(76,57,35,.10)';rr(430,100,452,318,14);g.fill();g.strokeStyle='#b99867';g.lineWidth=1.3;rr(430.5,100.5,451,317,13);g.stroke();
- txt('새로운 요리법을 발견하세요',656,137,22,'#493a28','center',950);txt('등급에 관계없이 미수집 레시피 한 장이 나옵니다.',656,166,11,'#7a694e','center',700);
- const probs=[['초급',.55,'#78a66a'],['중급',.30,'#6d9eaf'],['고급',.15,'#b38bcd']];probs.forEach((q,i)=>{const x=470+i*137;g.fillStyle='rgba(255,255,255,.48)';rr(x,194,124,63,9);g.fill();g.strokeStyle=q[2];g.lineWidth=1.5;rr(x+.5,194.5,123,62,8);g.stroke();txt(q[0],x+62,217,13,q[2],'center',950);txt(`${Math.round(q[1]*100)}%`,x+62,242,16,'#51432f','center',950);});
- g.fillStyle='#f9f1dc';rr(470,278,384,48,9);g.fill();g.strokeStyle='#c6ae82';rr(470.5,278.5,383,47,8);g.stroke();txt(`보유 레시피 ${jfarmKitchenEnsure().recipes.length} / ${jfarmRecipeCatalog.length}`,662,298,12,'#5d503d','center',900);txt('중복 레시피는 등장하지 않습니다.',662,315,9,'#897653','center',700);
- const reveal=jfarmRecipeById(jfarm.kitchen.boxRevealId);
- if(reveal){g.fillStyle='#e2d3b2';rr(470,341,384,60,9);g.fill();jfarmDrawDish(reveal,510,370,.55);txt('NEW RECIPE',552,359,8,'#8d6a35','left',900);txt(reveal.name,552,379,13,'#413525','left',950);txt(`${reveal.tier==='beginner'?'초급':reveal.tier==='intermediate'?'중급':'고급'} · ${reveal.sellPrice.toLocaleString('ko-KR')}J`,552,393,9,'#826941','left',750);}
- jfarmPixelButton(500,438,322,48,'레시피 상자 열기  ·  250J','#8a6536','#f4d58d',16);
- jfarmPixelButton(500,489,154,25,'레시피 도감','#49644c','#c5d7a3',9.5);jfarmPixelButton(668,489,154,25,'게시판 보기','#68523b','#e4c790',9.5);
- if(jfarm.kitchen.recipes.length>=jfarmRecipeCatalog.length)txt('모든 레시피를 수집했습니다!',660,426,12,'#4c8058','center',900);
+ const k=jfarmKitchenEnsure(),opening=k.boxOpening,elapsed=opening?Math.max(0,Number(opening.elapsed)||0):0;
+ const progress=opening?Math.min(1,elapsed/3.9):0;
+ const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const pulse=.5+.5*Math.sin(jfarmAnim*2.1);
+ // Left display: a custom wooden recipe vault, drawn entirely in Canvas.
+ g.save();g.translate(265,282);
+ const shake=opening&&elapsed<1.22?Math.sin(elapsed*39)*Math.max(0,1-elapsed/1.22)*5:0;
+ g.translate(shake,opening&&elapsed<1.22?Math.cos(elapsed*31)*2.2:0);
+ g.scale(1+(opening&&elapsed<1.2?Math.sin(elapsed*28)*.018:0),1+(opening&&elapsed<1.2?Math.cos(elapsed*28)*.012:0));
+ // Warm floor shadow and illuminated display plinth.
+ g.fillStyle='rgba(40,29,18,.20)';g.beginPath();g.ellipse(0,91,143,19,0,0,Math.PI*2);g.fill();
+ const plinth=g.createLinearGradient(0,57,0,100);plinth.addColorStop(0,'#8b7148');plinth.addColorStop(.35,'#c4a36b');plinth.addColorStop(1,'#5b4a35');
+ g.fillStyle=plinth;g.beginPath();g.moveTo(-139,67);g.lineTo(139,67);g.lineTo(122,94);g.lineTo(-122,94);g.closePath();g.fill();
+ g.strokeStyle='#e6c98d';g.lineWidth=2;g.beginPath();g.moveTo(-127,73);g.lineTo(127,73);g.stroke();
+ // Ambient aura is calm before opening and brighter only as the lid opens.
+ const glow=opening?ease((elapsed-1.08)/1.12):.10+.08*pulse;
+ if(glow>.01){const halo=g.createRadialGradient(0,-20,14,0,-20,190);halo.addColorStop(0,`rgba(255,220,143,${.34*glow})`);halo.addColorStop(.52,`rgba(236,178,86,${.16*glow})`);halo.addColorStop(1,'rgba(236,178,86,0)');g.fillStyle=halo;g.beginPath();g.arc(0,-20,190,0,Math.PI*2);g.fill();}
+ // Beams appear only after the lid starts opening; no reward or rarity is previewed.
+ if(opening&&elapsed>1.22){const beam=ease((elapsed-1.22)/.62)*(1-ease((elapsed-3.58)/.32));g.save();g.globalAlpha=.40*beam;g.translate(0,-30);for(let i=0;i<17;i++){const a=-Math.PI/2+(i-8)*.105+jfarmAnim*.035;g.beginPath();g.moveTo(Math.cos(a)*18,Math.sin(a)*18);g.lineTo(Math.cos(a)*245,Math.sin(a)*245);g.strokeStyle=i%2?'#f5dca5':'#fff3cc';g.lineWidth=i%3===0?5:2;g.stroke();}g.restore();}
+ // Chest base: dark inner cavity, timber panels, brass bands and rivets.
+ g.save();g.shadowColor='rgba(0,0,0,.38)';g.shadowBlur=18;g.shadowOffsetY=9;
+ const body=g.createLinearGradient(-110,-30,110,82);body.addColorStop(0,'#9a6337');body.addColorStop(.48,'#684126');body.addColorStop(1,'#392719');
+ g.fillStyle=body;rr(-116,-34,232,119,13);g.fill();g.restore();
+ g.strokeStyle='#e5bd78';g.lineWidth=3;rr(-116.5,-34.5,233,120,12);g.stroke();
+ // Recessed inner cavity.
+ g.fillStyle='#211a14';rr(-105,-31,210,42,7);g.fill();
+ const plankColors=['#9b6539','#81502f','#a46d3d','#75482b'];
+ for(let i=0;i<4;i++){g.fillStyle=plankColors[i];rr(-107+i*54,-18,52,96,5);g.fill();g.strokeStyle='rgba(43,25,13,.55)';g.lineWidth=1;rr(-107.5+i*54,-18.5,53,97,5);g.stroke();}
+ // Brass vertical corners and a broad front strap.
+ for(const x of [-104,91]){g.fillStyle='#d6ad67';rr(x,-29,13,111,4);g.fill();g.strokeStyle='#fff0bd';g.lineWidth=1;rr(x+.5,-28.5,12,110,4);g.stroke();}
+ g.fillStyle='#d4ad69';rr(-17,-23,34,103,5);g.fill();g.strokeStyle='#f7dfa6';g.lineWidth=2;rr(-16.5,-22.5,33,102,4);g.stroke();
+ // Wood grain and decorative studs.
+ g.strokeStyle='rgba(255,221,163,.20)';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(-92,-5+i*17);g.quadraticCurveTo(-57,-11+i*17,-30,-3+i*17);g.stroke();g.beginPath();g.moveTo(27,-5+i*17);g.quadraticCurveTo(56,-13+i*17,82,-3+i*17);g.stroke();}
+ for(const x of [-99,-76,76,99])for(const y of [-18,68]){g.fillStyle='#f2d18c';g.beginPath();g.arc(x,y,3.2,0,Math.PI*2);g.fill();g.fillStyle='#7c552f';g.beginPath();g.arc(x-.7,y-.7,1.1,0,Math.PI*2);g.fill();}
+ // Hinged curved lid. Its rotation is the main visible opening action.
+ const lidAngle=opening?-1.08*ease((elapsed-1.08)/1.02):0;
+ g.save();g.translate(0,-31);g.rotate(lidAngle);g.translate(0,31);
+ const lid=g.createLinearGradient(-110,-112,110,-34);lid.addColorStop(0,'#e0b875');lid.addColorStop(.42,'#a86b3d');lid.addColorStop(1,'#58361f');
+ g.fillStyle=lid;g.beginPath();g.moveTo(-117,-31);g.lineTo(-103,-89);g.quadraticCurveTo(0,-132,103,-89);g.lineTo(117,-31);g.closePath();g.fill();
+ g.strokeStyle='#f4d79b';g.lineWidth=3;g.stroke();
+ g.strokeStyle='rgba(57,34,19,.72)';g.lineWidth=2;g.beginPath();g.moveTo(-84,-48);g.quadraticCurveTo(0,-81,84,-48);g.stroke();
+ g.strokeStyle='#d6b06d';g.lineWidth=5;g.beginPath();g.moveTo(-103,-88);g.quadraticCurveTo(0,-130,103,-88);g.stroke();
+ for(const x of [-91,91]){g.fillStyle='#eed08d';g.beginPath();g.arc(x,-77,4,0,Math.PI*2);g.fill();}
+ g.restore();
+ // Front clasp, which separates and fades when the chest opens.
+ const claspAlpha=opening?1-ease((elapsed-1.05)/.42):1;g.save();g.globalAlpha=claspAlpha;g.fillStyle='#e4c17b';rr(-19,-45,38,58,5);g.fill();g.strokeStyle='#fff0c1';g.lineWidth=2;rr(-18.5,-44.5,37,57,4);g.stroke();g.fillStyle='#684723';g.beginPath();g.arc(0,-18,6,0,Math.PI*2);g.fill();g.fillStyle='#f6d995';g.fillRect(-1.5,-18,3,12);g.restore();
+ // Small clean sparkles, deterministic so they do not flicker between frames.
+ if(opening&&elapsed>1.1){const particleAlpha=1-ease((elapsed-3.45)/.38);g.save();g.globalAlpha=particleAlpha;for(let i=0;i<26;i++){const a=i*2.399+jfarmAnim*.18,orbit=42+(i%6)*17+((jfarmAnim*29+i*13)%20),px=Math.cos(a)*orbit,py=-28+Math.sin(a)*orbit*.62;const sz=1.4+(i%3)*.8;g.fillStyle=i%3===0?'#fff2c7':'#e9c47b';g.beginPath();g.moveTo(px,py-sz*2);g.lineTo(px+sz,py);g.lineTo(px,py+sz*2);g.lineTo(px-sz,py);g.closePath();g.fill();}g.restore();}
+ // A sealed recipe card rises from the chest near the end, then turns face-up.
+ if(opening&&elapsed>2.0){const rise=ease((elapsed-2.02)/1.30),flip=ease((elapsed-3.10)/.48);g.save();g.translate(0,15-rise*142);g.rotate(Math.sin(jfarmAnim*1.8)*.025*(1-rise));const cardW=82*Math.max(.09,Math.abs(1-2*flip));const cardH=104;g.shadowColor='rgba(30,20,10,.45)';g.shadowBlur=18;g.shadowOffsetY=7;g.fillStyle='#f7ebce';rr(-cardW/2,-cardH/2,cardW,cardH,8);g.fill();g.shadowBlur=0;g.strokeStyle='#bf9a5c';g.lineWidth=3;rr(-cardW/2+.5,-cardH/2+.5,cardW-1,cardH-1,7);g.stroke();if(flip<.84){g.fillStyle='#315442';rr(-cardW/2+6,-cardH/2+7,cardW-12,cardH-14,5);g.fill();g.strokeStyle='#d8bd80';g.lineWidth=1.5;rr(-cardW/2+10,-cardH/2+11,cardW-20,cardH-22,3);g.stroke();txt('J',0,11,32,'#f0d18d','center',950);txt('RECIPE',0,31,7,'#f6e6bd','center',850);}else{g.fillStyle='#7e9a62';rr(-cardW/2+7,-cardH/2+8,cardW-14,cardH-16,4);g.fill();txt('NEW',0,8,13,'#fff4d5','center',950);txt('RECIPE',0,25,8,'#fff4d5','center',850);}g.restore();}
+ g.restore();
+ // Right information panel.
+ g.fillStyle='rgba(52,39,24,.10)';rr(430,100,452,318,14);g.fill();g.strokeStyle='#b99867';g.lineWidth=1.3;rr(430.5,100.5,451,317,13);g.stroke();
+ if(opening){
+  const stage=elapsed<1.08?'상자가 반응하고 있어요':elapsed<2.1?'잠금 장치가 풀리고 있어요':elapsed<3.25?'뚜껑이 열리고 레시피가 올라옵니다':'새로운 레시피를 공개합니다';
+  txt('레시피를 발견하는 중',656,145,22,'#493a28','center',950);txt(stage,656,176,12,'#7a694e','center',800);
+  // Three clear steps instead of slot-machine or near-miss effects.
+  const steps=[['상자 준비',.10],['상자 개방',.37],['레시피 공개',.76]];steps.forEach((q,i)=>{const x=482+i*116,done=progress>=q[1],active=progress>=q[1]&&progress<(steps[i+1]?.[1]??1.01);g.fillStyle=done?'#6f8a54':'#dfd2b6';g.beginPath();g.arc(x+48,236,13,0,Math.PI*2);g.fill();g.strokeStyle=active?'#a77b3a':'#c1ad87';g.lineWidth=2;g.beginPath();g.arc(x+48,236,13,0,Math.PI*2);g.stroke();txt(done?'✓':String(i+1),x+48,240,11,done?'#fff4d5':'#66563d','center',900);txt(q[0],x+48,263,10,'#64533b','center',800);});
+  g.fillStyle='#e0d2b5';rr(480,302,352,12,6);g.fill();g.fillStyle='#8a7048';rr(480,302,352*progress,12,6);g.fill();
+  txt(`${Math.round(progress*100)}%`,656,335,11,'#786344','center',850);txt('선택된 레시피는 도감에 안전하게 저장됩니다.',656,375,10,'#897653','center',700);
+  g.fillStyle='#796348';rr(500,438,322,48,9);g.fill();g.strokeStyle='#cbb183';rr(500.5,438.5,321,47,8);g.stroke();
+  const canSkip=elapsed>=2.35;txt(canSkip?'결과 공개하기':'상자 개봉 중…',661,468,15,canSkip?'#fff0c9':'#e8dcc2','center',900);
+  if(canSkip)txt('눌러서 연출을 마칠 수 있습니다',661,499,9,'#826d4d','center',700);
+ }else{
+  txt('새로운 요리법을 발견하세요',656,137,22,'#493a28','center',950);txt('미수집 레시피 중 한 가지가 공개됩니다.',656,166,11,'#7a694e','center',700);
+  const probs=[['초급',.55,'#78a66a'],['중급',.30,'#6d9eaf'],['고급',.15,'#b38bcd']];probs.forEach((q,i)=>{const x=470+i*137;g.fillStyle='rgba(255,255,255,.48)';rr(x,194,124,63,9);g.fill();g.strokeStyle=q[2];g.lineWidth=1.5;rr(x+.5,194.5,123,62,8);g.stroke();txt(q[0],x+62,217,13,q[2],'center',950);txt(`${Math.round(q[1]*100)}%`,x+62,242,16,'#51432f','center',950);});
+  g.fillStyle='#f9f1dc';rr(470,278,384,48,9);g.fill();g.strokeStyle='#c6ae82';rr(470.5,278.5,383,47,8);g.stroke();txt(`보유 레시피 ${k.recipes.length} / ${jfarmRecipeCatalog.length}`,662,298,12,'#5d503d','center',900);txt('한 번 얻은 레시피는 중복으로 나오지 않습니다.',662,315,9,'#897653','center',700);
+  const reveal=jfarmRecipeById(k.boxRevealId);
+  if(reveal){g.fillStyle='#e2d3b2';rr(470,341,384,60,9);g.fill();jfarmDrawDish(reveal,510,370,.55);txt('NEW RECIPE',552,359,8,'#8d6a35','left',900);txt(reveal.name,552,379,13,'#413525','left',950);txt(`${reveal.tier==='beginner'?'초급':reveal.tier==='intermediate'?'중급':'고급'} · ${reveal.sellPrice.toLocaleString('ko-KR')}J`,552,393,9,'#826941','left',750);}
+  jfarmPixelButton(500,438,322,48,'레시피 상자 열기  ·  250J','#8a6536','#f4d58d',16);
+  jfarmPixelButton(500,489,154,25,'레시피 도감','#49644c','#c5d7a3',9.5);jfarmPixelButton(668,489,154,25,'게시판 보기','#68523b','#e4c790',9.5);
+  if(k.recipes.length>=jfarmRecipeCatalog.length)txt('모든 레시피를 수집했습니다!',660,426,12,'#4c8058','center',900);
+ }
 }
 function jfarmDrawRecipeBook(){
  jfarmKitchenPanel('레시피 도감','COLLECTED RECIPES');
@@ -7957,6 +8031,48 @@ function jfarmDrawRecipeBoard(){
  g.fillStyle='#f7efdf';rr(418,89,497,394,10);g.fill();g.strokeStyle='#c0a77b';rr(418.5,89.5,496,393,9);g.stroke();txt('보유 레시피',666,117,15,'#4c3c29','center',950);txt('카드를 누르면 붙이거나 떼어낼 수 있습니다.',666,137,8,'#887456','center',700);
  const owned=jfarmRecipeCatalog.filter(r=>k.recipes.includes(r.id));for(let i=0;i<8;i++){const r=owned[i+(k.boardPage||0)*8],col=i%2,row=Math.floor(i/2),x=434+col*235,y=151+row*75;if(r){g.fillStyle='#fffaf0';rr(x,y,218,65,7);g.fill();g.strokeStyle='#cab891';rr(x+.5,y+.5,217,64,6);g.stroke();jfarmDrawDish(r,x+31,y+34,.4);txt(r.name,x+60,y+25,9,'#55432e','left',900);txt(`${r.tier==='beginner'?'초급':r.tier==='intermediate'?'중급':'고급'} · ${r.sellPrice}J`,x+60,y+44,7.5,'#8c7149','left',700);const pinned=pins.includes(r.id);jfarmPixelButton(x+154,y+18,54,28,pinned?'떼기':'붙이기',pinned?'#8a6248':'#52724d',pinned?'#e6c29a':'#d3dda7',8);}}
  jfarmPixelButton(470,460,85,25,'이전','#6b573d','#e1c99a',8.5);txt(`${(k.boardPage||0)+1} / ${Math.max(1,Math.ceil(owned.length/8))}`,666,477,8,'#79674c','center',750);jfarmPixelButton(777,460,85,25,'다음','#6b573d','#e1c99a',8.5);
+ txt('게시판에 붙인 레시피 카드를 누르면 요리 방법을 확인할 수 있습니다.',480,493,8,'#766447','center',750);
+ const selected=jfarmRecipeById(k.viewRecipeId);if(selected&&pins.includes(selected.id))jfarmDrawBoardRecipeGuide(selected);
+}
+function jfarmDrawBoardRecipeGuide(recipe){
+ if(!recipe)return;
+ g.fillStyle='rgba(12,20,15,.78)';g.fillRect(0,0,W,H);
+ const x=150,y=50,w=660,h=440;
+ const panel=g.createLinearGradient(x,y,x,y+h);panel.addColorStop(0,'#fff8e8');panel.addColorStop(.55,'#f0e3c7');panel.addColorStop(1,'#ddc9a2');
+ g.fillStyle='rgba(0,0,0,.32)';rr(x+5,y+7,w,h,14);g.fill();g.fillStyle=panel;rr(x,y,w,h,14);g.fill();g.strokeStyle='#b18a54';g.lineWidth=2;rr(x+.5,y+.5,w-1,h-1,13);g.stroke();
+ g.fillStyle='#344b39';rr(x+1,y+1,w-2,49,12);g.fill();g.fillStyle='#e7c987';txt('RECIPE GUIDE  /  조리 설명',x+22,y+20,8,'#e5cc94','left',900);txt(recipe.name,x+22,y+39,17,'#fff2d3','left',950);
+ jfarmPixelButton(x+w-91,y+10,76,29,'닫기','#71553b','#efcf8d',9.5);
+ g.fillStyle='#e8d9b9';rr(x+17,y+66,178,350,9);g.fill();g.strokeStyle='#c7b18a';rr(x+17.5,y+66.5,177,349,8);g.stroke();
+ jfarmDrawDish(recipe,x+106,y+153,1.05);
+ txt(recipe.tier==='beginner'?'초급 레시피':recipe.tier==='intermediate'?'중급 레시피':'고급 레시피',x+106,y+219,11,'#725638','center',900);
+ txt('필요한 조리 도구',x+106,y+251,9,'#806b4c','center',750);
+ txt(jfarmKitchenStationNames[recipe.station]||'조리 기구',x+106,y+273,11,'#4d613f','center',950);
+ txt(`기준 조리 시간  ${Math.round(recipe.cookMs/1000)}초`,x+106,y+306,8.6,'#6f5a3c','center',800);
+ txt(`완성 후 판매가  ${recipe.sellPrice.toLocaleString('ko-KR')}J`,x+106,y+328,8.5,'#87672f','center',850);
+ // Exact ordered ingredients, including repeated crops.
+ const rx=x+211,ry=y+66,rw=432;
+ g.fillStyle='#fffaf0';rr(rx,ry,rw,178,8);g.fill();g.strokeStyle='#c9b68f';rr(rx+.5,ry+.5,rw-1,177,7);g.stroke();
+ txt('① 준비할 재료  ·  아래 순서 그대로 넣으세요',rx+14,ry+23,10,'#5f4a31','left',950);
+ recipe.ingredients.forEach((id,i)=>{
+  const crop=jfarmCropById(id),yy=ry+37+i*26;
+  g.fillStyle=i%2?'#f3ead7':'#eee2c9';rr(rx+10,yy,rw-20,23,4);g.fill();
+  g.fillStyle='#84683e';g.beginPath();g.arc(rx+24,yy+11.5,8,0,Math.PI*2);g.fill();
+  txt(String(i+1),rx+24,yy+14.5,8,'#fff4d9','center',950);
+  if(crop)jfarmDrawPixelCrop(crop,4,rx+55,yy+18,.25);
+  txt(crop?.name||'알 수 없는 작물',rx+76,yy+15,9,'#55442f','left',850);
+ });
+ const counts={};recipe.ingredients.forEach(id=>counts[id]=(counts[id]||0)+1);
+ const summary=Object.entries(counts).map(([id,n])=>`${jfarmCropById(id)?.name||'작물'} ×${n}`).join('  ·  ');
+ txt(`총 재료 ${recipe.ingredients.length}개  |  ${summary}`,rx+14,ry+164,7.2,'#806a49','left',800);
+ g.fillStyle='#f8f0df';rr(rx,ry+190,rw,160,8);g.fill();g.strokeStyle='#c9b68f';rr(rx+.5,ry+190.5,rw-1,159,7);g.stroke();
+ txt('② 조리 방법',rx+14,ry+214,11,'#5f4a31','left',950);
+ const steps=[
+  `1. 재료 ${recipe.ingredients.length}개를 위의 번호 순서대로 조리대 칸에 넣습니다.`,
+  `2. ${jfarmKitchenStationNames[recipe.station]||'필요한 조리 기구'}에서 요리 시작을 누릅니다.`,
+  '3. 조리가 끝나면 조리 기구에서 완성된 음식을 수령합니다.'
+ ];
+ steps.forEach((line,i)=>{g.fillStyle=i===1?'#e9e2cf':'#eee5d3';rr(rx+11,ry+226+i*32,rw-22,27,5);g.fill();txt(line,rx+21,ry+244+i*32,8.2,'#5b4a35','left',800);});
+ txt('※ 재료 종류와 순서가 다르면 실패합니다. 실제 시간은 조리 기구 성능에 따라 달라집니다.',rx+14,ry+337,7.0,'#98664a','left',850);
 }
 function jfarmDrawFridge(){
  jfarmKitchenPanel('냉장고','FRESH FOOD STORAGE');
@@ -8283,6 +8399,11 @@ function jfarmDrawShop(){
 function jfarmDrawCodex(){g.fillStyle='#233a30';g.fillRect(0,0,W,H);g.fillStyle='rgba(15,30,24,.97)';rr(18,12,924,516,18);g.fill();g.strokeStyle='#c2ae75';g.lineWidth=2;rr(18,12,924,516,18);g.stroke();jfarmPixelButton(30,21,135,38,'← 농장으로','#3d5a42','#c4d59d',12);txt('CROP ENCYCLOPEDIA',480,43,11,'#e5c984','center',900);txt('농작물 도감',480,77,28,'#fff1cf','center',950);const zones=jfarmZoneDefs;zones.forEach((z,i)=>jfarmPixelButton(230+i*170,99,150,28,z.name,jfarm.codexZone===z.id?'#6b7544':'#304b3a',jfarm.codexZone===z.id?'#f2d58f':'#8ba17a',11));const list=jfarmCropCatalog.filter(c=>c.zone===jfarm.codexZone);list.forEach((crop,i)=>{const col=i%5,row=Math.floor(i/5),x=38+col*181,y=142+row*75,entry=jfarm.codex[crop.id],known=!!entry?.discovered;g.fillStyle='rgba(49,69,51,.87)';rr(x,y,167,66,8);g.fill();g.strokeStyle=known?({일반:'#9fb9a5',희귀:'#79d5c4',영웅:'#c19be8',전설:'#edcb73'}[crop.rarity]):'#53695c';g.lineWidth=1.2;rr(x,y,167,66,8);g.stroke();if(known)jfarmDrawPixelCrop(crop,4,x+29,y+48,.75);else{g.fillStyle='#42564a';g.fillRect(x+18,y+29,22,20);txt('?',x+29,y+44,15,'#a4b4a1','center',950);}txt(known?crop.name:'미발견 작물',x+52,y+25,10,known?'#f4efd9':'#a1b1a3','left',850);txt(known?`${crop.rarity} · ${Math.ceil(crop.growth/60000)}분`: '도감 미등록',x+52,y+43,8.5,known?'#d3c58f':'#718477','left',700);txt(known?`수확 ${entry.harvested||0}개`:'???',x+52,y+56,8,'#b6c7b5','left',600);});txt(`${list.filter(c=>jfarm.codex[c.id]?.discovered).length} / 20종 발견`,480,520,11,'#e8d7a4','center',850);}
 function jfarmHandleClick(x,y){
  if(scene==='jfarmRecipeBox'){
+  const boxState=jfarmKitchenEnsure();
+  if(boxState.boxOpening){
+   if(y>=438&&y<=486&&boxState.boxOpening.elapsed>=2.35){jfarmRecipeBoxFinishOpening();return;}
+   return;
+  }
   if(x<180&&y<70){jfarmSave();title();return;}
   if(y>=438&&y<=486){jfarmRecipeBoxOpen();return;}
   if(y>=489&&x>=490&&x<=660){scene='jfarmRecipeBook';jfarm.kitchen.bookReturn='box';jfarm.kitchen.viewRecipeId=null;jfarm.kitchen.bookZone='beginner';jfarm.kitchen.bookPage=0;return;}
@@ -8315,8 +8436,11 @@ function jfarmHandleClick(x,y){
   return;
  }
  if(scene==='jfarmRecipeBoard'){
-  if(x<180&&y<70){scene=jfarm.kitchen.boardReturn==='box'?'jfarmRecipeBox':'jfarmInterior';return;}
   const k=jfarmKitchenEnsure(),board=k.viewBoardUid,pins=Array.isArray(k.boardPins[board])?k.boardPins[board]:[];
+  if(k.viewRecipeId){if(x>=710&&x<=800&&y>=55&&y<=110){k.viewRecipeId=null;playSfx('button');return;}if(x<150||x>810||y<50||y>495){k.viewRecipeId=null;return;}return;}
+  if(x<180&&y<70){scene=jfarm.kitchen.boardReturn==='box'?'jfarmRecipeBox':'jfarmInterior';return;}
+  // Tap a pinned recipe on the left corkboard to open its cooking guide.
+  if(x>=65&&x<=351&&y>=113&&y<=445){const col=clamp(Math.floor((x-65)/99),0,2),row=clamp(Math.floor((y-113)/86),0,3),localX=(x-65)-col*99,localY=(y-113)-row*86,recipeId=(localX<=88&&localY<=74)?pins[row*3+col]:null,pinnedRecipe=jfarmRecipeById(recipeId);if(pinnedRecipe){k.viewRecipeId=pinnedRecipe.id;playSfx('button');}return;}
   if(x>=434&&x<=900&&y>=151&&y<451){const row=clamp(Math.floor((y-151)/75),0,3),col=x<670?0:1,recipe=jfarmRecipeCatalog.filter(r=>k.recipes.includes(r.id))[(k.boardPage||0)*8+row*2+col];if(recipe){const already=pins.includes(recipe.id);if(already){k.boardPins[board]=pins.filter(id=>id!==recipe.id);jfarmNotice('게시판에서 레시피를 뗐습니다.');}else if(pins.length>=12){jfarmNotice('게시판 한 개에는 레시피를 최대 12개까지 붙일 수 있습니다.');}else{k.boardPins[board]=[...pins,recipe.id];jfarmNotice(`${recipe.name} 레시피를 게시판에 붙였습니다.`);}jfarmSave();}return;}
   if(y>=460&&y<=490){const count=k.recipes.length;if(x<560)k.boardPage=Math.max(0,(k.boardPage||0)-1);else if(x>770)k.boardPage=Math.min(Math.max(0,Math.ceil(count/8)-1),(k.boardPage||0)+1);return;}
   return;
@@ -8373,10 +8497,11 @@ function jfarmHandleClick(x,y){
  if(scene==='jfarmMap'){
   // Side navigation has only farm and crop encyclopedia. Trading is available
   // exclusively by walking to the tool shed or produce market in the world.
-  if(x>=7&&x<=110&&y>=82&&y<=181){
+  if(x>=7&&x<=110&&y>=82&&y<=232){
    const i=Math.floor((y-82)/51);
    if(i===0){jfarmNotice('농장에 있습니다.');}
    else if(i===1){jfarm.codexZone=jfarm.activeZone;scene='jfarmCodex';}
+   else if(i===2){jfarmSave();jfarmKeys={up:false,down:false,left:false,right:false};jfarmJoystick.x=jfarmJoystick.y=0;title();}
    playSfx('button');return;
   }
   // Mini inventory: category tabs, quick equip slots, and full bag button.
@@ -8416,7 +8541,7 @@ function jfarmHandleClick(x,y){
 <!-- End J FARM integration block -->
 
 let cwActiveShadowBlurLimit=Infinity;
-const cwFishingHints={jfarmRecipeBox:'레시피 상자 · 250J · 미수집 레시피만 등장 · Enter 도감 보기',jfarmRecipeBook:'레시피 도감 · 등급 탭으로 분류 · ESC 상자 화면',jfarmCooking:'작물을 순서대로 최대 5개 투입 · 레시피와 조리 기구 확인 · ESC 집 안으로',jfarmRecipeBoard:'보유 레시피를 게시판에 붙이거나 떼기 · ESC 집 안으로',jfarmFridge:'음식을 눌러 가방과 냉장고 사이 이동 · ESC 집 안으로',jfarmFoodMarket:'완성 음식 판매 · ESC 메인으로',jfarmHome:'잠자기 · 침대에 따라 기력 회복량이 달라집니다 · ESC 집 안으로',jfarmInterior:'WASD / 방향키 / 왼쪽 조이스틱 이동 · 가구 가까이에서 E 또는 오른쪽 버튼 · ESC 농장',jfarmComputerShop:'가구 주문 · 주문 다음 날 현관 택배 도착 · ESC 집 안으로',jfarmZones:'J팜 · 초급·중급·고급 농장 선택 · ESC 메인 화면',jfarmMap:'조이스틱 이동 · 가장 가까운 밭·시설·현관 택배에 다가가 상호작용 · 1~8 도구 선택 · ESC 농장 선택',jfarmInventory:'아이템 선택 후 장착 · Enter 농장으로',jfarmShop:'도구·씨앗 구매 또는 농작물 판매 · Enter 농장으로',jfarmCodex:'농작물 60종 도감 · Enter 농장으로',title:'Enter / 1 대전 · 2 전사 · 3 상점 · 4 성장 · 5 더보기 · 6 J피싱 · 7 청람 더비 · 8 지갑 · 9 J팜',modeSelect:'← / → 게임 모드 선택 · Enter 확인 · T 로컬 2인 대전 · ESC 뒤로',select:'방향키 캐릭터 선택 · Enter 확인 · ESC 뒤로',opponentMode:'← / → 상대 결정 방식 선택 · Enter 확인 · ESC 뒤로',opponentSelect:'방향키 상대 선택 · Enter 확인 · ESC 뒤로',difficulty:'← / → 난이도 선택 · Enter 경기 시작 · ESC 뒤로',vs:'Enter로 대결 시작 화면 건너뛰기',rankedSelect:'방향키 전사 선택 · Enter 경쟁 시작 · H 최근 기록 · ESC 뒤로',onlineSelect:'방향키 전사 선택 · Enter 선택 완료 · ESC 뒤로',twoSelect:'방향키로 전사 선택 · Enter로 1P / 2P 확정 · ESC 뒤로',simulationSelect:'방향키로 전사 선택 · Enter로 두 전사 확정 · ESC 뒤로',more:'방향키로 메뉴 선택 · Enter 확인 · ESC 메인 화면',shop:'방향키 아이템 선택 · Enter 구매 / 장착 · PgUp / PgDn 페이지 이동 · ESC 메인 화면',race:'1~4 말 선택 · ← / → 이동 · Enter 무료 기록 경주 시작 · ESC 메인 화면',fishingZones:'J 피싱 · 1 / 2 / 3 키로 초급·중급·고급 낚시터 입장 · ESC 뒤로',fishingMap:'WASD / 방향키 이동 · E 또는 Space 상호작용 · C 도감 · ESC 낚시장 선택',fishingGame:'W / ↑ 위로 · S / ↓ 아래로 (누르고 있기) · ESC 낚시터로 · 포획 결과는 Enter',fishingCodex:'1 / 2 / 3 키로 낚시터 도감 전환 · ESC 돌아가기',fishingNpc:'Enter / Space 의뢰 수락 및 물고기 전달 · ESC 낚시터로',fishingShop:'1 일반 · 2 희귀 · 3 영웅 · 4 전설 판매 · A 전체 판매 · ESC 낚시터로'};
+const cwFishingHints={jfarmRecipeBox:'레시피 상자 · 250J · 미수집 레시피만 등장 · Enter 도감 보기',jfarmRecipeBook:'레시피 도감 · 등급 탭으로 분류 · ESC 상자 화면',jfarmCooking:'작물을 순서대로 최대 5개 투입 · 레시피와 조리 기구 확인 · ESC 집 안으로',jfarmRecipeBoard:'게시판에 붙인 레시피를 누르면 재료와 조리 방법 확인 · ESC 집 안으로',jfarmFridge:'음식을 눌러 가방과 냉장고 사이 이동 · ESC 집 안으로',jfarmFoodMarket:'완성 음식 판매 · ESC 메인으로',jfarmHome:'잠자기 · 침대에 따라 기력 회복량이 달라집니다 · ESC 집 안으로',jfarmInterior:'WASD / 방향키 / 왼쪽 조이스틱 이동 · 가구 가까이에서 E 또는 오른쪽 버튼 · ESC 농장',jfarmComputerShop:'가구 주문 · 주문 다음 날 현관 택배 도착 · ESC 집 안으로',jfarmZones:'J팜 · 초급·중급·고급 농장 선택 · ESC 메인 화면',jfarmMap:'조이스틱 이동 · 밭과 시설에 다가가 상호작용 · 왼쪽 메인 화면 버튼으로 나가기 · ESC 농장 선택',jfarmInventory:'아이템 선택 후 장착 · Enter 농장으로',jfarmShop:'도구·씨앗 구매 또는 농작물 판매 · Enter 농장으로',jfarmCodex:'농작물 60종 도감 · Enter 농장으로',title:'Enter / 1 대전 · 2 전사 · 3 상점 · 4 성장 · 5 더보기 · 6 J피싱 · 7 청람 더비 · 8 지갑 · 9 J팜',modeSelect:'← / → 게임 모드 선택 · Enter 확인 · T 로컬 2인 대전 · ESC 뒤로',select:'방향키 캐릭터 선택 · Enter 확인 · ESC 뒤로',opponentMode:'← / → 상대 결정 방식 선택 · Enter 확인 · ESC 뒤로',opponentSelect:'방향키 상대 선택 · Enter 확인 · ESC 뒤로',difficulty:'← / → 난이도 선택 · Enter 경기 시작 · ESC 뒤로',vs:'Enter로 대결 시작 화면 건너뛰기',rankedSelect:'방향키 전사 선택 · Enter 경쟁 시작 · H 최근 기록 · ESC 뒤로',onlineSelect:'방향키 전사 선택 · Enter 선택 완료 · ESC 뒤로',twoSelect:'방향키로 전사 선택 · Enter로 1P / 2P 확정 · ESC 뒤로',simulationSelect:'방향키로 전사 선택 · Enter로 두 전사 확정 · ESC 뒤로',more:'방향키로 메뉴 선택 · Enter 확인 · ESC 메인 화면',shop:'방향키 아이템 선택 · Enter 구매 / 장착 · PgUp / PgDn 페이지 이동 · ESC 메인 화면',race:'1~4 말 선택 · ← / → 이동 · Enter 무료 기록 경주 시작 · ESC 메인 화면',fishingZones:'J 피싱 · 1 / 2 / 3 키로 초급·중급·고급 낚시터 입장 · ESC 뒤로',fishingMap:'WASD / 방향키 이동 · E 또는 Space 상호작용 · C 도감 · ESC 낚시장 선택',fishingGame:'W / ↑ 위로 · S / ↓ 아래로 (누르고 있기) · ESC 낚시터로 · 포획 결과는 Enter',fishingCodex:'1 / 2 / 3 키로 낚시터 도감 전환 · ESC 돌아가기',fishingNpc:'Enter / Space 의뢰 수락 및 물고기 전달 · ESC 낚시터로',fishingShop:'1 일반 · 2 희귀 · 3 영웅 · 4 전설 판매 · A 전체 판매 · ESC 낚시터로'};
 let cwHintElement=null,cwLastHintText=null,cwLastHintDisplay=null;
 function syncHintElement(){
  if(!cwHintElement)cwHintElement=document.getElementById('hint');
