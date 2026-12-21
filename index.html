@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v202 · 터치 및 하우스 디자인 개선</title>
+<title>청람 워리어즈 v205 · 경쟁전 AI 등급 개편</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -353,7 +353,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v202';
+const APP_VERSION='v205';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -534,23 +534,31 @@ function normalizeCareer(saved){
  c.rankedMatches=Math.max(0,Math.floor(Number(c.rankedMatches)||0));c.rankedWins=Math.max(0,Math.floor(Number(c.rankedWins)||0));
  return c;
 }
-const freshCompetitive=()=>({version:1,season:'S01',totalMatches:0,totalWins:0,totalLosses:0,lastResult:null,history:[],characters:Array.from({length:names.length},()=>({trophies:0,bestTrophies:0,wins:0,losses:0,matches:0}))});
+const freshCompetitive=()=>({version:3,season:'S01',totalMatches:0,totalWins:0,totalLosses:0,lastResult:null,history:[],characters:Array.from({length:names.length},()=>({trophies:0,bestTrophies:0,wins:0,losses:0,matches:0}))});
 function normalizeCompetitive(saved){
  const fresh=freshCompetitive(),src=saved&&typeof saved==='object'?saved:{};
+ // v3 migration: on the first load after this update, normalize every existing 500+ record to 500 once.
+ // Later progress above 500 is preserved because the saved competitive version is now 3.
+ const resetExistingMasterTrophies=Number(src.version||1)<3;
  const incoming=Array.isArray(src.characters)?src.characters:[];
  const characters=Array.from({length:names.length},(_,i)=>{
   const v=incoming[i]&&typeof incoming[i]==='object'?incoming[i]:{};
-  const trophies=Math.max(0,Math.min(99999,Math.floor(Number(v.trophies)||0)));
-  return {trophies,bestTrophies:Math.max(trophies,Math.min(99999,Math.floor(Number(v.bestTrophies)||0))),wins:Math.max(0,Math.floor(Number(v.wins)||0)),losses:Math.max(0,Math.floor(Number(v.losses)||0)),matches:Math.max(0,Math.floor(Number(v.matches)||0))};
+  let trophies=Math.max(0,Math.min(99999,Math.floor(Number(v.trophies)||0)));
+  let bestTrophies=Math.max(trophies,Math.min(99999,Math.floor(Number(v.bestTrophies)||0)));
+  if(resetExistingMasterTrophies&&(trophies>=500||bestTrophies>=500)){
+   trophies=500;
+   bestTrophies=500;
+  }
+  return {trophies,bestTrophies,wins:Math.max(0,Math.floor(Number(v.wins)||0)),losses:Math.max(0,Math.floor(Number(v.losses)||0)),matches:Math.max(0,Math.floor(Number(v.matches)||0))};
  });
  const cleanResult=v=>{
   if(!v||typeof v!=='object')return null;
   const ci=Math.max(0,Math.min(names.length-1,Math.floor(Number(v.characterIndex)||0)));
   const oi=Math.max(0,Math.min(names.length-1,Math.floor(Number(v.opponentIndex)||0)));
   const before=Math.max(0,Math.floor(Number(v.before)||0)),after=Math.max(0,Math.floor(Number(v.after)||0));
-  return {timestamp:typeof v.timestamp==='string'?v.timestamp:'',characterIndex:ci,opponentIndex:oi,won:!!v.won,before,after,change:after-before,difficulty:['easy','normal','hard','hardcore'].includes(v.difficulty)?v.difficulty:'normal'};
+  return {timestamp:typeof v.timestamp==='string'?v.timestamp:'',characterIndex:ci,opponentIndex:oi,won:!!v.won,before,after,change:after-before,difficulty:['easy','normal','hard','hardcore','extreme','impossible'].includes(v.difficulty)?v.difficulty:'normal'};
  };
- return {version:1,season:'S01',totalMatches:Math.max(0,Math.floor(Number(src.totalMatches)||0)),totalWins:Math.max(0,Math.floor(Number(src.totalWins)||0)),totalLosses:Math.max(0,Math.floor(Number(src.totalLosses)||0)),lastResult:cleanResult(src.lastResult),history:Array.isArray(src.history)?src.history.slice(0,30).map(cleanResult).filter(Boolean):[],characters};
+ return {version:3,season:'S01',totalMatches:Math.max(0,Math.floor(Number(src.totalMatches)||0)),totalWins:Math.max(0,Math.floor(Number(src.totalWins)||0)),totalLosses:Math.max(0,Math.floor(Number(src.totalLosses)||0)),lastResult:cleanResult(src.lastResult),history:Array.isArray(src.history)?src.history.slice(0,30).map(cleanResult).filter(Boolean):[],characters,_masterResetApplied:resetExistingMasterTrophies};
 }
 function freshAnalysisBucket(){return {matches:0,wins:0,losses:0,durationMs:0,normalAttempts:0,normalHits:0,specialUses:0,defendUses:0,blocks:0,dashUses:0,dashDodges:0,damageDealt:0,damageTaken:0,gradePoints:0};}
 function freshMatchAnalysis(){return {version:1,totals:freshAnalysisBucket(),characters:Array.from({length:names.length},()=>freshAnalysisBucket()),history:[],last:null};}
@@ -1058,12 +1066,22 @@ function readStoredEconomy(){
  try{raw=window.localStorage.getItem(ECONOMY_KEY);}catch(e){}
  if(!raw)raw=readFallbackSave();
  if(!raw)return null;
- try{return normalizeEconomy(JSON.parse(raw));}catch(e){return null;}
+ try{
+  const normalized=normalizeEconomy(JSON.parse(raw));
+  if(normalized.competitive&&normalized.competitive._masterResetApplied){
+   delete normalized.competitive._masterResetApplied;
+   const migratedRaw=JSON.stringify(normalized);
+   try{window.localStorage.setItem(ECONOMY_KEY,migratedRaw);}catch(e){}
+   try{writeFallbackSave(migratedRaw);}catch(e){}
+  }
+  return normalized;
+ }catch(e){return null;}
 }
 const initialEconomy=readStoredEconomy();
 if(initialEconomy){economy=initialEconomy;saveMessage='저장 데이터 불러옴';}
 let dailyResetCheckAt=0;function ensureDailyReset(force=false){const now=Date.now();if(!force&&now-dailyResetCheckAt<15000)return;dailyResetCheckAt=now;const today=todayKey();if(!economy.daily||economy.daily.date!==today){economy.daily={date:today,games:0,wins:0,claimed:[]};saveEconomy();}ensureCareerWeek();}
 function saveEconomy(){
+ if(economy.competitive&&economy.competitive._masterResetApplied)delete economy.competitive._masterResetApplied;
  const raw=JSON.stringify(economy);
  let persistent=false,usedLocalStorage=false;
  try{window.localStorage.setItem(ECONOMY_KEY,raw);persistent=true;usedLocalStorage=true;}catch(e){}
@@ -1078,10 +1096,12 @@ const COMPETITIVE_LEAGUES=[
  {id:'silver',name:'실버',min:100,max:199,color:'#b9c6d1'},
  {id:'gold',name:'골드',min:200,max:299,color:'#e5bd59'},
  {id:'platinum',name:'플래티넘',min:300,max:399,color:'#6fd0c0'},
- {id:'diamond',name:'다이아몬드',min:400,max:499,color:'#79b7ff'},
- {id:'master',name:'마스터',min:500,max:99999,color:'#c59aff'}
+ {id:'diamond',name:'다이아',min:400,max:499,color:'#79b7ff'},
+ {id:'master',name:'마스터',min:500,max:699,color:'#c59aff'},
+ {id:'grandmaster',name:'그랜드 마스터',min:700,max:999,color:'#f0bd65'},
+ {id:'champion',name:'챔피언',min:1000,max:99999,color:'#ff7d9b'}
 ];
-function competitiveLeague(trophies){const t=Math.max(0,Number(trophies)||0);return COMPETITIVE_LEAGUES.find(q=>t>=q.min&&t<=q.max)||COMPETITIVE_LEAGUES[5];}
+function competitiveLeague(trophies){const t=Math.max(0,Number(trophies)||0);return COMPETITIVE_LEAGUES.find(q=>t>=q.min&&t<=q.max)||COMPETITIVE_LEAGUES[7];}
 function competitiveRecord(index){return economy.competitive.characters[Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)))];}
 function drawTrophyIcon(x,y,size,color='#e8c46a',glow=false){
  // Custom canvas trophy mark. Drawn from paths so it looks consistent on iPad/Samsung.
@@ -1114,13 +1134,14 @@ function drawTrophyBadge(x,y,size,color='#e8c46a',glow=false){
 }
 function formatRecordRate(wins,matches){return matches>0?Math.round(wins/matches*100)+'%':'—';}
 function rankedDifficultyFor(index){
- // AI difficulty is based on the character's highest-ever trophy count, so intentionally losing
- // trophies cannot be used to reset the opponent difficulty and farm easy wins.
+ // 최고 달성 트로피를 기준으로 하여 고의 패배로 쉬운 AI를 다시 만나지 못하게 한다.
  const best=competitiveRecord(index).bestTrophies;
  if(best<100)return 'easy';
  if(best<200)return 'normal';
  if(best<400)return 'hard';
- return 'hardcore';
+ if(best<500)return 'hardcore';
+ if(best<700)return 'extreme';
+ return 'impossible';
 }
 function beginRankedMatch(index=chosen){
  chosen=Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)));
@@ -2129,7 +2150,7 @@ function updateAncientSummon(owner,dt){
  beast.animPhase=(beast.animPhase||0)+dt*7.2;beast.cdA=Math.max(0,(beast.cdA||0)-dt);beast.damageT=Math.max(0,(beast.damageT||0)-dt);beast.flash=Math.max(0,(beast.flash||0)-dt);beast.attackAnim=Math.max(0,(beast.attackAnim||0)-dt);
  const enemy=F[beast.ownerIndex===0?1:0];if(!enemy||enemy.fallen)return;
  if(beast.knock>0){beast.x+=(beast.nx||0)*dt;beast.y+=(beast.ny||0)*dt;beast.knock=Math.max(0,beast.knock-dt);beast.nx*=Math.pow(.08,dt);beast.ny*=Math.pow(.08,dt);}
- else{const d=distance(beast,enemy),reach=beast.range+beast.r+enemy.r,hard=aiDifficulty==='hard'||aiDifficulty==='hardcore';const lead=hard?clamp(d/640,.07,.22):.04;const tx=enemy.x+(Number(enemy.motionVx)||0)*lead,ty=enemy.y+(Number(enemy.motionVy)||0)*lead;beast.aim=angleTo(beast,{x:tx,y:ty});beast.facing=beast.aim;if(d>reach-5)move(beast,tx,ty,beast.spd*(hard?1.12:1),dt);else if(beast.cdA<=0&&d<=reach+13)attack(beast,enemy,'attack');}
+ else{const d=distance(beast,enemy),reach=beast.range+beast.r+enemy.r,hard=aiDifficulty==='hard'||aiDifficulty==='hardcore'||aiDifficulty==='extreme'||aiDifficulty==='impossible';const lead=hard?clamp(d/640,.07,.22):.04;const tx=enemy.x+(Number(enemy.motionVx)||0)*lead,ty=enemy.y+(Number(enemy.motionVy)||0)*lead;beast.aim=angleTo(beast,{x:tx,y:ty});beast.facing=beast.aim;if(d>reach-5)move(beast,tx,ty,beast.spd*(hard?1.12:1),dt);else if(beast.cdA<=0&&d<=reach+13)attack(beast,enemy,'attack');}
  clampInsideArena(beast);ring(beast);
 }
 function drawAncientBeast(x,y,alpha=1,rise=1,damageFlash=0,phase=0,attackAnim=0,facing=0){
@@ -2432,12 +2453,12 @@ function attack(a,b,type){
  const aligned=!b.fallen&&forward>0&&forward<=reach&&lateral<=(special?43:31)&&dist<=reach+8;
  if(aligned&&!b.player&&!b.fallen&&b.guard<=0&&(b.hackLock||0)<=0&&b.evadeTimer<=0){
    if(!special&&b.cdDash<=0&&!b.aiDashChecked){
-     const instantDashChance=defenderLevel==='easy'?.035:(defenderLevel==='normal'?.11:(defenderLevel==='hardcore'?.86:.21));
+     const instantDashChance=defenderLevel==='easy'?.035:(defenderLevel==='normal'?.11:((defenderLevel==='hardcore'||defenderLevel==='extreme'||defenderLevel==='impossible')?.86:.21));
      if(Math.random()<instantDashChance)startDash(b,a,'ai');
    }
    // Special attacks can never be evaded with dash. AI may only answer with its guard.
    if(b.evadeTimer<=0&&b.cdD<=0){
-     const instantGuardChance=special?(defenderLevel==='easy'?.12:(defenderLevel==='normal'?.34:(defenderLevel==='hardcore'?.98:.66))):(defenderLevel==='easy'?.025:(defenderLevel==='normal'?.08:(defenderLevel==='hardcore'?.48:.15)));
+     const instantGuardChance=special?(defenderLevel==='easy'?.12:(defenderLevel==='normal'?.34:((defenderLevel==='hardcore'||defenderLevel==='extreme'||defenderLevel==='impossible')?.98:.66))):(defenderLevel==='easy'?.025:(defenderLevel==='normal'?.08:((defenderLevel==='hardcore'||defenderLevel==='extreme'||defenderLevel==='impossible')?.48:.15)));
      if(Math.random()<instantGuardChance){b.guard=.55;b.cdD=2.0;playSfx('defend',b.i);}
    }
  }
@@ -3676,11 +3697,25 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
 const fighterCountdownKeys=['guard','cdA','cdD','cdS','cdDash','evadeTimer','turnLock','flash','warning','knock','damageT','attackAnim'];
 function updateOne(f,e,dt){
  const moveStartX=f.x,moveStartY=f.y;
+ const level=f.aiLevel||aiDifficulty;
+ const extreme=level==='extreme';
+ const impossible=level==='impossible';
+ const noTelegraph=extreme||impossible;
+ const hardcore=level==='hardcore'||extreme||impossible;
+ // Grand Master / Impossible recovers action cooldowns about 8% faster. All other AI cooldowns stay unchanged.
+ const cooldownRate=(!f.player&&impossible)?1.08:1;
+
    // Charged special attacks persist through ordinary hit-stun.
   if(f.i===3&&!f.player&&f.aiType==='special'&&f.aiState==='warning'&&e.fallen){
    f.aiState='idle';f.aiType='attack';f.warning=0;f.aiTimer=rand(.45,.8);
  }
- for(let k=0;k<fighterCountdownKeys.length;k++){const key=fighterCountdownKeys[k];f[key]=Math.max(0,f[key]-dt);}
+ for(let k=0;k<fighterCountdownKeys.length;k++){
+  const key=fighterCountdownKeys[k];
+  const isActionCooldown=key==='cdA'||key==='cdD'||key==='cdDash'||key==='cdS';
+  f[key]=Math.max(0,f[key]-dt*(isActionCooldown?cooldownRate:1));
+ }
+ // 익스트림과 불가능 AI는 공격 예고 UI를 표시하지 않는다. 내부 준비 시간과 캐릭터 고유 준비 동작은 유지한다.
+ if(!f.player&&noTelegraph)f.warning=0;
  if(f.guard<=0)f.aiBillGuardTarget=null;
  if(f.fallen)return;
  if(f.i===8){
@@ -3723,7 +3758,7 @@ function updateOne(f,e,dt){
  const desiredAngle=Math.atan2(dy,dx);
  if(f.i===8&&!f.player&&!timeRewind.active&&f.cdS<=0&&f.knock<=0&&!f.prep){
    f.rewindEvalTimer=(f.rewindEvalTimer||0)-dt;
-   if(f.rewindEvalTimer<=0){f.rewindEvalTimer=.24;const target=findBestAIRewindTarget(F.indexOf(f),(f.aiLevel||aiDifficulty)==='hardcore');if(target>=0){startTimeRewind(F.indexOf(f),true,target);return;}}
+   if(f.rewindEvalTimer<=0){f.rewindEvalTimer=.24;const target=findBestAIRewindTarget(F.indexOf(f),((f.aiLevel||aiDifficulty)==='hardcore'||(f.aiLevel||aiDifficulty)==='extreme'||(f.aiLevel||aiDifficulty)==='impossible'));if(target>=0){startTimeRewind(F.indexOf(f),true,target);return;}}
  }
  // 조영신은 시간 역행 전용 발동만 허용한다. 공통 AI 특수 경고가 복원되면 그 프레임에 폐기한다.
  if(f.i===8&&!f.player&&f.aiType==='special'&&f.aiState==='warning'&&!timeRewind.active){
@@ -3736,9 +3771,7 @@ function updateOne(f,e,dt){
    startYoungjaePillar(f,e,true);ring(f);return;
  }
  if((f.turnLock||0)<=0&&!(f.i===7&&f.prep==='special')){f.aim=desiredAngle;f.facing=desiredAngle;}
- // 난이도 설정은 방어 판단보다 먼저 선언해야 합니다. (이전 버전의 정지 오류 수정)
- const level=f.aiLevel||aiDifficulty;
- const hardcore=level==='hardcore';
+ // 불가능은 기존 하드코어 전략과 방어 판단을 그대로 사용한다.
  const hcProfile=(!f.player&&hardcore)?updateHardcoreMemory(f,e,dt):null;
  const defenseChance=level==='easy'?.12:(level==='normal'?.34:(hardcore?.995:.70));
 
@@ -3937,10 +3970,10 @@ function updateOne(f,e,dt){
              // If the dedicated rewind evaluator found no worthwhile rewind, use a normal action instead.
              f.aiType='attack';f.aiState='idle';f.aiTimer=.22;f.warning=0;
            }
-           else if(f.i===7){f.aiType='special';f.aiState='warning';f.aiTimer=1.0;f.warning=f.aiTimer;f.siyulPrepTimer=0;f.siyulAim={active:true,angle:desiredAngle};}
-           else{f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);}
+           else if(f.i===7){f.aiType='special';f.aiState='warning';f.aiTimer=1.0;f.warning=noTelegraph?0:f.aiTimer;f.siyulPrepTimer=0;f.siyulAim={active:true,angle:desiredAngle};}
+           else{f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=noTelegraph?0:f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);}
          }else if(plan==='attack'){
-           f.aiType='attack';f.aiState='warning';f.aiTimer=attackWindup;f.warning=attackWindup;
+           f.aiType='attack';f.aiState='warning';f.aiTimer=attackWindup;f.warning=noTelegraph?0:attackWindup;
          }else{
            // wait는 이동을 정지시키지 않는다. 위의 공통 이동 규칙은 매 업데이트 계속 적용된다.
            f.aiTimer=rand(thinkMin,thinkMax);
@@ -3951,12 +3984,12 @@ function updateOne(f,e,dt){
          if(f.i===10&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){activateDoping(f);f.aiState='recover';f.aiTimer=.32;}
          else if(f.i===9&&f.cdS<=0&&inSpecial&&!f.pillarCast&&Math.random()<specialChance){startYoungjaePillar(f,e,true);}
          else if(f.i===7&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){
-           f.aiType='special';f.aiState='warning';f.aiTimer=1.0;f.warning=f.aiTimer;f.siyulPrepTimer=0;f.siyulAim={active:true,angle:desiredAngle};
+           f.aiType='special';f.aiState='warning';f.aiTimer=1.0;f.warning=noTelegraph?0:f.aiTimer;f.siyulPrepTimer=0;f.siyulAim={active:true,angle:desiredAngle};
          }else if(f.i!==8&&f.cdS<=0&&inSpecial&&(f.i===4||f.i===6||Math.random()<specialChance)){
            // 김민성 AI도 특수 버튼을 누르고 있는 것처럼 3초 충전한 뒤 해킹한다.
-           f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);
+           f.aiType='special';f.aiState='warning';f.aiTimer=(f.i===4||f.i===6)?3:specialWindup;f.warning=noTelegraph?0:f.aiTimer;if(f.i===6)startBanknoteBurst(f,e);
          }else if(f.cdA<=0&&inNormal){
-           f.aiType='attack';f.aiState='warning';f.aiTimer=attackWindup;f.warning=attackWindup;
+           f.aiType='attack';f.aiState='warning';f.aiTimer=attackWindup;f.warning=noTelegraph?0:attackWindup;
          }else if(f.cdD<=0&&e.prep&&e.i!==5&&d<normalReach+35){
            f.guard=.58;f.cdD=2.6;playSfx('defend',f.i);f.aiTimer=.18;
          }else{
@@ -4894,7 +4927,7 @@ function drawF(f){if(f.fallen){
    txt(`도핑 ${remain.toFixed(1)}초`,f.x,f.y-78,10,'#ff8291','center',900);
  }
  let by=f.y-((f.dopingTimer||0)>0?65:49),ratio=clamp(f.hp/f.max,0,1);g.fillStyle='#111820';g.fillRect(f.x-24,by,48,6);g.fillStyle=ratio>.55?'#42cf78':ratio>.25?'#f2c94c':'#ed5555';g.fillRect(f.x-24,by,48*ratio,6);
- if(f.warning>0&&!(f.i===6&&f.cashBurst)){txt('!',f.x,by-7-Math.sin((.35-f.warning)*25)*3,25,'#ff4242');txt(f.aiType==='special'&&!f.player?'SPECIAL':'ATTACK',f.x,by-23,11,f.aiType==='special'&&!f.player?'#ffc85a':'#ff9999');}
+ if(f.warning>0&&!(f.i===6&&f.cashBurst)&&(f.player||((f.aiLevel||aiDifficulty)!=='extreme'&&(f.aiLevel||aiDifficulty)!=='impossible'))){txt('!',f.x,by-7-Math.sin((.35-f.warning)*25)*3,25,'#ff4242');txt(f.aiType==='special'&&!f.player?'SPECIAL':'ATTACK',f.x,by-23,11,f.aiType==='special'&&!f.player?'#ffc85a':'#ff9999');}
  if(f.guard>0){
    const pulse=1+Math.sin(performance.now()/75)*.045;
    g.save();g.translate(f.x,f.y);g.scale(pulse,pulse);
@@ -6263,7 +6296,7 @@ function rankedHistoryScreen(){
   txt(dateText,85,y+23,10,'#afbfca','center',650);txt(`${names[m.characterIndex]||'전사'} vs ${names[m.opponentIndex]||'상대'}`,340,y+23,12,'#edf3f7','center',800);
   txt(m.won?'승리':'패배',575,y+23,11,m.won?'#7fe0ae':'#f0a1a1','center',900);drawTrophyIcon(681,y+18,20,m.change>0?'#eac56e':(m.change<0?'#a9b8c4':'#d5dce2'),false);
   txt(`${m.change>0?'+':''}${m.change} · ${m.after}`,738,y+23,12,m.change>0?'#f3d58c':(m.change<0?'#efaaaa':'#d7e1e8'),'center',850);
-  const diff=m.difficulty==='easy'?'쉬움':m.difficulty==='normal'?'보통':m.difficulty==='hard'?'어려움':'하드코어';txt(diff,870,y+23,10,'#bacbd5','center',700);
+  const diff=m.difficulty==='easy'?'쉬움':m.difficulty==='normal'?'보통':m.difficulty==='hard'?'어려움':m.difficulty==='extreme'?'익스트림':m.difficulty==='impossible'?'불가능':'하드코어';txt(diff,870,y+23,10,'#bacbd5','center',700);
  });
  txt('경쟁 기록은 이 기기에 저장됩니다. 다른 기기와 공유되는 전 세계 랭킹은 아직 제공하지 않습니다.',480,500,10,'#839cac','center',600);
 }
@@ -6497,7 +6530,7 @@ function battleUI(){
  }
  txt(p.name,35,32,19,p.color,'left');txt(`${Math.ceil(p.hp)} / ${p.max}`,35,55,14,'#fff','left',500);
  txt(e.name,925,32,19,e.color,'right');txt(`${Math.ceil(e.hp)} / ${e.max}`,925,55,14,'#fff','right',500);
- const diffLabel=aiDifficulty==='easy'?'쉬움':(aiDifficulty==='normal'?'보통':(aiDifficulty==='hardcore'?'하드코어':'어려움'));const diffColor=aiDifficulty==='easy'?'#39bd70':(aiDifficulty==='normal'?'#e8bd35':(aiDifficulty==='hardcore'?'#b99aff':'#ef5555'));txt(gameMode==='simulation'?`양쪽 모두 AI · ${diffLabel}`:(gameMode==='online'?'ONLINE · HOST VS GUEST':(gameMode==='twoPlayer'?'1P vs 2P · 친구 대전':(gameMode==='ranked'?`RANKED MATCH · ${competitiveLeague(competitiveRecord(F[0].i).trophies).name} · AI ${diffLabel}`:`AI ${diffLabel}`))),480,34,14,gameMode==='online'?'#5fe0c1':diffColor,'center',800);
+ const diffLabel=aiDifficulty==='easy'?'쉬움':(aiDifficulty==='normal'?'보통':(aiDifficulty==='hardcore'?'하드코어':(aiDifficulty==='extreme'?'익스트림':(aiDifficulty==='impossible'?'불가능':'어려움'))));const diffColor=aiDifficulty==='easy'?'#39bd70':(aiDifficulty==='normal'?'#e8bd35':(aiDifficulty==='hardcore'?'#b99aff':(aiDifficulty==='extreme'?'#f0a24c':(aiDifficulty==='impossible'?'#ff6684':'#ef5555'))));txt(gameMode==='simulation'?`양쪽 모두 AI · ${diffLabel}`:(gameMode==='online'?'ONLINE · HOST VS GUEST':(gameMode==='twoPlayer'?'1P vs 2P · 친구 대전':(gameMode==='ranked'?`RANKED MATCH · ${competitiveLeague(competitiveRecord(F[0].i).trophies).name} · AI ${diffLabel}`:`AI ${diffLabel}`))),480,34,14,gameMode==='online'?'#5fe0c1':diffColor,'center',800);
  if(gameMode==='simulation'){
    // 배속 메뉴는 기본 접힘. 펼쳤을 때만 배속 선택지를 노출한다.
    g.fillStyle='#263746';g.strokeStyle='#8ba9bd';g.lineWidth=1.5;rr(440,62,simulationSpeedOpen?100:130,40,9);g.fill();g.stroke();
@@ -7707,8 +7740,41 @@ function jfarmDayNumber(){const c=jfarmCalendar();return (c.year-1)*112+c.season
 function jfarmBestBed(){return (jfarm.house.furniture||[]).map(f=>jfarmFurnitureDef(f.itemId)).filter(x=>x&&x.type==='bed').sort((a,b)=>b.recovery-a.recovery)[0]||null;}
 function jfarmSleepRecovery(){const bed=jfarmBestBed();return bed?bed.recovery:22;}
 function jfarmCollectParcel(){const parcel=jfarm.house.parcels.shift();if(!parcel)return;const item=jfarmFurnitureDef(parcel.itemId);if(!item)return;jfarm.house.storage[item.id]=(Number(jfarm.house.storage[item.id])||0)+1;jfarmNotice(`${item.name} 택배를 받았습니다. 집 안에서 원하는 위치에 배치하세요.`,5000);jfarmSave();}
-function jfarmDeliverOrders(){const day=jfarmDayNumber(),due=[],keep=[];for(const order of (jfarm.house.orders||[])){if(Number(order.deliveryDay)<=day)due.push(order);else keep.push(order);}jfarm.house.orders=keep;for(const order of due)jfarm.house.parcels.push({uid:order.uid||`parcel_${Date.now()}_${Math.random()}`,itemId:order.itemId,arrivedDay:day});if(due.length)jfarmNotice(`택배 ${due.length}개가 현관 앞에 도착했습니다!`,6000);}
-function jfarmOrderFurniture(item){if(!item)return;if(economy.coins<item.price){jfarmNotice('J코인이 부족합니다.');return;}economy.coins-=item.price;jfarm.house.orders.push({uid:`order_${Date.now()}_${jfarm.house.nextUid++}`,itemId:item.id,deliveryDay:jfarmDayNumber()+1,price:item.price});jfarmNotice(`${item.name} 주문 완료 · 하루 뒤 현관 앞에 배송됩니다.`,4800);jfarmSave();playSfx('button');}
+function jfarmDeliverOrders(){
+ const day=jfarmDayNumber(),due=[],keep=[],seen=new Set();
+ const orders=Array.isArray(jfarm.house.orders)?jfarm.house.orders:[];
+ for(const order of orders){
+  if(!order||typeof order!=='object')continue;
+  const itemId=String(order.itemId||''),item=jfarmFurnitureDef(itemId);
+  const uid=String(order.uid||''),hasCreated=order.createdDay!==undefined&&order.createdDay!==null,created=Number(order.createdDay),delivery=Number(order.deliveryDay),price=Number(order.price);
+  // New orders carry createdDay. Older legitimate v202 orders did not, so retain them
+  // when their order ID, catalog item, delivery day and paid price are all valid.
+  const dateValid=Number.isFinite(delivery)&&Number.isInteger(delivery)&&(hasCreated?(Number.isFinite(created)&&Number.isInteger(created)&&created>=0&&delivery>created):delivery>=1);
+  const valid=!!item&&uid.startsWith('order_')&&dateValid&&Number.isFinite(price)&&price>=0&&!seen.has(uid);
+  if(!valid)continue;
+  seen.add(uid);
+  if(delivery<=day)due.push(order);else keep.push(order);
+ }
+ jfarm.house.orders=keep;
+ for(const order of due){
+  const item=jfarmFurnitureDef(order.itemId);if(!item)continue;
+  const already=jfarm.house.parcels.some(p=>p&&p.orderUid===order.uid);
+  if(!already)jfarm.house.parcels.push({uid:`parcel_${order.uid}`,orderUid:order.uid,itemId:item.id,arrivedDay:day});
+ }
+ if(due.length)jfarmNotice(`주문한 택배 ${due.length}개가 현관 앞에 도착했습니다!`,6000);
+}
+function jfarmOrderFurniture(item){
+ if(!item||!item.id)return false;
+ const catalogItem=jfarmFurnitureDef(item.id);
+ if(!catalogItem||catalogItem.price<=0||Number(item.price)!==Number(catalogItem.price))return false;
+ if(economy.coins<catalogItem.price){jfarmNotice('J코인이 부족합니다.');return false;}
+ if(!Array.isArray(jfarm.house.orders))jfarm.house.orders=[];
+ const createdDay=jfarmDayNumber(),uid=`order_${Date.now()}_${jfarm.house.nextUid++}`;
+ economy.coins-=catalogItem.price;
+ jfarm.house.orders.push({uid,itemId:catalogItem.id,createdDay,deliveryDay:createdDay+1,price:catalogItem.price,confirmed:true});
+ jfarmNotice(`${catalogItem.name} 주문 완료 · 하루 뒤 현관 앞에 배송됩니다.`,4800);
+ jfarmSave();playSfx('button');return true;
+}
 function jfarmCanPlaceFurniture(itemId,x,y,ignoreUid=null){const d=jfarmFurnitureDef(itemId);if(!d)return false;const left=x-d.w/2,right=x+d.w/2,top=y-d.h/2,bottom=y+d.h/2;if(left<112||right>848||top<188||bottom>422)return false;if(Math.abs(x-jfarm.player.x)<d.w/2+24&&Math.abs(y-jfarm.player.y)<d.h/2+24)return false;for(const f of jfarm.house.furniture){if(f.uid===ignoreUid)continue;const q=jfarmFurnitureDef(f.itemId);if(!q)continue;if(Math.abs(x-f.x)<(d.w+q.w)/2-6&&Math.abs(y-f.y)<(d.h+q.h)/2-6)return false;}return true;}
 let jfarmRoomBackgroundCache=null;
 function jfarmBuildRoomBackground(){
@@ -7977,7 +8043,19 @@ function jfarmHandleClick(x,y){
   if(y>=181&&y<=220){if(x>=52&&x<=276)jfarm.house.shopFilter='beds';else if(x>=276&&x<=510)jfarm.house.shopFilter='furniture';jfarm.house.shopScroll=0;playSfx('button');return;}
   const items=jfarmFurnitureCatalog.filter(q=>q.category===jfarm.house.shopFilter),page=Math.max(0,Number(jfarm.house.shopScroll)||0),pages=Math.max(1,Math.ceil(items.length/6));
   if(y>=466&&y<=510){if(x>=300&&x<=430)jfarm.house.shopScroll=Math.max(0,page-1);else if(x>=530&&x<=660)jfarm.house.shopScroll=Math.min(pages-1,page+1);playSfx('button');return;}
-  if(y>=222&&y<=468&&x>=52&&x<=910){const row=clamp(Math.floor((y-226)/83),0,2),col=x<480?0:1,item=items[page*6+row*2+col];if(item&&item.price>0)jfarmOrderFurniture(item);else if(item)jfarmNotice('기본 제공 가구입니다. 이미 집에 배치되어 있어요.');return;}return;
+  if(y>=226&&y<=468&&x>=60&&x<=900){
+   const row=Math.floor((y-226)/83),col=x<480?0:1,item=items[page*6+row*2+col];
+   if(!item||row<0||row>2)return;
+   const cardX=60+col*428,cardY=226+row*83,buttonX=cardX+300,buttonY=cardY+20;
+   const onOrderButton=x>=buttonX&&x<=buttonX+100&&y>=buttonY&&y<=buttonY+30;
+   if(!onOrderButton){
+    if(item.id==='bed_basic'||item.id==='desk_basic')jfarmNotice('기본 제공 가구입니다. 이미 집에 배치되어 있어요.');
+    else jfarmNotice('상품 사진이나 설명만 눌러서는 주문되지 않습니다. ‘주문하기’ 버튼을 눌러 주세요.');
+    return;
+   }
+   if(item.price>0)jfarmOrderFurniture(item);else jfarmNotice('기본 제공 가구는 주문할 필요가 없습니다.');
+   return;
+  }return;
  }
  if(scene==='jfarmMap'){
   // Side navigation has only farm and crop encyclopedia. Trading is available
@@ -8021,7 +8099,7 @@ function jfarmHandleClick(x,y){
  if(scene==='jfarmCodex'){if(x<180&&y<70){scene='jfarmMap';return;}if(y>=99&&y<=130){const i=Math.max(0,Math.min(2,Math.floor((x-230)/170)));jfarm.codexZone=jfarmZoneDefs[i].id;return;}}
 }
 
-<!-- J FARM v202: touch-safe shopping, tactile button feedback, expanded 2.5D furniture and simplified home navigation. -->
+<!-- J FARM v203: touch-safe shopping, tactile button feedback, expanded 2.5D furniture and simplified home navigation. -->
 <!-- End J FARM integration block -->
 
 let cwActiveShadowBlurLimit=Infinity;
