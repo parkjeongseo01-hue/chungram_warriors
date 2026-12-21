@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v198 · 메인 콘텐츠 통합 및 iPad 최적화</title>
+<title>청람 워리어즈 v199 · 메인 콘텐츠 통합 및 iPad 최적화</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -353,7 +353,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v198';
+const APP_VERSION='v199';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -2912,11 +2912,13 @@ function cwKeyboardDown(e){
  }
  if(cwIsEditableTarget(e.target))return;
  if(scene==='jfarmZones'){const zi=cwMatchesKey(e,['Digit1','Numpad1'],['1'])?0:cwMatchesKey(e,['Digit2','Numpad2'],['2'])?1:cwMatchesKey(e,['Digit3','Numpad3'],['3'])?2:-1;if(zi>=0){jfarmEnterZone(jfarmZoneDefs[zi].id);e.preventDefault();return;}}
- if(scene==='jfarmMap'){
-   const quickIndex=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8'].indexOf(e.code);if(quickIndex>=0){const ids=jfarmHotbarItems();if(ids[quickIndex])jfarmEquip(ids[quickIndex]);e.preventDefault();return;}
+ if(scene==='jfarmMap'||scene==='jfarmInterior'){
+   const quickIndex=scene==='jfarmMap'?['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8'].indexOf(e.code):-1;
+   if(quickIndex>=0){const ids=jfarmHotbarItems();if(ids[quickIndex])jfarmEquip(ids[quickIndex]);e.preventDefault();return;}
    const dir=Object.entries({up:['ArrowUp','KeyW','arrowup','w'],down:['ArrowDown','KeyS','arrowdown','s'],left:['ArrowLeft','KeyA','arrowleft','a'],right:['ArrowRight','KeyD','arrowright','d']}).find(([,keys])=>keys.includes(code)||keys.includes(key));
    if(dir){jfarmKeys[dir[0]]=true;e.preventDefault();return;}
-   if(cwMatchesKey(e,['KeyE','Space'],['e',' '])){jfarmInteract();e.preventDefault();return;}
+   if(cwMatchesKey(e,['KeyE','Space'],['e',' '])){if(scene==='jfarmInterior')jfarmHouseInteract();else jfarmInteract();e.preventDefault();return;}
+   if(scene==='jfarmInterior')return;
    if(cwMatchesKey(e,['KeyI'],['i'])){scene='jfarmInventory';e.preventDefault();return;}
    if(cwMatchesKey(e,['KeyC'],['c'])){jfarm.codexZone=jfarm.activeZone;scene='jfarmCodex';e.preventDefault();return;}
  }
@@ -3134,7 +3136,7 @@ function cwKeyboardUp(e){
  const code=cwEventCode(e),key=String(e.key||'').toLowerCase();
  if(typeof cwAimHeld!=='undefined')cwAimHeld.delete(code);
  if(cwFishingHeld.has(code)){cwFishingHeld.delete(code);cwRefreshFishingDirections();}
- if(scene==='jfarmMap'){const dir=Object.entries({up:['ArrowUp','KeyW','arrowup','w'],down:['ArrowDown','KeyS','arrowdown','s'],left:['ArrowLeft','KeyA','arrowleft','a'],right:['ArrowRight','KeyD','arrowright','d']}).find(([,keys])=>keys.includes(code)||keys.includes(key));if(dir)jfarmKeys[dir[0]]=false;}
+ if(scene==='jfarmMap'||scene==='jfarmInterior'){const dir=Object.entries({up:['ArrowUp','KeyW','arrowup','w'],down:['ArrowDown','KeyS','arrowdown','s'],left:['ArrowLeft','KeyA','arrowleft','a'],right:['ArrowRight','KeyD','arrowright','d']}).find(([,keys])=>keys.includes(code)||keys.includes(key));if(dir)jfarmKeys[dir[0]]=false;}
  const active=cwKeyboardActions.get(code)||cwKeyboardActions.get(key);
  if(active){if(active.action!=='defend'&&active.action!=='dash')onlineInput(active.action,'release',active.index);cwKeyboardActions.delete(code);cwKeyboardActions.delete(key);}
  cwKeyboardHeld.delete(code);cwKeyboardHeld.delete(key);
@@ -3153,10 +3155,10 @@ if(c){c.tabIndex=0;c.setAttribute('role','application');c.setAttribute('aria-lab
 // J 피싱 전용 터치 입력: 왼쪽 가상 조이스틱, 낚시 중 위/아래 버튼 길게 누르기.
 function fishingCanvasPoint(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function fishingUpdateJoystick(e){const p=fishingCanvasPoint(e);let dx=(p.x-94)/42,dy=(p.y-435)/42;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}fishingJoystick.x=dx;fishingJoystick.y=dy;}
-function jfarmUpdateJoystick(e){const p=fishingCanvasPoint(e);let dx=(p.x-57)/40,dy=(p.y-476)/40;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}jfarmJoystick.x=dx;jfarmJoystick.y=dy;}
+function jfarmUpdateJoystick(e){const p=fishingCanvasPoint(e),cx=scene==='jfarmInterior'?76:57,cy=scene==='jfarmInterior'?484:476;let dx=(p.x-cx)/42,dy=(p.y-cy)/42;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}jfarmJoystick.x=dx;jfarmJoystick.y=dy;}
 c.addEventListener('pointerdown',e=>{
  const p=fishingCanvasPoint(e);
- if(scene==='jfarmMap'&&p.x>=12&&p.x<=112&&p.y>=428&&p.y<=535){jfarmJoystick.active=true;jfarmJoystick.pointerId=e.pointerId;jfarmUpdateJoystick(e);try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
+ if((scene==='jfarmMap'&&p.x>=12&&p.x<=112&&p.y>=428&&p.y<=535)||(scene==='jfarmInterior'&&!jfarm.house.editMode&&p.x>=14&&p.x<=145&&p.y>=418&&p.y<=535)){jfarmJoystick.active=true;jfarmJoystick.pointerId=e.pointerId;jfarmUpdateJoystick(e);try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
  else if(scene==='fishingMap'&&p.x>=22&&p.x<=168&&p.y>=365&&p.y<=505){fishingJoystick.active=true;fishingJoystick.pointerId=e.pointerId;fishingUpdateJoystick(e);try{c.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
  else if(scene==='fishingGame'&&fishingMini?.phase==='play'){
    if(p.x>=675&&p.x<=820&&p.y>=205&&p.y<=290)fishingReelDirection=-1;
@@ -6670,12 +6672,13 @@ function jfarmEnsureData(){
   economy.jfarm.calendar={...base.calendar,...(old.calendar||{})};
  }
  const state=economy.jfarm,inv=state.inventory||(state.inventory={tools:[],seeds:{},crops:{},lots:{},water:0,waterCapacity:0,pesticide:0,scarecrow:0});
- const houseBase={furniture:[],storage:{},orders:[],parcels:[],nextUid:1,editMode:false,placingId:null,movingUid:null,shopFilter:'beds',shopScroll:0};
+ const houseBase={furniture:[],storage:{},orders:[],parcels:[],nextUid:1,editMode:false,placingId:null,movingUid:null,shopFilter:'beds',shopScroll:0,player:{x:480,y:350,dir:1,walk:0},outdoorPlayer:null,lampOn:true,readDay:-1,journalDay:-1,chairUsesDay:-1,chairUses:0,plantWateredDay:-1,radioOn:false};
  state.house={...houseBase,...(state.house||{})};
  state.house.furniture=Array.isArray(state.house.furniture)?state.house.furniture:[];
  state.house.storage=state.house.storage&&typeof state.house.storage==='object'?state.house.storage:{};
  state.house.orders=Array.isArray(state.house.orders)?state.house.orders:[];
  state.house.parcels=Array.isArray(state.house.parcels)?state.house.parcels:[];
+ state.house.player={x:clamp(Number(state.house.player?.x)||480,78,882),y:clamp(Number(state.house.player?.y)||350,188,425),dir:state.house.player?.dir===-1?-1:1,walk:Number(state.house.player?.walk)||0};
  state.house.nextUid=Math.max(1,Number(state.house.nextUid)||1);
  // One-time migration: remove only the old v193 starter bundle. Any quantity above
  // the four free starter seed packets is retained as player-purchased stock.
@@ -6868,9 +6871,79 @@ function jfarmInteract(){
  if(nearest.kind==='market'){
   jfarm.shopTab='sell';jfarm.shopScroll=0;scene='jfarmShop';playSfx('button');return;
  }
- if(nearest.kind==='home'){scene='jfarmInterior';jfarm.house.editMode=false;playSfx('button');return;}
+ if(nearest.kind==='home'){jfarmEnterInterior();return;}
  if(nearest.kind==='parcel'){jfarmCollectParcel();return;}
  if(nearest.kind==='well'){jfarmWaterRefill();return;}
+}
+function jfarmEnterInterior(){
+ if(scene==='jfarmMap')jfarm.house.outdoorPlayer={x:jfarm.player.x,y:jfarm.player.y,dir:jfarm.player.dir,walk:jfarm.player.walk};
+ const hp=jfarm.house.player||{x:480,y:350,dir:1,walk:0};
+ jfarm.player={x:clamp(Number(hp.x)||480,78,882),y:clamp(Number(hp.y)||350,188,425),dir:hp.dir===-1?-1:1,walk:Number(hp.walk)||0};
+ jfarm.house.editMode=false;jfarm.house.placingId=null;jfarm.house.movingUid=null;scene='jfarmInterior';playSfx('button');
+}
+function jfarmExitInterior(){
+ jfarm.house.player={x:jfarm.player.x,y:jfarm.player.y,dir:jfarm.player.dir,walk:jfarm.player.walk};
+ const op=jfarm.house.outdoorPlayer;
+ if(op)jfarm.player={x:clamp(Number(op.x)||468,112,778),y:clamp(Number(op.y)||178,104,445),dir:op.dir===-1?-1:1,walk:Number(op.walk)||0};
+ else jfarm.player={x:468,y:178,dir:1,walk:0};
+ jfarm.house.outdoorPlayer=null;jfarm.house.editMode=false;jfarm.house.placingId=null;jfarm.house.movingUid=null;scene='jfarmMap';jfarmSave();
+}
+function jfarmHouseTargets(){
+ const targets=[{kind:'computer',name:'컴퓨터',x:480,y:177,range:70},{kind:'door',name:'현관문',x:480,y:430,range:65}];
+ const hasBed=(jfarm.house.furniture||[]).some(f=>jfarmFurnitureDef(f.itemId)?.type==='bed');
+ if(!hasBed)targets.push({kind:'floorBed',name:'기본 이불',x:300,y:330,range:68});
+ for(const f of jfarm.house.furniture||[]){const d=jfarmFurnitureDef(f.itemId);if(!d)continue;targets.push({kind:'furniture',name:d.name,x:f.x,y:f.y,range:Math.max(d.w,d.h)*.5+34,furniture:f,def:d});}
+ const p=jfarm.player,ranked=targets.map(t=>({...t,distance:Math.hypot(p.x-t.x,p.y-t.y)})).sort((a,b)=>a.distance-b.distance);return ranked.find(t=>t.distance<=t.range)||ranked[0]||null;
+}
+function jfarmHouseBlocked(x,y){
+ if(x<76||x>884||y<188||y>425)return true;
+ // The built-in computer counter sits against the north wall.
+ if(x>435&&x<525&&y<198)return true;
+ for(const f of jfarm.house.furniture||[]){const d=jfarmFurnitureDef(f.itemId);if(!d||d.type==='rug'||d.type==='clock')continue;if(Math.abs(x-f.x)<d.w/2+13&&Math.abs(y-f.y)<d.h/2+13)return true;}
+ return false;
+}
+function jfarmHouseClockAdvance(minutes){const c=jfarmCalendar();c.minute=Math.min(1320,c.minute+minutes);c.elapsed=(c.elapsed||0)+minutes*60;}
+function jfarmHouseInteract(){
+ if(scene!=='jfarmInterior'||jfarm.house.editMode)return;
+ const t=jfarmHouseTargets();if(!t||t.distance>t.range){jfarmNotice('컴퓨터나 가구 가까이 다가가세요.');return;}
+ if(t.kind==='door'){jfarmExitInterior();playSfx('button');return;}
+ if(t.kind==='computer'){jfarm.house.shopFilter='beds';jfarm.house.shopScroll=0;scene='jfarmComputerShop';playSfx('button');return;}
+ if(t.kind==='floorBed'||t.def?.type==='bed'){scene='jfarmHome';playSfx('button');return;}
+ const type=t.def?.type,day=jfarmDayNumber(),house=jfarm.house;
+ if(type==='wardrobe'){
+  const hats=shopItems.filter(q=>q.slot==='hat'&&economy.ownedItems.includes(q.id));
+  if(!hats.length){jfarmNotice('옷장에는 아직 꾸밀 모자가 없습니다. 상점에서 모자 코스튬을 먼저 얻어 보세요.');return;}
+  const ids=hats.map(q=>q.id),current=equippedCosmetic('hat'),next=ids[(ids.indexOf(current)+1)%ids.length];
+  if(!economy.equippedCosmetics)economy.equippedCosmetics={hat:null,aura:null,frame:null,victory:null,arena:null,title:null};economy.equippedCosmetics.hat=next;saveEconomy();jfarmNotice(`${hats.find(q=>q.id===next)?.name||'모자'} 장착 완료! 다시 상호작용하면 다음 모자로 바뀝니다.`);return;
+ }
+ if(type==='bookshelf'){
+  if(house.readDay===day){jfarmNotice('오늘은 책을 다 읽었습니다. 내일 다시 읽을 수 있어요.');return;}
+  house.readDay=day;jfarmAddXp(5);jfarmHouseClockAdvance(20);jfarmNotice('농업 지식을 읽었습니다. 농장 경험치 +5 · 20분 경과');jfarmSave();return;
+ }
+ if(type==='desk'){
+  if(house.journalDay===day){jfarmNotice('오늘의 농장 일지는 이미 작성했습니다.');return;}
+  const planted=jfarmPlantedCount(),ready=jfarmReadyCount(),cropCount=Object.values(jfarm.inventory.crops||{}).reduce((a,b)=>a+(Number(b)||0),0);
+  house.journalDay=day;jfarmAddXp(4);jfarmHouseClockAdvance(15);jfarmNotice(`농장 일지 작성 · 재배 ${planted}칸 · 수확 대기 ${ready}칸 · 보관 작물 ${cropCount}개 · 경험치 +4`,5200);jfarmSave();return;
+ }
+ if(type==='chair'){
+  if(house.chairUsesDay!==day){house.chairUsesDay=day;house.chairUses=0;}
+  if((house.chairUses||0)>=4){jfarmNotice('오늘은 의자에서 충분히 쉬었습니다. 내일 다시 이용하세요.');return;}
+  house.chairUses=(house.chairUses||0)+1;jfarm.energy=Math.min(jfarm.maxEnergy||100,(Number(jfarm.energy)||0)+7);jfarmHouseClockAdvance(25);jfarmNotice('의자에 앉아 잠시 쉬었습니다. 기력 +7 · 25분 경과');jfarmSave();return;
+ }
+ if(type==='rug'){
+  if(house.rugRestDay===day){jfarmNotice('오늘은 러그에서 이미 휴식했습니다.');return;}
+  house.rugRestDay=day;jfarm.energy=Math.min(jfarm.maxEnergy||100,(Number(jfarm.energy)||0)+5);jfarmHouseClockAdvance(15);jfarmNotice('러그 위에서 편하게 쉬었습니다. 기력 +5');jfarmSave();return;
+ }
+ if(type==='lamp'){house.lampOn=!house.lampOn;jfarmNotice(house.lampOn?'스탠드 조명을 켰습니다.':'스탠드 조명을 껐습니다.');jfarmSave();return;}
+ if(type==='radio'){house.radioOn=!house.radioOn;jfarmNotice(house.radioOn?'라디오를 켰습니다.':'라디오를 껐습니다.');jfarmSave();return;}
+ if(type==='aquarium'){const count=Number(economy.fishing?.totalCaught)||0;jfarmNotice(`작은 수조를 살펴봅니다. 지금까지 낚은 물고기 ${count}마리 · 낚시 도감에서 기록을 확인할 수 있어요.`,4500);return;}
+ if(type==='clock'){jfarmNotice(`${jfarmDateText()} · ${jfarmClockText()} · 오늘의 날씨 ${jfarm.weather.kind==='rain'?'비':jfarm.weather.kind==='snow'?'눈':jfarm.weather.kind==='cloudy'?'흐림':'맑음'}`);return;}
+ if(type==='plant'){
+  if(house.plantWateredDay===day){jfarmNotice('오늘은 화분에 이미 물을 줬습니다.');return;}
+  if(jfarm.equipped!=='watering_can'||!(jfarm.inventory.water>0)){jfarmNotice('물뿌리개를 장착하고 물을 채운 뒤 다시 와 주세요.');return;}
+  jfarm.inventory.water--;house.plantWateredDay=day;jfarmAddXp(2);jfarmNotice('화분에 물을 주었습니다. 농장 경험치 +2');jfarmSave();return;
+ }
+ jfarmNotice('이 가구는 지금은 장식용으로 사용할 수 있습니다.');
 }
 function jfarmUpdate(dt){
  jfarmAnim+=dt;
@@ -6883,9 +6956,14 @@ function jfarmUpdate(dt){
   if(mag>.06){const speed=154;p.x=clamp(p.x+dx*speed*dt,112,778);p.y=clamp(p.y+dy*speed*dt,104,445);p.dir=dx<-.08?-1:dx>.08?1:p.dir;p.walk+=dt*8.5;}else p.walk*=Math.max(0,1-dt*10);
   if(jfarm.event)jfarm.event.x=Math.min(980,jfarm.event.x+dt*(jfarm.event.kind==='tornado'?115:170));
   if(jfarm.lastHarvest&&Date.now()-jfarm.lastHarvest.at>4800)jfarm.lastHarvest=null;
+ }else if(scene==='jfarmInterior'&&!jfarm.house.editMode){
+  const p=jfarm.player;let dx=(jfarmJoystick.x||0)+(jfarmKeys.right?1:0)-(jfarmKeys.left?1:0),dy=(jfarmJoystick.y||0)+(jfarmKeys.down?1:0)-(jfarmKeys.up?1:0),mag=Math.hypot(dx,dy);
+  if(mag>1){dx/=mag;dy/=mag;}
+  if(mag>.06){const speed=150,nx=p.x+dx*speed*dt,ny=p.y+dy*speed*dt;if(!jfarmHouseBlocked(nx,p.y))p.x=nx;if(!jfarmHouseBlocked(p.x,ny))p.y=ny;p.dir=dx<-.08?-1:dx>.08?1:p.dir;p.walk+=dt*8.5;}else p.walk*=Math.max(0,1-dt*10);
+  jfarm.house.player={x:p.x,y:p.y,dir:p.dir,walk:p.walk};
  }
 }
-function jfarmBack(){if(scene==='jfarmMap'){jfarmKeys={up:false,down:false,left:false,right:false};jfarmJoystick.x=jfarmJoystick.y=0;scene='jfarmZones';jfarmSave();return true;}if(scene==='jfarmComputerShop'){scene='jfarmInterior';return true;}if(scene==='jfarmInterior'||scene==='jfarmHome'){scene='jfarmMap';jfarm.house.editMode=false;jfarmSave();return true;}if(['jfarmShop','jfarmInventory','jfarmCodex'].includes(scene)){scene='jfarmMap';jfarmSave();return true;}if(scene==='jfarmZones'){title();return true;}return false;}
+function jfarmBack(){if(scene==='jfarmMap'){jfarmKeys={up:false,down:false,left:false,right:false};jfarmJoystick.x=jfarmJoystick.y=0;scene='jfarmZones';jfarmSave();return true;}if(scene==='jfarmComputerShop'){scene='jfarmInterior';return true;}if(scene==='jfarmInterior'){jfarmExitInterior();return true;}if(scene==='jfarmHome'){scene='jfarmInterior';return true;}if(['jfarmShop','jfarmInventory','jfarmCodex'].includes(scene)){scene='jfarmMap';jfarmSave();return true;}if(scene==='jfarmZones'){title();return true;}return false;}
 function jfarmPixelButton(x,y,w,h,label,fill='#315a4b',stroke='#a6d18a',size=13){g.fillStyle=fill;rr(x,y,w,h,7);g.fill();g.strokeStyle=stroke;g.lineWidth=1.5;rr(x,y,w,h,7);g.stroke();txt(label,x+w/2,y+h/2+size*.34,size,'#fff','center',900);}
 function jfarmDrawSignatureCrop(crop,stage,x,y,scale=1){
  const st=clamp(stage|0,0,4),pal=crop.palette||['#e65a45','#ffc18c','#39824a','#9ecb6a'];
@@ -7534,26 +7612,29 @@ function jfarmDrawHome(){
  g.fillStyle='#e6d6b4';rr(218,168,524,95,10);g.fill();g.strokeStyle='#bca176';rr(218.5,168.5,523,94,10);g.stroke();
  txt(`${cal.year}년차 ${season.name} ${cal.day}일`,354,194,15,'#634a31','center',950);txt(`현재 시각  ${jfarmClockText()}`,354,220,11,'#806849','center',800);txt(`날씨  ${jfarm.weather.kind==='rain'?'비':jfarm.weather.kind==='snow'?'눈':jfarm.weather.kind==='cloudy'?'흐림':'맑음'}`,354,242,10,'#6f7251','center',800);
  g.strokeStyle='rgba(112,82,48,.3)';g.beginPath();g.moveTo(492,180);g.lineTo(492,250);g.stroke();
- txt('수면 환경',613,193,13,'#60482f','center',900);txt(bed?bed.name:'침대 없음 · 바닥에서 취침',613,218,9,'#806849','center',800);txt(`이번 수면 기력 회복  ${recovery}%`,613,240,9,'#806849','center',800);
+ txt('수면 환경',613,193,13,'#60482f','center',900);txt(bed?bed.name:'기본 이불 · 바닥에서 취침',613,218,9,'#806849','center',800);txt(`이번 수면 기력 회복  ${recovery}%`,613,240,9,'#806849','center',800);
  g.fillStyle='#e6d6b4';rr(218,277,524,70,10);g.fill();g.strokeStyle='#bca176';rr(218.5,277.5,523,69,10);g.stroke();
  txt('현재 기력',250,303,10,'#664c31','left',900);g.fillStyle='#826b4d';rr(301,291,300,16,7);g.fill();g.fillStyle='#e0b95e';rr(303,293,296*clamp((jfarm.energy||0)/(jfarm.maxEnergy||100),0,1),12,5);g.fill();txt(`${Math.round(jfarm.energy||0)} / ${jfarm.maxEnergy||100}`,620,304,9,'#624a32','left',850);
- txt(`잠자면 다음 날 오전 6시에 일어나며 기력이 ${recovery}%까지 회복됩니다.`,480,330,9,'#7c6345','center',750);
+ txt(`다음 날 오전 6시에 일어나며 기력이 ${recovery}%까지 회복됩니다.`,480,330,9,'#7c6345','center',750);
  jfarmPixelButton(250,383,205,48,'집 안으로 돌아가기','#526d4b','#c8d9a6',12);
  jfarmPixelButton(505,383,205,48,'하루 마무리하고 잠자기','#8a663c','#ecd092',12);
 }
 const jfarmFurnitureCatalog=[
- {id:'bed_simple',name:'원목 싱글 침대',category:'beds',price:68000,recovery:42,w:76,h:102,type:'bed',desc:'기력 42% 회복 · 편안한 기본 침대'},
- {id:'bed_cozy',name:'포근한 퀼팅 침대',category:'beds',price:148000,recovery:58,w:84,h:108,type:'bed',desc:'기력 58% 회복 · 폭신한 매트리스'},
- {id:'bed_double',name:'고급 더블 침대',category:'beds',price:285000,recovery:72,w:104,h:112,type:'bed',desc:'기력 72% 회복 · 넓은 수면 공간'},
- {id:'bed_luxury',name:'호텔식 럭셔리 침대',category:'beds',price:590000,recovery:88,w:112,h:118,type:'bed',desc:'기력 88% 회복 · 최상급 매트리스'},
- {id:'bed_royal',name:'청람 로열 침대',category:'beds',price:1100000,recovery:100,w:120,h:124,type:'bed',desc:'기력 100% 회복 · 최고급 수면 환경'},
- {id:'wardrobe',name:'월넛 옷장',category:'furniture',price:218000,recovery:0,w:72,h:42,type:'wardrobe',desc:'옷과 소지품을 정리하는 원목 옷장'},
- {id:'rug',name:'꽃무늬 러그',category:'furniture',price:92000,recovery:0,w:104,h:68,type:'rug',desc:'방 안 분위기를 바꾸는 부드러운 매트'},
- {id:'desk',name:'수제 원목 책상',category:'furniture',price:265000,recovery:0,w:82,h:48,type:'desk',desc:'작업 공간을 위한 넓은 원목 책상'},
- {id:'chair',name:'쿠션 회전 의자',category:'furniture',price:98000,recovery:0,w:42,h:42,type:'chair',desc:'책상과 어울리는 푹신한 의자'},
- {id:'bookshelf',name:'대형 책장',category:'furniture',price:328000,recovery:0,w:92,h:46,type:'bookshelf',desc:'책과 수집품을 보관하는 가구'},
- {id:'lamp',name:'황동 스탠드 조명',category:'furniture',price:116000,recovery:0,w:34,h:38,type:'lamp',desc:'은은한 조명으로 방을 밝혀 줍니다.'},
- {id:'plant',name:'도자기 화분',category:'furniture',price:78000,recovery:0,w:38,h:38,type:'plant',desc:'집 안에 작은 초록빛을 더합니다.'}
+ {id:'bed_simple',name:'원목 싱글 침대',category:'beds',price:350,recovery:42,w:76,h:102,type:'bed',desc:'기력 42% 회복 · 처음 마련하기 좋은 침대'},
+ {id:'bed_cozy',name:'포근한 퀼팅 침대',category:'beds',price:700,recovery:58,w:84,h:108,type:'bed',desc:'기력 58% 회복 · 폭신한 매트리스'},
+ {id:'bed_double',name:'고급 더블 침대',category:'beds',price:1250,recovery:72,w:104,h:112,type:'bed',desc:'기력 72% 회복 · 넓은 수면 공간'},
+ {id:'bed_luxury',name:'호텔식 럭셔리 침대',category:'beds',price:2300,recovery:88,w:112,h:118,type:'bed',desc:'기력 88% 회복 · 최상급 매트리스'},
+ {id:'bed_royal',name:'청람 로열 침대',category:'beds',price:4000,recovery:100,w:120,h:124,type:'bed',desc:'기력 100% 회복 · 최고급 수면 환경'},
+ {id:'wardrobe',name:'월넛 옷장',category:'furniture',price:650,recovery:0,w:72,h:42,type:'wardrobe',desc:'보유한 모자 꾸미기를 바꿀 수 있습니다.'},
+ {id:'rug',name:'꽃무늬 러그',category:'furniture',price:180,recovery:0,w:104,h:68,type:'rug',desc:'방 안 분위기를 바꾸는 부드러운 매트'},
+ {id:'desk',name:'수제 원목 책상',category:'furniture',price:500,recovery:0,w:82,h:48,type:'desk',desc:'하루 한 번 농장 일지를 작성합니다.'},
+ {id:'chair',name:'쿠션 회전 의자',category:'furniture',price:250,recovery:0,w:42,h:42,type:'chair',desc:'앉아서 기력을 조금 회복합니다.'},
+ {id:'bookshelf',name:'대형 책장',category:'furniture',price:700,recovery:0,w:92,h:46,type:'bookshelf',desc:'하루 한 번 책을 읽고 농장 경험치를 얻습니다.'},
+ {id:'lamp',name:'황동 스탠드 조명',category:'furniture',price:220,recovery:0,w:34,h:38,type:'lamp',desc:'조명을 켜고 끌 수 있습니다.'},
+ {id:'plant',name:'도자기 화분',category:'furniture',price:150,recovery:0,w:38,h:38,type:'plant',desc:'물뿌리개로 매일 물을 줄 수 있습니다.'},
+ {id:'radio',name:'나무 라디오',category:'furniture',price:300,recovery:0,w:48,h:36,type:'radio',desc:'라디오를 켜고 끄며 집 분위기를 바꿉니다.'},
+ {id:'aquarium',name:'작은 열대어 수조',category:'furniture',price:850,recovery:0,w:76,h:48,type:'aquarium',desc:'낚시에서 잡은 물고기 기록을 살펴봅니다.'},
+ {id:'clock',name:'벽걸이 시계',category:'furniture',price:120,recovery:0,w:36,h:36,type:'clock',desc:'농장의 날짜와 시간을 확인합니다.'}
 ];
 function jfarmFurnitureDef(id){return jfarmFurnitureCatalog.find(x=>x.id===id)||null;}
 function jfarmDayNumber(){const c=jfarmCalendar();return (c.year-1)*112+c.season*28+(c.day-1);}
@@ -7562,7 +7643,7 @@ function jfarmSleepRecovery(){const bed=jfarmBestBed();return bed?bed.recovery:2
 function jfarmCollectParcel(){const parcel=jfarm.house.parcels.shift();if(!parcel)return;const item=jfarmFurnitureDef(parcel.itemId);if(!item)return;jfarm.house.storage[item.id]=(Number(jfarm.house.storage[item.id])||0)+1;jfarmNotice(`${item.name} 택배를 받았습니다. 집 안에서 원하는 위치에 배치하세요.`,5000);jfarmSave();}
 function jfarmDeliverOrders(){const day=jfarmDayNumber(),due=[],keep=[];for(const order of (jfarm.house.orders||[])){if(Number(order.deliveryDay)<=day)due.push(order);else keep.push(order);}jfarm.house.orders=keep;for(const order of due)jfarm.house.parcels.push({uid:order.uid||`parcel_${Date.now()}_${Math.random()}`,itemId:order.itemId,arrivedDay:day});if(due.length)jfarmNotice(`택배 ${due.length}개가 현관 앞에 도착했습니다!`,6000);}
 function jfarmOrderFurniture(item){if(!item)return;if(economy.coins<item.price){jfarmNotice('J코인이 부족합니다.');return;}economy.coins-=item.price;jfarm.house.orders.push({uid:`order_${Date.now()}_${jfarm.house.nextUid++}`,itemId:item.id,deliveryDay:jfarmDayNumber()+1,price:item.price});jfarmNotice(`${item.name} 주문 완료 · 하루 뒤 현관 앞에 배송됩니다.`,4800);jfarmSave();playSfx('button');}
-function jfarmCanPlaceFurniture(itemId,x,y,ignoreUid=null){const d=jfarmFurnitureDef(itemId);if(!d)return false;const left=x-d.w/2,right=x+d.w/2,top=y-d.h/2,bottom=y+d.h/2;if(left<150||right>710||top<190||bottom>425)return false;for(const f of jfarm.house.furniture){if(f.uid===ignoreUid)continue;const q=jfarmFurnitureDef(f.itemId);if(!q)continue;if(Math.abs(x-f.x)<(d.w+q.w)/2-6&&Math.abs(y-f.y)<(d.h+q.h)/2-6)return false;}return true;}
+function jfarmCanPlaceFurniture(itemId,x,y,ignoreUid=null){const d=jfarmFurnitureDef(itemId);if(!d)return false;const left=x-d.w/2,right=x+d.w/2,top=y-d.h/2,bottom=y+d.h/2;if(left<150||right>710||top<190||bottom>425)return false;if(Math.abs(x-jfarm.player.x)<d.w/2+24&&Math.abs(y-jfarm.player.y)<d.h/2+24)return false;for(const f of jfarm.house.furniture){if(f.uid===ignoreUid)continue;const q=jfarmFurnitureDef(f.itemId);if(!q)continue;if(Math.abs(x-f.x)<(d.w+q.w)/2-6&&Math.abs(y-f.y)<(d.h+q.h)/2-6)return false;}return true;}
 function jfarmDrawRoomBase(){
  g.fillStyle='#202a22';g.fillRect(0,0,W,H);
  const wall=g.createLinearGradient(0,44,0,174);wall.addColorStop(0,'#7d5a3d');wall.addColorStop(1,'#4e392d');g.fillStyle=wall;g.fillRect(42,40,876,126);
@@ -7570,7 +7651,7 @@ function jfarmDrawRoomBase(){
  g.fillStyle='#8c6747';g.fillRect(52,172,856,268);
  for(let y=180;y<440;y+=26){g.fillStyle=y%52?'#a77d54':'#9b714c';g.fillRect(54,y,852,2);for(let x=60+(Math.floor(y/26)%2)*34;x<900;x+=68){g.fillStyle='rgba(57,37,26,.19)';g.fillRect(x,y+2,1,22);}}
  g.fillStyle='#63452f';g.fillRect(42,438,876,18);g.fillStyle='#d0ad78';g.fillRect(42,438,876,4);
- // A computer is the only starting fixture. All optional furniture must be ordered.
+ // The computer is built in. A simple floor futon provides a free fallback sleeping place; other furniture is ordered.
  for(const wx of [170,790]){g.fillStyle='#553d2d';rr(wx-48,62,96,70,5);g.fill();g.fillStyle='#87b6b8';rr(wx-42,68,84,58,3);g.fill();g.fillStyle='#e4c48b';g.fillRect(wx-3,69,6,56);g.fillRect(wx-40,94,80,5);g.fillStyle='rgba(246,224,170,.28)';g.fillRect(wx-34,74,24,16);}
  g.fillStyle='#523927';rr(420,104,120,16,4);g.fill();g.fillStyle='#b88755';rr(416,99,128,10,4);g.fill();
  g.fillStyle='#28333a';rr(449,56,62,47,5);g.fill();g.strokeStyle='#d8bd8b';g.lineWidth=2;rr(449,56,62,47,5);g.stroke();
@@ -7594,23 +7675,42 @@ function jfarmDrawFurniture(item,x,y,scale=1,ghost=false){
   g.fillStyle='#563a27';rr(-d.w/2,-d.h/2,d.w,d.h,4);g.fill();g.fillStyle='#9f7449';rr(-d.w/2+4,-d.h/2+4,d.w-8,d.h-8,2);g.fill();for(let i=0;i<5;i++){g.fillStyle=['#b95d52','#d5ad62','#71916a','#718ba0','#b68ac1'][i];g.fillRect(-d.w/2+8+i*15,-d.h/2+8,10,d.h-17);}g.fillStyle='#e4c891';g.fillRect(-d.w/2+4,0,d.w-8,3);
  }else if(d.type==='lamp'){
   g.fillStyle='#654329';g.beginPath();g.ellipse(0,d.h*.35,15,5,0,0,Math.PI*2);g.fill();g.fillStyle='#bd8b48';g.fillRect(-3,-5,6,18);g.fillStyle='#f5d78c';g.beginPath();g.arc(0,-7,10,0,Math.PI*2);g.fill();g.fillStyle='#fff4c7';g.beginPath();g.arc(-2,-10,4,0,Math.PI*2);g.fill();
+ }else if(d.type==='radio'){
+  g.fillStyle='#4c3428';rr(-d.w/2,-d.h/2,d.w,d.h,5);g.fill();g.fillStyle='#b47b48';rr(-d.w/2+4,-d.h/2+4,d.w-8,d.h-8,3);g.fillStyle='#2d3330';g.beginPath();g.arc(-10,0,8,0,Math.PI*2);g.fill();g.strokeStyle='#e0c28d';g.lineWidth=2;g.beginPath();g.arc(-10,0,5,0,Math.PI*2);g.stroke();g.fillStyle='#e8ce92';g.fillRect(5,-7,4,14);g.fillRect(13,-7,4,14);
+ }else if(d.type==='aquarium'){
+  g.fillStyle='#49382c';rr(-d.w/2,-d.h/2,d.w,d.h,5);g.fill();g.fillStyle='#6d9fa2';rr(-d.w/2+4,-d.h/2+4,d.w-8,d.h-8,3);g.fill();g.fillStyle='#2f7186';rr(-d.w/2+7,-d.h/2+10,d.w-14,d.h-15,2);g.fill();g.fillStyle='#e6c78a';g.fillRect(-d.w/2+7,d.h/2-8,d.w-14,3);g.fillStyle='#f6be61';g.beginPath();g.ellipse(-11,-2,7,4,0,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(-18,-2);g.lineTo(-24,-6);g.lineTo(-24,2);g.closePath();g.fill();g.fillStyle='#e8e1c7';g.beginPath();g.arc(13,4,4,0,Math.PI*2);g.fill();
+ }else if(d.type==='clock'){
+  g.fillStyle='#5a3d2b';g.beginPath();g.arc(0,0,17,0,Math.PI*2);g.fill();g.fillStyle='#f0dfb8';g.beginPath();g.arc(0,0,13,0,Math.PI*2);g.fill();g.strokeStyle='#614a34';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(0,-8);g.moveTo(0,0);g.lineTo(7,3);g.stroke();
  }else if(d.type==='plant'){
   g.fillStyle='#9d6540';g.beginPath();g.moveTo(-13,0);g.lineTo(13,0);g.lineTo(10,17);g.lineTo(-10,17);g.closePath();g.fill();for(let i=0;i<5;i++){g.save();g.rotate((i-2)*.32);g.fillStyle=i%2?'#3e884b':'#66a85b';g.beginPath();g.ellipse(0,-12,6,15,0,0,Math.PI*2);g.fill();g.fillStyle='#b4d87a';g.fillRect(-1,-22,2,8);g.restore();}
  }
  g.restore();
 }
+function jfarmDrawBasicFuton(x=300,y=330){
+ g.save();g.translate(x,y);g.fillStyle='rgba(22,16,12,.22)';g.beginPath();g.ellipse(0,31,39,9,0,0,Math.PI*2);g.fill();g.fillStyle='#72503b';rr(-34,-35,68,68,7);g.fill();g.fillStyle='#c9b18b';rr(-30,-31,60,60,6);g.fill();g.fillStyle='#e8dfc9';rr(-25,-25,50,17,5);g.fill();g.fillStyle='#a77a59';rr(-25,-2,50,27,5);g.fill();g.fillStyle='#f5e7c8';rr(-24,-22,17,13,4);g.fill();g.strokeStyle='#e0c18b';g.lineWidth=2;rr(-30,-31,60,60,6);g.stroke();g.restore();
+}
+function jfarmDrawHouseControls(){
+ g.fillStyle='rgba(23,28,23,.84)';rr(14,446,128,82,12);g.fill();g.strokeStyle='#d4bd8c';rr(14.5,446.5,127,81,12);g.stroke();g.fillStyle='rgba(240,229,200,.18)';g.beginPath();g.arc(76,484,31,0,Math.PI*2);g.fill();g.strokeStyle='#d8c69d';g.lineWidth=2;g.beginPath();g.arc(76,484,31,0,Math.PI*2);g.stroke();g.fillStyle='#fff0c8';txt('이동',76,489,10,'#fff0c8','center',850);
+ jfarmPixelButton(824,458,116,52,'E  상호작용','#536b48','#d7d8a2',12);
+}
 function jfarmDrawInterior(){
- jfarmDrawRoomBase();for(const f of jfarm.house.furniture||[])jfarmDrawFurniture(f.itemId,f.x,f.y,1,!!jfarm.house.movingUid&&jfarm.house.movingUid===f.uid);
- g.fillStyle='rgba(24,32,25,.86)';rr(22,16,916,40,10);g.fill();g.strokeStyle='#d2b37a';rr(22.5,16.5,915,39,10);g.stroke();
+ jfarmDrawRoomBase();
+ const hasBed=(jfarm.house.furniture||[]).some(f=>jfarmFurnitureDef(f.itemId)?.type==='bed');
+ if(!hasBed)jfarmDrawBasicFuton();
+ const drawables=(jfarm.house.furniture||[]).map(f=>({y:f.y,draw:()=>jfarmDrawFurniture(f.itemId,f.x,f.y,1,!!jfarm.house.movingUid&&jfarm.house.movingUid===f.uid)}));
+ drawables.push({y:jfarm.player.y,draw:()=>jfarmDrawPlayer()});drawables.sort((a,b)=>a.y-b.y);for(const item of drawables)item.draw();
+ if(!jfarm.house.lampOn){g.fillStyle='rgba(15,23,38,.24)';g.fillRect(42,40,876,416);}else if((jfarmCalendar().minute>=1080||jfarmCalendar().minute<420)){const glow=g.createRadialGradient(475,300,8,475,300,300);glow.addColorStop(0,'rgba(255,204,112,.10)');glow.addColorStop(1,'rgba(255,204,112,0)');g.fillStyle=glow;g.fillRect(150,180,650,250);}
+ g.fillStyle='rgba(24,32,25,.88)';rr(22,16,916,40,10);g.fill();g.strokeStyle='#d2b37a';rr(22.5,16.5,915,39,10);g.stroke();
  jfarmPixelButton(30,20,112,32,'← 농장','#425a42','#c3d5a0',11);txt('우리 집',480,42,17,'#fff0cb','center',950);
- jfarmPixelButton(632,20,100,32,jfarm.house.editMode?'배치 완료':'가구 배치',jfarm.house.editMode?'#82633c':'#4a6848','#e0c68c',10);jfarmPixelButton(740,20,90,32,'컴퓨터','#405f66','#b7d9d3',10);jfarmPixelButton(838,20,96,32,'잠자기','#80603b','#ecd19a',10);
- txt('인터넷 쇼핑 · 주문 확인',480,47,8,'#d7e9d3','center',700);
+ jfarmPixelButton(632,20,100,32,jfarm.house.editMode?'배치 완료':'가구 배치',jfarm.house.editMode?'#82633c':'#4a6848','#e0c68c',10);
+ txt(jfarm.house.editMode?'배치할 가구를 고르고 바닥을 눌러 놓으세요.':'집 안을 걸어 다니며 가구 가까이에서 E를 눌러 보세요.',480,47,8,'#d7e9d3','center',700);
  if(jfarm.house.editMode){
   g.fillStyle='rgba(27,29,24,.94)';rr(735,76,196,426,10);g.fill();g.strokeStyle='#d8bd84';rr(735.5,76.5,195,425,10);g.stroke();txt('가구 보관함',833,101,14,'#fff0d0','center',900);
   const entries=Object.entries(jfarm.house.storage).filter(([id,n])=>Number(n)>0);if(!entries.length)txt('보관 중인 가구가 없습니다.',833,145,9,'#cbbd9f','center',700);
-  entries.slice(0,8).forEach(([id,n],i)=>{const item=jfarmFurnitureDef(id),yy=119+i*39;g.fillStyle=jfarm.house.placingId===id?'#657347':'#40372d';rr(748,yy,170,34,6);g.fill();g.strokeStyle=jfarm.house.placingId===id?'#f3d18a':'#80684b';rr(748.5,yy+.5,169,33,6);g.stroke();if(item)jfarmDrawFurniture(id,770,yy+17,.25);txt(item?.name||id,791,yy+15,8.5,'#f5e9cf','left',800);txt(`×${n}`,904,yy+15,9,'#f2d28b','right',900);});
+  entries.slice(0,10).forEach(([id,n],i)=>{const item=jfarmFurnitureDef(id),yy=118+i*31;g.fillStyle=jfarm.house.placingId===id?'#657347':'#40372d';rr(748,yy,170,28,5);g.fill();g.strokeStyle=jfarm.house.placingId===id?'#f3d18a':'#80684b';rr(748.5,yy+.5,169,27,5);g.stroke();if(item)jfarmDrawFurniture(id,766,yy+14,.20);txt(item?.name||id,786,yy+18,8,'#f5e9cf','left',800);txt(`×${n}`,906,yy+18,8,'#f2d28b','right',900);});
   txt(jfarm.house.placingId?`${jfarmFurnitureDef(jfarm.house.placingId)?.name||''} 배치 위치를 바닥에서 선택하세요.`:jfarm.house.movingUid?'이동할 위치를 바닥에서 선택하세요.':'가구를 고르거나 배치된 가구를 눌러 이동하세요.',833,455,8,'#e0d0ac','center',700);jfarmPixelButton(755,467,154,27,'선택 가구 보관','#74523a','#e1bd80',9);
- }else{g.fillStyle='rgba(30,38,28,.55)';rr(335,184,290,28,7);g.fill();txt('컴퓨터에서 가구를 주문하고, 택배를 받아 집을 꾸며 보세요.',480,202,8.5,'#fff0cb','center',750);const pending=jfarm.house.orders.length,parcels=jfarm.house.parcels.length;if(pending||parcels){g.fillStyle='rgba(43,35,25,.88)';rr(335,219,290,27,7);g.fill();txt(`배송 중 ${pending}건  ·  현관 택배 ${parcels}건`,480,237,9,'#ffdf9c','center',850);}if(!jfarm.house.furniture.length)txt('아직 가구가 없습니다. 컴퓨터에서 첫 가구를 주문해 보세요.',480,388,10,'#f4e0b9','center',750);}
+ }else{const pending=jfarm.house.orders.length,parcels=jfarm.house.parcels.length;if(pending||parcels){g.fillStyle='rgba(43,35,25,.78)';rr(330,181,300,25,7);g.fill();txt(`배송 중 ${pending}건  ·  현관 택배 ${parcels}건`,480,198,9,'#ffdf9c','center',850);}const target=jfarmHouseTargets();if(target&&target.distance<=target.range){g.fillStyle='rgba(28,35,29,.90)';rr(305,400,350,29,8);g.fill();txt(`${target.name}  ·  E 또는 오른쪽 버튼으로 상호작용`,480,419,9,'#fff0c9','center',850);}else{g.fillStyle='rgba(28,35,29,.78)';rr(320,400,320,29,8);g.fill();txt('가구 가까이 다가가면 상호작용 안내가 나타납니다.',480,419,8.5,'#e9dfc4','center',750);}}
+ if(!jfarm.house.editMode)jfarmDrawHouseControls();
  if(jfarm.notice&&Date.now()<jfarm.noticeUntil){g.fillStyle='rgba(25,30,24,.94)';rr(280,492,400,29,8);g.fill();txt(jfarm.notice,480,511,9,'#fff0ca','center',850);}
 }
 function jfarmDrawComputerShop(){
@@ -7679,15 +7779,14 @@ function jfarmHandleClick(x,y){
   if(y>=375&&y<=440){if(x>=505&&x<=715)jfarmEndDay();else if(x>=250&&x<=455)scene='jfarmInterior';}return;
  }
  if(scene==='jfarmInterior'){
-  if(x>=24&&x<=150&&y>=14&&y<=58){jfarm.house.editMode=false;jfarm.house.placingId=null;jfarm.house.movingUid=null;scene='jfarmMap';jfarmSave();return;}
+  if(x>=24&&x<=150&&y>=14&&y<=58){jfarmExitInterior();return;}
   if(x>=632&&x<=735&&y>=14&&y<=58){jfarm.house.editMode=!jfarm.house.editMode;jfarm.house.placingId=null;jfarm.house.movingUid=null;playSfx('button');return;}
-  if(x>=740&&x<=833&&y>=14&&y<=58&&!jfarm.house.editMode){jfarm.house.shopFilter='beds';jfarm.house.shopScroll=0;scene='jfarmComputerShop';playSfx('button');return;}
-  if(x>=838&&x<=940&&y>=14&&y<=58&&!jfarm.house.editMode){scene='jfarmHome';playSfx('button');return;}
+  if(!jfarm.house.editMode&&x>=824&&x<=940&&y>=458&&y<=520){jfarmHouseInteract();return;}
   if(jfarm.house.editMode){
-   if(x>=748&&x<=920&&y>=119&&y<=431){const idx=Math.floor((y-119)/39),entries=Object.entries(jfarm.house.storage).filter(([id,n])=>Number(n)>0),entry=entries[idx];if(entry){jfarm.house.placingId=entry[0];jfarm.house.movingUid=null;jfarmNotice(`${jfarmFurnitureDef(entry[0])?.name||entry[0]} 선택 · 바닥의 위치를 눌러 배치하세요.`);}return;}
+   if(x>=748&&x<=920&&y>=118&&y<=428){const idx=Math.floor((y-118)/31),entries=Object.entries(jfarm.house.storage).filter(([id,n])=>Number(n)>0),entry=entries[idx];if(entry){jfarm.house.placingId=entry[0];jfarm.house.movingUid=null;jfarmNotice(`${jfarmFurnitureDef(entry[0])?.name||entry[0]} 선택 · 바닥의 위치를 눌러 배치하세요.`);}return;}
    if(x>=755&&x<=910&&y>=467&&y<=500){jfarmRemoveFurnitureToStorage();return;}
    if(x>=150&&x<=710&&y>=190&&y<=425){if(jfarm.house.placingId||jfarm.house.movingUid){jfarmPlaceFurnitureAt(x,y);return;}const found=jfarmSelectFurnitureAt(x,y);if(found){jfarm.house.movingUid=found.uid;jfarmNotice('가구를 선택했습니다. 옮길 위치를 바닥에서 선택하세요.');}else jfarmNotice('오른쪽 보관함에서 가구를 먼저 선택하세요.');return;}
-  }else if(x>=400&&x<=560&&y>=50&&y<=156){jfarm.house.shopFilter='beds';jfarm.house.shopScroll=0;scene='jfarmComputerShop';playSfx('button');return;}
+  }
   return;
  }
  if(scene==='jfarmComputerShop'){
@@ -7739,11 +7838,11 @@ function jfarmHandleClick(x,y){
  if(scene==='jfarmCodex'){if(x<180&&y<70){scene='jfarmMap';return;}if(y>=99&&y<=130){const i=Math.max(0,Math.min(2,Math.floor((x-230)/170)));jfarm.codexZone=jfarmZoneDefs[i].id;return;}}
 }
 
-<!-- J FARM v198: house interiors, furniture delivery and bed-specific stamina, iPad canvas/input lifecycle and performance optimizations. -->
+<!-- J FARM v199: affordable furniture, walkable house interior, proximity interactions and home activities. -->
 <!-- End J FARM integration block -->
 
 let cwActiveShadowBlurLimit=Infinity;
-const cwFishingHints={jfarmHome:'잠자기 · 침대에 따라 기력 회복량이 달라집니다 · ESC 집 안으로',jfarmInterior:'컴퓨터에서 가구 주문 · 가구 배치에서 직접 배치·이동 · 잠자기 · ESC 농장',jfarmComputerShop:'가구 주문 · 주문 다음 날 현관 택배 도착 · ESC 집 안으로',jfarmZones:'J팜 · 초급·중급·고급 농장 선택 · ESC 메인 화면',jfarmMap:'조이스틱 이동 · 가장 가까운 밭·시설·현관 택배에 다가가 상호작용 · 1~8 도구 선택 · ESC 농장 선택',jfarmInventory:'아이템 선택 후 장착 · Enter 농장으로',jfarmShop:'도구·씨앗 구매 또는 농작물 판매 · Enter 농장으로',jfarmCodex:'농작물 60종 도감 · Enter 농장으로',title:'Enter / 1 대전 · 2 전사 · 3 상점 · 4 성장 · 5 더보기 · 6 J피싱 · 7 청람 더비 · 8 지갑 · 9 J팜',modeSelect:'← / → 게임 모드 선택 · Enter 확인 · T 로컬 2인 대전 · ESC 뒤로',select:'방향키 캐릭터 선택 · Enter 확인 · ESC 뒤로',opponentMode:'← / → 상대 결정 방식 선택 · Enter 확인 · ESC 뒤로',opponentSelect:'방향키 상대 선택 · Enter 확인 · ESC 뒤로',difficulty:'← / → 난이도 선택 · Enter 경기 시작 · ESC 뒤로',vs:'Enter로 대결 시작 화면 건너뛰기',rankedSelect:'방향키 전사 선택 · Enter 경쟁 시작 · H 최근 기록 · ESC 뒤로',onlineSelect:'방향키 전사 선택 · Enter 선택 완료 · ESC 뒤로',twoSelect:'방향키로 전사 선택 · Enter로 1P / 2P 확정 · ESC 뒤로',simulationSelect:'방향키로 전사 선택 · Enter로 두 전사 확정 · ESC 뒤로',more:'방향키로 메뉴 선택 · Enter 확인 · ESC 메인 화면',shop:'방향키 아이템 선택 · Enter 구매 / 장착 · PgUp / PgDn 페이지 이동 · ESC 메인 화면',race:'1~4 말 선택 · ← / → 이동 · Enter 무료 기록 경주 시작 · ESC 메인 화면',fishingZones:'J 피싱 · 1 / 2 / 3 키로 초급·중급·고급 낚시터 입장 · ESC 뒤로',fishingMap:'WASD / 방향키 이동 · E 또는 Space 상호작용 · C 도감 · ESC 낚시장 선택',fishingGame:'W / ↑ 위로 · S / ↓ 아래로 (누르고 있기) · ESC 낚시터로 · 포획 결과는 Enter',fishingCodex:'1 / 2 / 3 키로 낚시터 도감 전환 · ESC 돌아가기',fishingNpc:'Enter / Space 의뢰 수락 및 물고기 전달 · ESC 낚시터로',fishingShop:'1 일반 · 2 희귀 · 3 영웅 · 4 전설 판매 · A 전체 판매 · ESC 낚시터로'};
+const cwFishingHints={jfarmHome:'잠자기 · 침대에 따라 기력 회복량이 달라집니다 · ESC 집 안으로',jfarmInterior:'WASD / 방향키 / 왼쪽 조이스틱 이동 · 가구 가까이에서 E 또는 오른쪽 버튼 · ESC 농장',jfarmComputerShop:'가구 주문 · 주문 다음 날 현관 택배 도착 · ESC 집 안으로',jfarmZones:'J팜 · 초급·중급·고급 농장 선택 · ESC 메인 화면',jfarmMap:'조이스틱 이동 · 가장 가까운 밭·시설·현관 택배에 다가가 상호작용 · 1~8 도구 선택 · ESC 농장 선택',jfarmInventory:'아이템 선택 후 장착 · Enter 농장으로',jfarmShop:'도구·씨앗 구매 또는 농작물 판매 · Enter 농장으로',jfarmCodex:'농작물 60종 도감 · Enter 농장으로',title:'Enter / 1 대전 · 2 전사 · 3 상점 · 4 성장 · 5 더보기 · 6 J피싱 · 7 청람 더비 · 8 지갑 · 9 J팜',modeSelect:'← / → 게임 모드 선택 · Enter 확인 · T 로컬 2인 대전 · ESC 뒤로',select:'방향키 캐릭터 선택 · Enter 확인 · ESC 뒤로',opponentMode:'← / → 상대 결정 방식 선택 · Enter 확인 · ESC 뒤로',opponentSelect:'방향키 상대 선택 · Enter 확인 · ESC 뒤로',difficulty:'← / → 난이도 선택 · Enter 경기 시작 · ESC 뒤로',vs:'Enter로 대결 시작 화면 건너뛰기',rankedSelect:'방향키 전사 선택 · Enter 경쟁 시작 · H 최근 기록 · ESC 뒤로',onlineSelect:'방향키 전사 선택 · Enter 선택 완료 · ESC 뒤로',twoSelect:'방향키로 전사 선택 · Enter로 1P / 2P 확정 · ESC 뒤로',simulationSelect:'방향키로 전사 선택 · Enter로 두 전사 확정 · ESC 뒤로',more:'방향키로 메뉴 선택 · Enter 확인 · ESC 메인 화면',shop:'방향키 아이템 선택 · Enter 구매 / 장착 · PgUp / PgDn 페이지 이동 · ESC 메인 화면',race:'1~4 말 선택 · ← / → 이동 · Enter 무료 기록 경주 시작 · ESC 메인 화면',fishingZones:'J 피싱 · 1 / 2 / 3 키로 초급·중급·고급 낚시터 입장 · ESC 뒤로',fishingMap:'WASD / 방향키 이동 · E 또는 Space 상호작용 · C 도감 · ESC 낚시장 선택',fishingGame:'W / ↑ 위로 · S / ↓ 아래로 (누르고 있기) · ESC 낚시터로 · 포획 결과는 Enter',fishingCodex:'1 / 2 / 3 키로 낚시터 도감 전환 · ESC 돌아가기',fishingNpc:'Enter / Space 의뢰 수락 및 물고기 전달 · ESC 낚시터로',fishingShop:'1 일반 · 2 희귀 · 3 영웅 · 4 전설 판매 · A 전체 판매 · ESC 낚시터로'};
 let cwHintElement=null,cwLastHintText=null,cwLastHintDisplay=null;
 function syncHintElement(){
  if(!cwHintElement)cwHintElement=document.getElementById('hint');
