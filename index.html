@@ -360,7 +360,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 </div><script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v222';
+const APP_VERSION='v223';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -2323,7 +2323,7 @@ function drawSummon(owner){
  if(beast.damageT>0)txt(beast.damage,beast.x,beast.y-65,14,'#fff','center',900);
 }
 
-const CHEM_BURST_DURATION=4;
+const CHEM_BURST_DURATION=3.5;
 const CHEM_ORB_DAMAGE=1;
 const CHEM_ORB_HIT_CHANCE=.90;
 function chemicalAiInterval(level){
@@ -2350,7 +2350,7 @@ function fireChemicalOrb(owner,target){
 }
 function startChemicalBurst(owner,target,ai=false){
  if(!owner||!target||owner.fallen||target.fallen||target.hp<=0||owner.cdS>0||owner.chemicalBurst)return false;
- owner.cdS=9;owner.prep=null;owner.warning=0;
+ owner.cdS=10;owner.prep=null;owner.warning=0;
  owner.chemicalBurst={remaining:CHEM_BURST_DURATION,ai:!!ai,interval:ai?chemicalAiInterval(owner.aiLevel||aiDifficulty):0,accumulator:0,target};
  if(owner.i===13&&owner.player&&isTrackedPlayer(owner))matchTracking.specialUses++;
  owner.aiBillGuardTarget=null;
@@ -3072,7 +3072,7 @@ function updateProjectiles(dt){
          effects.push({x:cx,y:cy,ring:1,life:.30,max:.30,color:'#FFEA70',size:35});
          if(b.guard>0||(b.chemGuardWindow||0)>0){
            recordCombatBlock(b);
-           // Once the first Kim orb is blocked, this guard action can absorb the rest of the four-second volley.
+           // Once the first Kim orb is blocked, this guard action can absorb the rest of the 3.5-second volley.
            // The extension applies only to Kim's orbs; ordinary attacks still use the original guard timer.
            if(b.guard>0&&!(b.chemGuardWindow>0)){const burstRemaining=Math.max(0,Number(p.owner?.chemicalBurst?.remaining)||0);b.chemGuardWindow=Math.max(.85,Math.min(4.9,burstRemaining+.9));}
            b.chemGuardHits=(b.chemGuardHits||0)+1;
@@ -3088,7 +3088,7 @@ function updateProjectiles(dt){
          }else{
            recordCombatDamage(p.owner,b,CHEM_ORB_DAMAGE);
            b.hp=Math.max(0,b.hp-CHEM_ORB_DAMAGE);b.damage='-1';b.damageT=.62;b.flash=.12;
-           b.nx=p.dx*54;b.ny=p.dy*46;b.knock=.10;
+           b.nx=p.dx*53.5;b.ny=p.dy*45.5;b.knock=.099;
            playSfx('damage',b.i);addBurst(cx,cy,'#FFEA70',8,86);
          }
          if(b.hp<=0)b.fallen=true;
