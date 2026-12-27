@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v229 · 온라인 프로필 및 로비 개선</title>
+<title>청람 워리어즈 v230 · 글로벌 트로피 랭킹</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -476,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v229';
+const APP_VERSION='v230';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -1314,7 +1314,7 @@ function openPlayerNicknameDialog(){
 
 // v227 Supabase-backed account and public leaderboard.
 let cwSupabaseClient=null,cwAuthUser=null,cwCloudProfile=null,cwCloudStatus='서버 설정 필요',cwCloudBusy=false,cwStatsBusy=false,cwStatsPromise=null,cwSdkPromise=null;
-let cwLeaderboardRows=[],cwLeaderboardStatus='랭킹 서버에 연결하지 않았습니다.',cwLeaderboardBusy=false,cwAuthMode='signin',cwSyncTimer=null,cwStatsDirty=false,cwSyncBlockedConflict=false;
+let cwLeaderboardRows=[],cwLeaderboardStatus='랭킹 서버에 연결하지 않았습니다.',cwLeaderboardBusy=false,cwLeaderboardTotal=0,cwLeaderboardOwnProfile=null,cwLeaderboardOwnRank=null,cwLeaderboardScroll=0,cwLeaderboardReturnScene='title',cwAuthMode='signin',cwSyncTimer=null,cwStatsDirty=false,cwSyncBlockedConflict=false;
 const cwaPanel=document.getElementById('cwAccountPanel'),cwaForm=document.getElementById('cwaForm'),cwaTitle=document.getElementById('cwaTitle'),cwaDesc=document.getElementById('cwaDesc'),cwaSetup=document.getElementById('cwaSetup'),cwaNickname=document.getElementById('cwaNickname'),cwaNicknameLabel=document.getElementById('cwaNicknameLabel'),cwaEmail=document.getElementById('cwaEmail'),cwaPassword=document.getElementById('cwaPassword'),cwaConfirm=document.getElementById('cwaConfirm'),cwaConfirmLabel=document.getElementById('cwaConfirmLabel'),cwaSubmit=document.getElementById('cwaSubmit'),cwaModeSwitch=document.getElementById('cwaModeSwitch'),cwaStatus=document.getElementById('cwaStatus');
 function cwHasBackendConfig(){const cfg=window.CW_SUPABASE_CONFIG||{};return !!(cfg.url&&cfg.publishableKey&&!String(cfg.url).includes('YOUR_PROJECT')&&!String(cfg.publishableKey).includes('YOUR_SUPABASE'))&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(cfg.url));}
 function cwEnsureSupabaseSdk(){if(window.supabase&&typeof window.supabase.createClient==='function')return Promise.resolve();if(cwSdkPromise)return cwSdkPromise;cwSdkPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=()=>resolve();script.onerror=()=>{cwSdkPromise=null;script.remove();reject(new Error('Supabase SDK 다운로드에 실패했습니다. 인터넷 연결을 확인해 주세요.'));};document.head.appendChild(script);});return cwSdkPromise;}
@@ -1401,6 +1401,11 @@ async function cwLoadCloudProfile(user){
  try{
   const {data,error}=await cwSupabaseClient.from('cw_profiles').select('user_id,player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at,updated_at').eq('user_id',user.id).maybeSingle();
   if(error)throw error;if(!data)throw new Error('플레이어 프로필이 없습니다. 이메일 인증과 데이터베이스 가입 트리거를 확인해 주세요.');
+  // Make the signed-in player's public identity visible immediately. A failure while loading
+  // the private character-detail RPC must not hide the player's own profile.
+  cwCloudProfile={...data};
+  playerProfile=normalizePlayerProfile({id:data.player_tag,nickname:data.nickname,createdAt:data.created_at||new Date().toISOString(),bestTrophies:Number(data.best_trophies)||0,currentTrophies:Number(data.current_trophies)||0,cloudAccount:true});
+  savePlayerProfile();
   const {data:privateRows,error:privateRowsError}=await cwSupabaseClient.rpc('cw_get_my_ranked_progress');if(privateRowsError)throw privateRowsError;
   cwCloudProfile={...data,character_trophies:Array.isArray(privateRows)?privateRows:[]};const rawCloudRows=cwCloudProfile.character_trophies;const cloudRows=cwNormalizeCloudRows(rawCloudRows);if(Number(data.ranked_matches)>0&&!cloudRows)throw new Error('서버의 트로피 데이터 형식이 올바르지 않습니다.');
   let localRows=cwCompetitiveSnapshot();const previousCloudTag=cwIsCloudPlayerTag(playerProfile?.id)?playerProfile.id:null;let restoredAccountBest=previousCloudTag===data.player_tag?(Number(playerProfile?.bestTrophies)||0):0;
@@ -1429,7 +1434,62 @@ async function cwLoadCloudProfile(user){
 async function cwHandleSignOut(){if(!cwSupabaseClient)return;try{const {error}=await cwSupabaseClient.auth.signOut();if(error)throw error;cwAuthUser=null;cwCloudProfile=null;cwSyncBlockedConflict=false;if(playerProfile){playerProfile=normalizePlayerProfile({...playerProfile,cloudAccount:false});savePlayerProfile();}cwCloudStatus='로그아웃됨';scene='playerProfile';playSfx('button');}catch(err){openGameModal({title:'로그아웃 실패',message:cwFriendlyError(err),showCancel:false});}}
 async function cwSubmitAccountForm(event){event.preventDefault();if(!cwSupabaseClient&&cwHasBackendConfig()){cwSetAccountStatus('온라인 라이브러리를 불러오고 있습니다.');await cwInitializeCloud();}if(!cwSupabaseClient){cwSetAccountStatus('온라인 서버 설정 또는 라이브러리 연결을 확인해 주세요.',true);return;}if(cwCloudBusy){cwSetAccountStatus('요청을 처리하고 있습니다. 잠시 후 다시 시도해 주세요.');return;}const email=String(cwaEmail.value||'').trim().toLowerCase(),password=String(cwaPassword.value||''),signingUp=cwAuthMode==='signup';if(!email||!cwaEmail.validity.valid){cwSetAccountStatus('올바른 이메일 주소를 입력해 주세요.',true);return;}if(password.length<8){cwSetAccountStatus('비밀번호는 8자 이상이어야 합니다.',true);return;}let nickname='';if(signingUp){nickname=cwCleanNickname(cwaNickname.value);if([...nickname].length<2||[...nickname].length>12){cwSetAccountStatus('닉네임은 2~12자로 입력해 주세요.',true);return;}if(password!==cwaConfirm.value){cwSetAccountStatus('비밀번호 확인이 일치하지 않습니다.',true);return;}}
  cwCloudBusy=true;cwaSubmit.disabled=true;cwaSubmit.textContent=signingUp?'계정 생성 중…':'로그인 중…';cwSetAccountStatus('서버에 안전하게 연결하고 있습니다.');try{if(signingUp){const {data,error}=await cwSupabaseClient.auth.signUp({email,password,options:{data:{nickname},emailRedirectTo:new URL('./',location.href).href}});if(error)throw error;cwaPassword.value='';cwaConfirm.value='';if(data.session&&data.user){cwAuthUser=data.user;await cwLoadCloudProfile(data.user);if(cwCloudStatus==='온라인 계정 연결됨'){cwCloseAccountPanel();scene='playerProfile';}}else{cwSetAuthMode('signin');cwSetAccountStatus('가입 요청이 접수되었습니다. 이메일 인증이 활성화되어 있다면 받은 편지함에서 인증을 완료한 뒤 로그인해 주세요.');}}else{const {data,error}=await cwSupabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(data.user){cwAuthUser=data.user;await cwLoadCloudProfile(data.user);if(cwCloudStatus==='온라인 계정 연결됨'){cwCloseAccountPanel();scene='playerProfile';}}}}catch(err){cwSetAccountStatus(cwFriendlyError(err),true);}finally{cwCloudBusy=false;cwaSubmit.disabled=false;cwaSubmit.textContent=cwAuthMode==='signup'?'계정 만들기':'로그인';cwaPassword.value='';cwaConfirm.value='';}}
-async function cwRefreshLeaderboard(){if(cwLeaderboardBusy)return;if(!cwSupabaseClient){cwLeaderboardRows=[];cwLeaderboardStatus='서버 설정 필요 · supabase-config.js를 확인하세요.';return;}cwLeaderboardBusy=true;cwLeaderboardStatus='랭킹 불러오는 중…';try{const {data,error}=await cwSupabaseClient.from('cw_profiles').select('player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at').order('best_trophies',{ascending:false}).order('current_trophies',{ascending:false}).order('created_at',{ascending:true}).order('player_tag',{ascending:true}).limit(50);if(error)throw error;cwLeaderboardRows=Array.isArray(data)?data:[];cwLeaderboardStatus=cwLeaderboardRows.length?`온라인 랭킹 · ${cwLeaderboardRows.length}명 표시`:'아직 등록된 플레이어가 없습니다.';}catch(err){cwLeaderboardRows=[];cwLeaderboardStatus='랭킹을 불러오지 못했습니다 · '+cwFriendlyError(err);}finally{cwLeaderboardBusy=false;}}
+async function cwCountLeaderboardRows(configure){
+ let query=cwSupabaseClient.from('cw_profiles').select('player_tag',{count:'exact',head:true});
+ query=configure(query);
+ const {count,error}=await query;
+ if(error)throw error;
+ return Number(count)||0;
+}
+async function cwRefreshLeaderboard(){
+ if(cwLeaderboardBusy)return;
+ cwLeaderboardBusy=true;cwLeaderboardStatus='온라인 플레이어 랭킹을 불러오는 중…';
+ try{
+  const ready=await cwInitializeCloud();
+  if(!ready||!cwSupabaseClient)throw new Error('Supabase 연결을 초기화하지 못했습니다.');
+  const fields='player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at';
+  const result=await cwSupabaseClient.from('cw_profiles')
+   .select(fields,{count:'exact'})
+   .order('current_trophies',{ascending:false})
+   .order('best_trophies',{ascending:false})
+   .order('created_at',{ascending:true})
+   .order('player_tag',{ascending:true})
+   .limit(200);
+  if(result.error)throw result.error;
+  cwLeaderboardRows=Array.isArray(result.data)?result.data:[];
+  cwLeaderboardTotal=Number(result.count)||cwLeaderboardRows.length;
+  cwLeaderboardOwnProfile=null;cwLeaderboardOwnRank=null;
+  if(cwAuthUser){
+   const ownResult=await cwSupabaseClient.from('cw_profiles')
+    .select('user_id,player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at,updated_at')
+    .eq('user_id',cwAuthUser.id).maybeSingle();
+   if(ownResult.error)throw ownResult.error;
+   if(ownResult.data){
+    const own=ownResult.data;cwLeaderboardOwnProfile=own;cwCloudProfile={...(cwCloudProfile||{}),...own};
+    playerProfile=normalizePlayerProfile({id:own.player_tag,nickname:own.nickname,createdAt:own.created_at||new Date().toISOString(),bestTrophies:Number(own.best_trophies)||0,currentTrophies:Number(own.current_trophies)||0,cloudAccount:true});
+    savePlayerProfile();
+    const inTop=cwLeaderboardRows.findIndex(r=>r.player_tag===own.player_tag);
+    if(inTop>=0)cwLeaderboardOwnRank=inTop+1;
+    else{
+     try{
+      const c1=await cwCountLeaderboardRows(q=>q.gt('current_trophies',Number(own.current_trophies)||0));
+      const c2=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).gt('best_trophies',Number(own.best_trophies)||0));
+      const c3=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).eq('best_trophies',Number(own.best_trophies)||0).lt('created_at',own.created_at));
+      const c4=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).eq('best_trophies',Number(own.best_trophies)||0).eq('created_at',own.created_at).lt('player_tag',own.player_tag));
+      cwLeaderboardOwnRank=1+c1+c2+c3+c4;
+     }catch(rankErr){console.warn('CW own leaderboard rank count:',rankErr);cwLeaderboardOwnRank=null;}
+    }
+   }
+  }
+  cwLeaderboardScroll=0;
+  cwLeaderboardStatus=cwLeaderboardTotal?`인증된 온라인 플레이어 ${cwLeaderboardTotal.toLocaleString('ko-KR')}명 · 현재 트로피 순위`:'아직 인증된 온라인 플레이어가 없습니다.';
+ }catch(err){
+  cwLeaderboardRows=[];cwLeaderboardTotal=0;cwLeaderboardOwnProfile=null;cwLeaderboardOwnRank=null;
+  cwLeaderboardStatus='랭킹을 불러오지 못했습니다 · '+cwFriendlyError(err);
+  console.error('CW leaderboard refresh:',err);
+ }finally{cwLeaderboardBusy=false;}
+}
+
 // Public player finder: reads only fields exposed by the existing verified-profile RLS policy.
 const cwpPanel=document.getElementById('cwProfileSearchPanel');
 const cwpSearchForm=document.getElementById('cwpSearchForm');
@@ -3987,6 +4047,7 @@ c.addEventListener('pointerdown',e=>{
  let region=null;
  if(['select','twoSelect','simulationSelect','onlineSelect','roster','codex'].includes(scene)&&y>=100&&y<=465)region=scene;
  if(scene==='opponentSelect'&&y>=134&&y<=485)region=scene;
+ if(scene==='playerLeaderboard'&&x>=292&&x<=920&&y>=160&&y<=405)region=scene;
  if(region){
    dragScroll={region,startX:x,startY:y,lastX:x,lastY:y,moved:false,pointerId:e.pointerId};
    scrollRenderBoostUntil=performance.now()+250;
@@ -4008,7 +4069,8 @@ c.addEventListener('pointermove',e=>{
    if(key==='roster')rosterScroll=Math.max(0,Math.min(rosterScrollMax(),rosterScroll-dy));
    if(key==='codex')codexScroll=Math.max(0,Math.min(codexScrollMax(),codexScroll-dy));
    if(key==='opponentSelect')opponentSelectScroll=Math.max(0,Math.min(opponentSelectScrollMax(),opponentSelectScroll-dy));
- }
+   if(key==='playerLeaderboard')cwLeaderboardScroll=Math.max(0,Math.min(Math.max(0,cwLeaderboardRows.length-8),cwLeaderboardScroll-dy/29));
+  }
  dragScroll.lastX=x;dragScroll.lastY=y;
 });
 function finishDrag(e){
@@ -4020,7 +4082,7 @@ function finishDrag(e){
 c.addEventListener('pointerup',finishDrag);
 c.addEventListener('pointercancel',finishDrag);
 c.addEventListener('wheel',e=>{
- if(['select','twoSelect','simulationSelect','onlineSelect','roster','codex','opponentSelect'].includes(scene))scrollRenderBoostUntil=performance.now()+250;
+ if(['select','twoSelect','simulationSelect','onlineSelect','roster','codex','opponentSelect','playerLeaderboard'].includes(scene))scrollRenderBoostUntil=performance.now()+250;
  if(scene==='select'){selectScroll=Math.max(0,Math.min(selectionScrollMax(),selectScroll+e.deltaY*.7));e.preventDefault();}
  else if(scene==='twoSelect'){twoSelectScroll=Math.max(0,Math.min(selectionScrollMax(),twoSelectScroll+e.deltaY*.7));e.preventDefault();}
  else if(scene==='simulationSelect'){simSelectScroll=Math.max(0,Math.min(selectionScrollMax(),simSelectScroll+e.deltaY*.7));e.preventDefault();}
@@ -4028,6 +4090,7 @@ c.addEventListener('wheel',e=>{
  else if(scene==='roster'){rosterScroll=Math.max(0,Math.min(rosterScrollMax(),rosterScroll+e.deltaY*.7));e.preventDefault();}
  else if(scene==='codex'){codexScroll=Math.max(0,Math.min(codexScrollMax(),codexScroll+e.deltaY*.7));e.preventDefault();}
  else if(scene==='opponentSelect'){opponentSelectScroll=Math.max(0,Math.min(opponentSelectScrollMax(),opponentSelectScroll+e.deltaY*.7));e.preventDefault();}
+ else if(scene==='playerLeaderboard'){cwLeaderboardScroll=Math.max(0,Math.min(Math.max(0,cwLeaderboardRows.length-8),cwLeaderboardScroll+Math.sign(e.deltaY)*2));e.preventDefault();}
 },{passive:false});
 function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(handleUniversalBack(x,y))return;
  if(scene==='jfarmZones'||scene==='jfarmMap'||scene==='jfarmInventory'||scene==='jfarmShop'||scene==='jfarmCodex'||scene==='jfarmHome'||scene==='jfarmInterior'||scene==='jfarmComputerShop'||scene==='jfarmRecipeBox'||scene==='jfarmRecipeBook'||scene==='jfarmCooking'||scene==='jfarmRecipeBoard'||scene==='jfarmFridge'||scene==='jfarmFoodMarket'){jfarmHandleClick(x,y);}
@@ -4035,6 +4098,7 @@ function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','
    // Player profile shortcut.
    if(x>=22&&x<=245&&y>=10&&y<=76)scene='playerProfile';
    else if(x>=250&&x<=390&&y>=10&&y<=76)cwOpenPublicProfileSearch();
+   else if(x>=395&&x<=585&&y>=10&&y<=76){cwLeaderboardReturnScene='title';cwLeaderboardScroll=0;scene='playerLeaderboard';cwRefreshLeaderboard();}
    // Wallet / save-load shortcut.
    else if(x>=735&&x<=950&&y>=10&&y<=72)scene='wallet';
    // Bottom navigation: Home · JFarm · Fighters · Store · More.
@@ -4067,13 +4131,13 @@ function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','
    else if(playerProfile&&y>=450&&y<=525){
     if(x>=25&&x<=245)openPlayerNicknameDialog();
     else if(x>=255&&x<=485)cwOpenPublicProfileSearch();
-    else if(x>=487&&x<=716){scene='playerLeaderboard';cwRefreshLeaderboard();}
+    else if(x>=487&&x<=716){cwLeaderboardReturnScene='playerProfile';cwLeaderboardScroll=0;scene='playerLeaderboard';cwRefreshLeaderboard();}
     else if(x>=720&&x<=945){if(cwAuthUser)cwHandleSignOut();else cwOpenAccountPanel('signin');}
    }
  }
  else if(scene==='playerLeaderboard'){
-   if(y>=450&&y<=525&&x>=320&&x<=640)cwRefreshLeaderboard();
-   else if(y>=150&&y<418){const index=Math.floor((y-150)/26);if(index>=0&&index<cwLeaderboardRows.length)cwOpenPublicProfileFromLeaderboard(cwLeaderboardRows[index]);}
+   if(y>=477&&y<=530&&x>=700&&x<=930)cwRefreshLeaderboard();
+   else if(y>=170&&y<393&&x>=295&&x<=920){const visibleIndex=Math.floor((y-161)/29),index=Math.floor(cwLeaderboardScroll)+visibleIndex;if(index>=0&&index<cwLeaderboardRows.length)cwOpenPublicProfileFromLeaderboard(cwLeaderboardRows[index]);}
  }
  else if(scene==='more'){
    if(x<180&&y<70)title();
@@ -6417,7 +6481,7 @@ function universalBackButton(){
 function handleUniversalBack(x,y){
  if(x<180&&y<72){
   if(scene==='wallet'||scene==='race'||scene==='shop'||scene==='playerProfile')title();
-  else if(scene==='playerLeaderboard')scene='playerProfile';
+  else if(scene==='playerLeaderboard')scene=cwLeaderboardReturnScene||'title';
   else if(scene==='modeSelect')title();
   else if(scene==='onlineSelect'){try{if(onlineConn?.open)onlineConn.send({kind:'leave'});}catch(_){}resetOnlineSession();scene='modeSelect';gameMode='direct';}
   else if(scene==='rankedSelect'){scene='modeSelect';gameMode='direct';F=[];projectiles=[];effects=[];}
@@ -7168,6 +7232,7 @@ function drawPlayerAction(x,y,w,h,label,sub='',accent='#e4bd69'){
  if(sub)txt(sub,x+w/2+5,y+h/2+17,9,'#9eb3c1','center',650);
 }
 function playerProfileScreen(){
+ if(!playerProfile&&cwAuthUser&&cwCloudProfile?.player_tag){playerProfile=normalizePlayerProfile({id:cwCloudProfile.player_tag,nickname:cwCloudProfile.nickname,createdAt:cwCloudProfile.created_at||new Date().toISOString(),bestTrophies:Number(cwCloudProfile.best_trophies)||0,currentTrophies:Number(cwCloudProfile.current_trophies)||0,cloudAccount:true});savePlayerProfile();}
  updatePlayerProfileStats();
  g.fillStyle='#07192d';g.fillRect(0,0,W,H);
  const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#174d73');bg.addColorStop(.52,'#102d50');bg.addColorStop(1,'#10172f');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -7185,6 +7250,8 @@ function playerProfileScreen(){
   txt(cwCloudStatus,480,425,9,'#9fc8d7','center',650);
  }else{
   const t=accountTrophyStats();
+  const profileCurrent=cwAuthUser&&cwCloudProfile?Number(cwCloudProfile.current_trophies)||t.current:t.current;
+  const profileBest=cwAuthUser&&cwCloudProfile?Number(cwCloudProfile.best_trophies)||Number(playerProfile.bestTrophies)||profileCurrent:Number(playerProfile.bestTrophies)||profileCurrent;
   g.fillStyle='rgba(7,23,43,.9)';rr(38,112,884,333,18);g.fill();g.strokeStyle='rgba(255,217,132,.68)';g.lineWidth=1.7;rr(38,112,884,333,18);g.stroke();
   const strip=g.createLinearGradient(58,135,898,250);strip.addColorStop(0,'#215d7e');strip.addColorStop(1,'#263c70');g.fillStyle=strip;rr(58,132,844,126,14);g.fill();
   g.fillStyle='#ffd66c';g.beginPath();g.arc(130,195,38,0,Math.PI*2);g.fill();
@@ -7192,9 +7259,9 @@ function playerProfileScreen(){
   txt(playerProfile.nickname,190,178,25,'#fff','left',950);
   txt('PLAYER TAG  '+(cwCloudProfile?.player_tag||playerProfile.id),191,204,10,'#c0e1eb','left',750);
   txt(cwAuthUser?'온라인 계정 연결됨 · 공개 프로필 사용 가능':'로컬 프로필 · 온라인 로그인이 필요합니다',191,230,10,cwAuthUser?'#a4f2cf':'#ffe1a2','left',750);
-  const cards=[{x:80,label:'현재 트로피',value:t.current,color:'#ffe08a'},{x:286,label:'최고 트로피',value:playerProfile.bestTrophies,color:'#ffd16b'},{x:492,label:'경쟁전 승리',value:economy.competitive.totalWins,color:'#a4f2c9'},{x:698,label:'경쟁전 경기',value:economy.competitive.totalMatches,color:'#a5dcff'}];
+  const cards=[{x:80,label:'현재 트로피',value:profileCurrent,color:'#ffe08a'},{x:286,label:'최고 트로피',value:profileBest,color:'#ffd16b'},{x:492,label:'경쟁전 승리',value:economy.competitive.totalWins,color:'#a4f2c9'},{x:698,label:'경쟁전 경기',value:economy.competitive.totalMatches,color:'#a5dcff'}];
   for(const q of cards){g.fillStyle='rgba(17,46,70,.96)';rr(q.x,278,182,91,11);g.fill();g.strokeStyle='rgba(155,213,225,.24)';rr(q.x+.5,278.5,181,90,10);g.stroke();txt(q.label,q.x+91,305,10,'#b7d7e2','center',750);txt(Number(q.value||0).toLocaleString('ko-KR'),q.x+91,343,25,q.color,'center',1000);}
-  const league=competitiveLeague(playerProfile.bestTrophies);
+  const league=competitiveLeague(profileBest);
   txt('최고 달성 리그  '+league.name,480,407,12,league.color,'center',900);
   drawPlayerAction(32,462,208,52,'닉네임 변경','내 이름 수정','#64cfbd');
   drawPlayerAction(264,462,208,52,'친구 프로필 찾기','플레이어 검색','#70c7ed');
@@ -7203,33 +7270,71 @@ function playerProfileScreen(){
  }
 }
 function playerLeaderboardScreen(){
- updatePlayerProfileStats();
- g.fillStyle='#07172a';g.fillRect(0,0,W,H);
- const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#1a5274');bg.addColorStop(1,'#10172e');g.fillStyle=bg;g.fillRect(0,0,W,H);
- txt('CHUNGRAM GLOBAL LEADERBOARD',480,39,10,'#f5d47f','center',950);
- txt('전체 트로피 랭킹',480,72,26,'#fff','center',1000);
- txt(cwLeaderboardStatus,480,96,9,cwLeaderboardStatus.includes('실패')?'#ffb49f':'#9be6d4','center',700);
- g.fillStyle='rgba(7,23,43,.92)';rr(65,108,830,342,14);g.fill();g.strokeStyle='rgba(255,216,132,.65)';g.lineWidth=1.4;rr(65,108,830,342,14);g.stroke();
- g.fillStyle='rgba(40,82,111,.95)';rr(81,119,798,26,7);g.fill();
- txt('순위',110,137,9,'#d2e6ed','center',850);txt('플레이어 · 눌러서 프로필 보기',155,137,9,'#d2e6ed','left',850);txt('최고 트로피',685,137,9,'#ffe18b','right',850);txt('현재 트로피',842,137,9,'#ffe18b','right',850);
- if(cwLeaderboardRows.length){
-  cwLeaderboardRows.slice(0,10).forEach((row,i)=>{
-   const y=166+i*26,me=!!(playerProfile?.cloudAccount&&row.player_tag===playerProfile.id);
-   if(me){g.fillStyle='rgba(76,184,156,.24)';rr(82,y-17,796,24,6);g.fill();}else if(i%2===0){g.fillStyle='rgba(255,255,255,.035)';rr(82,y-17,796,24,6);g.fill();}
-   if(i<3){g.fillStyle=i===0?'#ffd76d':(i===1?'#d5e8f0':'#d79568');g.beginPath();g.arc(110,y-5,8,0,Math.PI*2);g.fill();txt(String(i+1),110,y-2,9,'#25364a','center',1000);}else txt(String(i+1),110,y-2,10,'#b8d3df','center',700);
-   txt(String(row.nickname||'플레이어').slice(0,14),155,y-2,11,me?'#a7f1d1':'#fff','left',me?950:800);
-   txt(Number(row.best_trophies||0).toLocaleString('ko-KR'),685,y-2,11,'#ffe18b','right',900);
-   txt(Number(row.current_trophies||0).toLocaleString('ko-KR'),842,y-2,11,'#ffdb78','right',900);
-  });
-  const mine=playerProfile?.cloudAccount?cwLeaderboardRows.findIndex(r=>r.player_tag===playerProfile.id):-1;
-  if(mine>=0)txt(`내 순위  #${mine+1}`,480,430,10,'#a7f1d1','center',850);
-  else if(cwAuthUser)txt('내 계정은 현재 상위 50위 목록에 없습니다.',480,430,10,'#bdd4df','center',700);
+ g.fillStyle='#07519a';g.fillRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#1687d2');bg.addColorStop(.48,'#0756a5');bg.addColorStop(1,'#102e69');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.save();g.globalAlpha=.12;g.fillStyle='#d8f4ff';for(let i=0;i<14;i++){const x=(i*83+28)%960,y=(i*59+92)%540;g.beginPath();g.arc(x,y,18+(i%3)*8,0,Math.PI*2);g.fill();}g.restore();
+ txt('CHUNGRAM WARRIORS',480,34,10,'#bfeaff','center',900);
+ txt('전체 플레이어 랭킹',480,66,27,'#fff','center',1000);
+ txt(cwLeaderboardStatus,480,91,9,cwLeaderboardStatus.includes('실패')?'#ffd0c1':'#d0efff','center',750);
+ // Left identity panel, inspired by Brawl Stars' global leaderboard composition.
+ g.fillStyle='#07396f';rr(40,112,235,300,13);g.fill();g.strokeStyle='rgba(178,226,255,.65)';g.lineWidth=1.4;rr(40.5,112.5,234,299,12);g.stroke();
+ g.fillStyle='#ffb83f';rr(55,128,205,43,8);g.fill();g.strokeStyle='#ffe3a3';rr(55.5,128.5,204,42,7);g.stroke();
+ drawTrophyIcon(80,150,25,'#fff1b8',true);txt('GLOBAL',104,146,11,'#4b2a0c','left',1000);txt('CHUNGRAM',104,160,8,'#70420f','left',900);
+ txt('인증된 온라인 계정',60,202,10,'#c8e9ff','left',850);
+ txt(cwLeaderboardTotal.toLocaleString('ko-KR'),60,244,30,'#fff','left',1000);
+ txt('명의 플레이어',60,263,9,'#b5ddf4','left',750);
+ g.fillStyle='rgba(255,255,255,.10)';rr(55,284,205,1,2);g.fill();
+ if(cwAuthUser&&cwLeaderboardOwnProfile){
+  const own=cwLeaderboardOwnProfile,league=competitiveLeague(own.current_trophies);
+  txt('내 순위',60,310,10,'#bce8f5','left',800);
+  txt(cwLeaderboardOwnRank?`#${cwLeaderboardOwnRank}`:'계산 중',60,349,27,'#ffe08a','left',1000);
+  txt(String(own.nickname||playerProfile?.nickname||'내 프로필'),60,373,13,'#fff','left',950);
+  txt(`${Number(own.current_trophies||0).toLocaleString('ko-KR')} 🏆  ·  ${league.name}`,60,393,9,league.color,'left',850);
  }else{
-  drawTrophyBadge(480,255,58,'#f4ca62',true);
-  txt(cwLeaderboardStatus.includes('불러오는')?'랭킹을 불러오고 있습니다':'표시할 온라인 랭킹이 없습니다',480,320,15,'#fff','center',850);
-  txt(cwSupabaseClient?'인증된 공개 프로필이 등록되면 이곳에 표시됩니다.':'온라인 서버 연결을 확인해 주세요.',480,347,10,'#b5cfdd','center',650);
+  txt('내 순위 확인',60,310,10,'#bce8f5','left',800);
+  txt('온라인 로그인 필요',60,346,13,'#fff','left',900);
+  txt('이메일 인증을 마친 계정만',60,370,8,'#c8e3f4','left',700);
+  txt('랭킹 목록에 등록됩니다.',60,386,8,'#c8e3f4','left',700);
  }
- drawPlayerAction(350,463,260,48,'랭킹 새로고침','서버에서 최신 기록 불러오기','#70d8bd');
+ // Right leaderboard list.
+ g.fillStyle='rgba(4,28,62,.94)';rr(292,112,628,300,13);g.fill();g.strokeStyle='rgba(185,225,255,.72)';g.lineWidth=1.4;rr(292.5,112.5,627,299,12);g.stroke();
+ g.fillStyle='#1b65a5';rr(306,125,600,30,6);g.fill();
+ txt('순위',328,145,9,'#d7f0ff','center',900);txt('플레이어',378,145,9,'#d7f0ff','left',900);txt('티어',755,145,9,'#d7f0ff','center',900);txt('트로피',866,145,9,'#ffe7a5','right',900);
+ const visible=8,offset=Math.max(0,Math.floor(cwLeaderboardScroll)),rows=cwLeaderboardRows.slice(offset,offset+visible);
+ if(rows.length){
+  rows.forEach((row,i)=>{
+   const absolute=offset+i,top=161+i*29,centerY=top+13,me=!!(cwAuthUser&&cwLeaderboardOwnProfile?.player_tag===row.player_tag);
+   const medal=absolute===0?'#ffb83f':(absolute===1?'#b8d7e8':(absolute===2?'#c8895b':null));
+   g.fillStyle=absolute===0?'#b66b22':(me?'rgba(47,157,132,.46)':(i%2===0?'rgba(255,255,255,.105)':'rgba(255,255,255,.055)'));
+   rr(306,top,600,26,5);g.fill();
+   if(medal){g.fillStyle=medal;rr(313,top+3,29,20,4);g.fill();txt(String(absolute+1),327.5,top+17,11,'#263b57','center',1000);}
+   else txt(String(absolute+1),327,top+17,10,'#c7e3f3','center',850);
+   const nick=String(row.nickname||'플레이어');
+   g.fillStyle=absolute<3?'#ffdc7c':'#4aa5d5';g.beginPath();g.arc(362,centerY,9,0,Math.PI*2);g.fill();
+   txt(nick.trim().slice(0,1)||'전',362,centerY+3.5,9,'#092849','center',1000);
+   txt(nick.slice(0,13),379,top+12,11,me?'#a6ffd8':'#fff','left',me?1000:850);
+   txt(String(row.player_tag||''),379,top+22,7,'#bdd9eb','left',650);
+   const tier=competitiveLeague(row.current_trophies);
+   g.fillStyle=tier.color;rr(711,top+4,88,18,5);g.fill();txt(tier.name,755,top+17,8,'#182c48','center',950);
+   txt(Number(row.current_trophies||0).toLocaleString('ko-KR'),867,top+17,11,'#ffe28d','right',1000);
+  });
+  const maxScroll=Math.max(0,cwLeaderboardRows.length-visible);
+  txt(`${offset+1}–${Math.min(offset+visible,cwLeaderboardRows.length)} / ${cwLeaderboardTotal}명 · 목록을 위아래로 밀어 확인`,606,398,8,'#c5e6f7','center',700);
+  if(maxScroll>0){g.fillStyle='rgba(255,255,255,.18)';rr(892,161,3,232,2);g.fillStyle='#ffdc7a';const thumbH=Math.max(24,232*visible/cwLeaderboardRows.length),thumbY=161+(232-thumbH)*(offset/maxScroll);rr(891,thumbY,5,thumbH,3);g.fill();}
+ }else{
+  txt(cwLeaderboardBusy?'랭킹을 불러오고 있습니다':'아직 표시할 플레이어가 없습니다',606,262,15,'#fff','center',900);
+  txt(cwLeaderboardStatus,606,286,9,'#c7e6f6','center',700);
+ }
+ if(cwAuthUser&&cwLeaderboardOwnProfile){
+  const own=cwLeaderboardOwnProfile,league=competitiveLeague(own.current_trophies);
+  g.fillStyle='rgba(4,38,76,.96)';rr(40,424,880,48,9);g.fill();g.strokeStyle='rgba(255,222,135,.8)';rr(40.5,424.5,879,47,8);g.stroke();
+  txt('내 프로필',58,443,9,'#c5e9fa','left',800);txt(cwLeaderboardOwnRank?`#${cwLeaderboardOwnRank}`:'순위 확인 중',58,460,13,'#ffdf81','left',1000);
+  txt(String(own.nickname||'내 프로필'),174,451,13,'#fff','left',950);txt(String(own.player_tag||''),174,464,7.5,'#c4e2f2','left',650);
+  txt(league.name,610,452,10,league.color,'center',950);txt(`${Number(own.current_trophies||0).toLocaleString('ko-KR')} 🏆`,865,453,13,'#ffe18b','right',1000);
+ }else{
+  txt('온라인 로그인하면 이곳에 내 닉네임 · 순위 · 트로피가 표시됩니다.',480,449,10,'#d4eeff','center',750);
+ }
+ drawPlayerAction(720,482,190,42,'랭킹 새로고침','최신 순위 불러오기','#ffd36a');
 }
 
 function titleScreen(){
@@ -7248,10 +7353,13 @@ function titleScreen(){
  // Profile shortcut, always easy to find.
  const profileGrad=g.createLinearGradient(30,19,232,67);profileGrad.addColorStop(0,'#3d8cac');profileGrad.addColorStop(1,'#245b85');g.fillStyle=profileGrad;rr(29,21,214,44,12);g.fill();g.strokeStyle='#94e2e5';rr(29.5,21.5,213,43,11);g.stroke();
  g.fillStyle='#ffd96d';g.beginPath();g.arc(52,43,15,0,Math.PI*2);g.fill();txt('P',52,48,14,'#3b2b12','center',1000);
- txt(playerProfile?playerProfile.nickname:'프로필 만들기',76,39,12,'#fff','left',950);txt(cwAuthUser?'온라인 계정':'프로필 · 계정',76,54,8,'#bfeaf1','left',800);
+ txt(cwAuthUser?(cwCloudProfile?.nickname||playerProfile?.nickname||'내 프로필'):(playerProfile?.nickname||'프로필 만들기'),76,39,12,'#fff','left',950);txt(cwAuthUser?'온라인 계정':'프로필 · 계정',76,54,8,'#bfeaf1','left',800);
  // Quick finder shortcut.
  g.fillStyle='rgba(255,255,255,.15)';rr(253,24,132,37,10);g.fill();g.strokeStyle='rgba(208,247,249,.65)';rr(253.5,24.5,131,36,9);g.stroke();
  g.strokeStyle='#e4f8fb';g.lineWidth=2;g.beginPath();g.arc(271,40,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(276,45);g.lineTo(282,51);g.stroke();txt('친구 찾기',290,45,11,'#fff','left',900);
+ // Dedicated global leaderboard shortcut, always visible from the main lobby.
+ g.fillStyle='rgba(255,255,255,.15)';rr(397,24,177,37,10);g.fill();g.strokeStyle='rgba(255,222,128,.88)';g.lineWidth=1.2;rr(397.5,24.5,176,36,9);g.stroke();
+ drawTrophyIcon(419,42,21,'#ffd45f',true);txt('전체 랭킹',442,45,12,'#fff3c2','left',950);
  // Resource counter and wallet shortcut.
  g.fillStyle='rgba(255,255,255,.14)';rr(695,23,166,39,10);g.fill();g.strokeStyle='rgba(255,224,141,.7)';rr(695.5,23.5,165,38,9);g.stroke();
  g.fillStyle='#ffd45f';g.beginPath();g.arc(716,42,11,0,Math.PI*2);g.fill();txt('J',716,46,11,'#4a330b','center',1000);txt(`${Math.floor(economy.coins).toLocaleString('ko-KR')} J`,735,47,13,'#fff4c8','left',950);
