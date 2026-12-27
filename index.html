@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v227 · 온라인 로그인 화면 수정</title>
+<title>청람 워리어즈 v229 · 온라인 프로필 및 로비 개선</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -214,6 +214,52 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 #cwAccountPanel .cwa-foot{margin:11px 0 0;color:#8299aa;font-size:10px;line-height:1.5;text-align:center}
 @media(max-width:600px){#cwAccountPanel .cwa-card{padding:19px 16px 16px}#cwAccountPanel h2{font-size:21px}}
 
+/* Public player search + profile detail. Kept outside the canvas for reliable iPad typing. */
+#cwProfileSearchPanel{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:rgba(3,8,16,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:pan-y;overflow:auto;color:#f5f8fb;font-family:system-ui,-apple-system,sans-serif}
+#cwProfileSearchPanel[hidden],#cwProfileSearchPanel [hidden]{display:none!important}
+#cwProfileSearchPanel .cwp-card{width:min(100%,650px);max-height:94dvh;overflow:auto;padding:20px;border:1.5px solid #86d8d1;border-radius:20px;background:linear-gradient(155deg,#174b69 0%,#102b4a 48%,#111b34 100%);box-shadow:0 20px 60px #000b}
+#cwProfileSearchPanel .cwp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#cwProfileSearchPanel .cwp-kicker{font-size:9px;font-weight:950;letter-spacing:1.8px;color:#9ce9d8}
+#cwProfileSearchPanel h2{margin:4px 0 0;font-size:23px;line-height:1.25;color:#fff}
+#cwProfileSearchPanel .cwp-close{width:40px;height:40px;min-width:40px;display:grid;place-items:center;border-radius:12px;background:#274c69;border:1px solid #84b8cb;color:#fff;font-size:24px;box-shadow:none}
+#cwProfileSearchPanel .cwp-intro{margin:9px 0 15px;color:#c3d9e4;font-size:12px;line-height:1.55}
+#cwProfileSearchPanel .cwp-search-label{display:block;margin:0 0 6px;color:#d8eaf0;font-size:11px;font-weight:850}
+#cwProfileSearchPanel .cwp-search-row{display:flex;gap:8px;align-items:stretch}
+#cwProfileSearchPanel input{flex:1;min-width:0;height:46px;padding:0 13px;border:1.5px solid #7da5bb;border-radius:11px;background:#081b31;color:#fff;font-size:16px;outline:none;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#cwProfileSearchPanel input:focus{border-color:#ffe18d;box-shadow:0 0 0 3px #ffdc7927}
+#cwProfileSearchPanel button{position:relative;width:auto;height:auto;min-width:0;min-height:42px;padding:0 16px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f5c957;border:1px solid #ffe69c;color:#3e2b0c;font-size:13px;font-weight:950;box-shadow:0 3px 0 #795622;touch-action:manipulation}
+#cwProfileSearchPanel button:disabled{opacity:.55;filter:grayscale(.4)}
+#cwProfileSearchPanel .cwp-status{margin:11px 0 8px;min-height:18px;color:#b8d6e0;font-size:11px;line-height:1.5}
+#cwProfileSearchPanel .cwp-status.error{color:#ffc4b5}
+#cwProfileSearchPanel .cwp-results{display:grid;gap:7px;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+#cwProfileSearchPanel .cwp-result{width:100%;min-height:62px;height:auto;padding:9px 12px;display:flex;align-items:center;gap:11px;text-align:left;border:1px solid #547c94;border-radius:12px;background:rgba(7,25,44,.78);color:#fff;box-shadow:none}
+#cwProfileSearchPanel .cwp-result:active{transform:scale(.99);filter:brightness(1.12)}
+#cwProfileSearchPanel .cwp-result-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffe083,#e9934f);color:#37220b;font-size:16px;font-weight:1000}
+#cwProfileSearchPanel .cwp-result-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+#cwProfileSearchPanel .cwp-result-main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#fff}
+#cwProfileSearchPanel .cwp-result-main small{font-size:10px;color:#a8c8d8}
+#cwProfileSearchPanel .cwp-result-trophies{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
+#cwProfileSearchPanel .cwp-result-trophies strong{font-size:13px;color:#ffe18a}
+#cwProfileSearchPanel .cwp-result-trophies small{font-size:9px;color:#a9c6d5}
+#cwProfileSearchPanel .cwp-empty{padding:18px 12px;border:1px dashed #527c92;border-radius:12px;color:#b8d1dc;text-align:center;font-size:12px;line-height:1.6}
+#cwProfileSearchPanel .cwp-detail{margin-top:12px;padding:14px;border:1px solid #6b99ab;border-radius:15px;background:rgba(5,21,39,.72)}
+#cwProfileSearchPanel .cwp-back{min-height:34px;margin:0 0 12px;padding:0 11px;background:#294d68;border:1px solid #719bb2;color:#e6f4fa;box-shadow:none;font-size:11px}
+#cwProfileSearchPanel .cwp-player-head{display:flex;align-items:center;gap:12px;padding:5px 0 14px}
+#cwProfileSearchPanel .cwp-avatar{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;border:2px solid #ffe08c;border-radius:16px;background:linear-gradient(145deg,#ffe28a,#d78b49);color:#3a270d;font-size:19px;font-weight:1000}
+#cwProfileSearchPanel .cwp-player-ident{min-width:0}
+#cwProfileSearchPanel .cwp-player-ident h3{margin:0 0 3px;font-size:20px;color:#fff;overflow-wrap:anywhere}
+#cwProfileSearchPanel .cwp-player-ident p{margin:0 0 5px;color:#9fc7d7;font-size:10px;letter-spacing:.5px}
+#cwProfileSearchPanel .cwp-public-mark{display:inline-block;padding:3px 7px;border-radius:5px;background:#245c54;color:#b7f6df;font-size:9px;font-weight:850}
+#cwProfileSearchPanel .cwp-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cwProfileSearchPanel .cwp-stat{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #3c627d;border-radius:10px;background:#112d48}
+#cwProfileSearchPanel .cwp-stat span{font-size:10px;color:#afcbd8}
+#cwProfileSearchPanel .cwp-stat strong{font-size:22px;color:#ffdf88;font-weight:950;font-variant-numeric:tabular-nums}
+#cwProfileSearchPanel .cwp-detail-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:9px;background:#0b2238;color:#a9cbd8;font-size:11px}
+#cwProfileSearchPanel .cwp-detail-foot strong{color:#a7edcb;font-size:14px}
+#cwProfileSearchPanel .cwp-join{margin-left:auto;color:#8eabba;font-size:9px}
+#cwProfileSearchPanel .cwp-privacy{margin:10px 0 0;color:#8faebd;font-size:9px;line-height:1.5}
+@media(max-width:520px){#cwProfileSearchPanel .cwp-card{padding:16px 13px;border-radius:16px}#cwProfileSearchPanel h2{font-size:20px}#cwProfileSearchPanel .cwp-result-trophies small{display:none}}
+
 </style>
 <style>
 /* iPad Safari: keep multi-touch game controls from handing gestures to page scrolling. */
@@ -335,6 +381,33 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
   <p class="cwa-foot">이메일과 비밀번호는 다른 플레이어에게 공개되지 않습니다. 닉네임·플레이어 ID·트로피·전적은 랭킹에 공개됩니다. 실명이나 학교명은 닉네임으로 사용하지 마세요.</p>
  </section>
 </div>
+<div id="cwProfileSearchPanel" hidden aria-hidden="true">
+ <section class="cwp-card" role="dialog" aria-modal="true" aria-labelledby="cwpTitle">
+  <div class="cwp-head">
+   <div><div class="cwp-kicker">CHUNGRAM PLAYER NETWORK</div><h2 id="cwpTitle">플레이어 프로필 찾기</h2></div>
+   <button type="button" class="cwp-close" id="cwpClose" aria-label="닫기">×</button>
+  </div>
+  <p class="cwp-intro">친구의 닉네임 또는 플레이어 태그를 검색해 공개 프로필을 확인하세요.</p>
+  <form id="cwpSearchForm" class="cwp-search-form" autocomplete="off">
+   <label class="cwp-search-label" for="cwpSearchInput">플레이어 검색</label>
+   <div class="cwp-search-row"><input id="cwpSearchInput" type="search" maxlength="24" placeholder="닉네임 또는 CW-플레이어태그" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button id="cwpSearchSubmit" type="submit">검색</button></div>
+  </form>
+  <p id="cwpSearchStatus" class="cwp-status" role="status" aria-live="polite">두 글자 이상 입력해 검색하세요.</p>
+  <div id="cwpSearchResults" class="cwp-results" aria-live="polite"></div>
+  <section id="cwpProfileDetail" class="cwp-detail" hidden aria-label="플레이어 상세 프로필">
+   <button type="button" id="cwpDetailBack" class="cwp-back">← 검색 결과</button>
+   <div class="cwp-player-head"><div id="cwpDetailAvatar" class="cwp-avatar">CW</div><div class="cwp-player-ident"><h3 id="cwpDetailNickname">플레이어</h3><p id="cwpDetailTag">CW-XXXXXXXXXX</p><span class="cwp-public-mark">공개 프로필</span></div></div>
+   <div class="cwp-stat-grid">
+    <div class="cwp-stat"><span>현재 트로피</span><strong id="cwpDetailCurrent">0</strong></div>
+    <div class="cwp-stat"><span>최고 트로피</span><strong id="cwpDetailBest">0</strong></div>
+    <div class="cwp-stat"><span>경쟁전 승리</span><strong id="cwpDetailWins">0</strong></div>
+    <div class="cwp-stat"><span>경쟁전 경기</span><strong id="cwpDetailMatches">0</strong></div>
+   </div>
+   <div class="cwp-detail-foot"><span>승률</span><strong id="cwpDetailRate">—</strong><span class="cwp-join" id="cwpDetailJoined"></span></div>
+   <p class="cwp-privacy">이메일과 비밀번호는 공개되지 않습니다. 캐릭터별 상세 전적은 계정 소유자만 볼 수 있습니다.</p>
+  </section>
+ </section>
+</div>
 <div id="controls" hidden>
 <button id="a" aria-label="일반 공격" title="일반 공격">
 <svg viewBox="0 0 24 24"><path d="M14 4l6 6M3 21l7-7M5 19l-2 2M7 17l-2-2M10 14L20 4"/></svg><span class="control-label">공격</span><span class="cd" id="cdA"></span></button>
@@ -403,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v227';
+const APP_VERSION='v229';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -1357,11 +1430,99 @@ async function cwHandleSignOut(){if(!cwSupabaseClient)return;try{const {error}=a
 async function cwSubmitAccountForm(event){event.preventDefault();if(!cwSupabaseClient&&cwHasBackendConfig()){cwSetAccountStatus('온라인 라이브러리를 불러오고 있습니다.');await cwInitializeCloud();}if(!cwSupabaseClient){cwSetAccountStatus('온라인 서버 설정 또는 라이브러리 연결을 확인해 주세요.',true);return;}if(cwCloudBusy){cwSetAccountStatus('요청을 처리하고 있습니다. 잠시 후 다시 시도해 주세요.');return;}const email=String(cwaEmail.value||'').trim().toLowerCase(),password=String(cwaPassword.value||''),signingUp=cwAuthMode==='signup';if(!email||!cwaEmail.validity.valid){cwSetAccountStatus('올바른 이메일 주소를 입력해 주세요.',true);return;}if(password.length<8){cwSetAccountStatus('비밀번호는 8자 이상이어야 합니다.',true);return;}let nickname='';if(signingUp){nickname=cwCleanNickname(cwaNickname.value);if([...nickname].length<2||[...nickname].length>12){cwSetAccountStatus('닉네임은 2~12자로 입력해 주세요.',true);return;}if(password!==cwaConfirm.value){cwSetAccountStatus('비밀번호 확인이 일치하지 않습니다.',true);return;}}
  cwCloudBusy=true;cwaSubmit.disabled=true;cwaSubmit.textContent=signingUp?'계정 생성 중…':'로그인 중…';cwSetAccountStatus('서버에 안전하게 연결하고 있습니다.');try{if(signingUp){const {data,error}=await cwSupabaseClient.auth.signUp({email,password,options:{data:{nickname},emailRedirectTo:new URL('./',location.href).href}});if(error)throw error;cwaPassword.value='';cwaConfirm.value='';if(data.session&&data.user){cwAuthUser=data.user;await cwLoadCloudProfile(data.user);if(cwCloudStatus==='온라인 계정 연결됨'){cwCloseAccountPanel();scene='playerProfile';}}else{cwSetAuthMode('signin');cwSetAccountStatus('가입 요청이 접수되었습니다. 이메일 인증이 활성화되어 있다면 받은 편지함에서 인증을 완료한 뒤 로그인해 주세요.');}}else{const {data,error}=await cwSupabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(data.user){cwAuthUser=data.user;await cwLoadCloudProfile(data.user);if(cwCloudStatus==='온라인 계정 연결됨'){cwCloseAccountPanel();scene='playerProfile';}}}}catch(err){cwSetAccountStatus(cwFriendlyError(err),true);}finally{cwCloudBusy=false;cwaSubmit.disabled=false;cwaSubmit.textContent=cwAuthMode==='signup'?'계정 만들기':'로그인';cwaPassword.value='';cwaConfirm.value='';}}
 async function cwRefreshLeaderboard(){if(cwLeaderboardBusy)return;if(!cwSupabaseClient){cwLeaderboardRows=[];cwLeaderboardStatus='서버 설정 필요 · supabase-config.js를 확인하세요.';return;}cwLeaderboardBusy=true;cwLeaderboardStatus='랭킹 불러오는 중…';try{const {data,error}=await cwSupabaseClient.from('cw_profiles').select('player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at').order('best_trophies',{ascending:false}).order('current_trophies',{ascending:false}).order('created_at',{ascending:true}).order('player_tag',{ascending:true}).limit(50);if(error)throw error;cwLeaderboardRows=Array.isArray(data)?data:[];cwLeaderboardStatus=cwLeaderboardRows.length?`온라인 랭킹 · ${cwLeaderboardRows.length}명 표시`:'아직 등록된 플레이어가 없습니다.';}catch(err){cwLeaderboardRows=[];cwLeaderboardStatus='랭킹을 불러오지 못했습니다 · '+cwFriendlyError(err);}finally{cwLeaderboardBusy=false;}}
+// Public player finder: reads only fields exposed by the existing verified-profile RLS policy.
+const cwpPanel=document.getElementById('cwProfileSearchPanel');
+const cwpSearchForm=document.getElementById('cwpSearchForm');
+const cwpSearchInput=document.getElementById('cwpSearchInput');
+const cwpSearchSubmit=document.getElementById('cwpSearchSubmit');
+const cwpSearchStatus=document.getElementById('cwpSearchStatus');
+const cwpSearchResults=document.getElementById('cwpSearchResults');
+const cwpDetail=document.getElementById('cwpProfileDetail');
+let cwProfileSearchRows=[],cwProfileSearchBusy=false,cwProfileSearchLastTerm='';
+function cwSetPublicSearchStatus(message,isError=false){if(!cwpSearchStatus)return;cwpSearchStatus.textContent=message;cwpSearchStatus.classList.toggle('error',!!isError);}
+function cwOpenPublicProfileSearch(){
+ if(!cwpPanel)return;
+ cwpPanel.hidden=false;cwpPanel.setAttribute('aria-hidden','false');
+ cwpDetail.hidden=true;cwpSearchResults.hidden=false;
+ cwSetPublicSearchStatus(cwSupabaseClient?'닉네임 또는 플레이어 태그를 두 글자 이상 입력하세요.':'온라인 프로필 서버에 연결하고 있습니다.');
+ if(cwProfileSearchLastTerm)cwpSearchInput.value=cwProfileSearchLastTerm;
+ Promise.resolve(cwInitializeCloud()).then(ok=>{if(cwpPanel.hidden)return;if(ok&&cwSupabaseClient)cwSetPublicSearchStatus('인증된 공개 프로필을 검색할 수 있습니다.');else cwSetPublicSearchStatus('서버에 연결하지 못했습니다. 인터넷과 Supabase 설정을 확인해 주세요.',true);});
+ setTimeout(()=>{try{cwpSearchInput.focus({preventScroll:true});}catch(_){try{cwpSearchInput.focus();}catch(__){}}},90);
+}
+function cwClosePublicProfileSearch(){if(!cwpPanel)return;cwpPanel.hidden=true;cwpPanel.setAttribute('aria-hidden','true');}
+function cwFormatPublicDate(value){if(!value)return '가입일 정보 없음';const d=new Date(value);if(Number.isNaN(d.getTime()))return '가입일 정보 없음';return `가입 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;}
+function cwRenderPublicProfileRows(rows){
+ if(!cwpSearchResults)return;cwpSearchResults.replaceChildren();
+ if(!rows.length){const empty=document.createElement('div');empty.className='cwp-empty';empty.textContent='검색 결과가 없습니다. 닉네임의 일부 또는 플레이어 태그를 다시 확인해 주세요.';cwpSearchResults.appendChild(empty);return;}
+ const fragment=document.createDocumentFragment();
+ rows.forEach(row=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='cwp-result';
+  const avatar=document.createElement('span');avatar.className='cwp-result-avatar';avatar.textContent=String(row.nickname||'전사').trim().slice(0,1)||'전';
+  const main=document.createElement('span');main.className='cwp-result-main';
+  const name=document.createElement('strong');name.textContent=String(row.nickname||'플레이어');
+  const tag=document.createElement('small');tag.textContent=String(row.player_tag||'');main.append(name,tag);
+  const stats=document.createElement('span');stats.className='cwp-result-trophies';
+  const trophies=document.createElement('strong');trophies.textContent=`🏆 ${Number(row.best_trophies||0).toLocaleString('ko-KR')}`;
+  const sub=document.createElement('small');sub.textContent=`현재 ${Number(row.current_trophies||0).toLocaleString('ko-KR')}`;stats.append(trophies,sub);
+  btn.append(avatar,main,stats);btn.addEventListener('click',()=>cwShowPublicProfile(row));fragment.appendChild(btn);
+ });
+ cwpSearchResults.appendChild(fragment);
+}
+function cwShowPublicProfile(row){
+ if(!row||!cwpPanel)return;
+ cwpPanel.hidden=false;cwpPanel.setAttribute('aria-hidden','false');
+ cwpSearchResults.hidden=true;cwpDetail.hidden=false;
+ const nickname=String(row.nickname||'플레이어'),tag=String(row.player_tag||'');
+ document.getElementById('cwpDetailAvatar').textContent=nickname.trim().slice(0,1)||'전';
+ document.getElementById('cwpDetailNickname').textContent=nickname;
+ document.getElementById('cwpDetailTag').textContent=tag;
+ document.getElementById('cwpDetailCurrent').textContent=Number(row.current_trophies||0).toLocaleString('ko-KR');
+ document.getElementById('cwpDetailBest').textContent=Number(row.best_trophies||0).toLocaleString('ko-KR');
+ document.getElementById('cwpDetailWins').textContent=Number(row.ranked_wins||0).toLocaleString('ko-KR');
+ document.getElementById('cwpDetailMatches').textContent=Number(row.ranked_matches||0).toLocaleString('ko-KR');
+ const wins=Math.max(0,Number(row.ranked_wins)||0),matches=Math.max(0,Number(row.ranked_matches)||0);
+ document.getElementById('cwpDetailRate').textContent=matches?`${Math.round(wins/matches*100)}%`:'—';
+ document.getElementById('cwpDetailJoined').textContent=cwFormatPublicDate(row.created_at);
+ cwSetPublicSearchStatus('플레이어 공개 프로필');
+}
+async function cwSearchPublicProfiles(event){
+ if(event)event.preventDefault();if(cwProfileSearchBusy)return;
+ const term=String(cwpSearchInput?.value||'').trim().replace(/[%_]/g,'').slice(0,24);
+ if([...term].length<2){cwSetPublicSearchStatus('검색어를 두 글자 이상 입력해 주세요.',true);cwpSearchInput?.focus();return;}
+ cwProfileSearchLastTerm=term;cwProfileSearchBusy=true;if(cwpSearchSubmit){cwpSearchSubmit.disabled=true;cwpSearchSubmit.textContent='검색 중…';}
+ cwSetPublicSearchStatus('플레이어를 찾고 있습니다.');cwpSearchResults.replaceChildren();cwpSearchResults.hidden=false;cwpDetail.hidden=true;
+ try{
+  const ready=await cwInitializeCloud();if(!ready||!cwSupabaseClient)throw new Error('Supabase 서버에 연결하지 못했습니다.');
+  const fields='player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at';
+  const [nameResult,tagResult]=await Promise.all([
+   cwSupabaseClient.from('cw_profiles').select(fields).ilike('nickname',`%${term}%`).order('best_trophies',{ascending:false}).limit(12),
+   cwSupabaseClient.from('cw_profiles').select(fields).ilike('player_tag',`%${term.toUpperCase()}%`).order('best_trophies',{ascending:false}).limit(12)
+  ]);
+  if(nameResult.error)throw nameResult.error;if(tagResult.error)throw tagResult.error;
+  const byTag=new Map();[...(nameResult.data||[]),...(tagResult.data||[])].forEach(row=>{if(row?.player_tag)byTag.set(row.player_tag,row);});
+  const rows=[...byTag.values()].sort((a,b)=>{
+   const ae=String(a.nickname||'').toLowerCase()===term.toLowerCase()||String(a.player_tag||'').toLowerCase()===term.toLowerCase();
+   const be=String(b.nickname||'').toLowerCase()===term.toLowerCase()||String(b.player_tag||'').toLowerCase()===term.toLowerCase();
+   return Number(be)-Number(ae)||(Number(b.best_trophies)||0)-(Number(a.best_trophies)||0)||String(a.nickname||'').localeCompare(String(b.nickname||''),'ko');
+  }).slice(0,20);
+  cwProfileSearchRows=rows;cwRenderPublicProfileRows(rows);
+  cwSetPublicSearchStatus(rows.length?`${rows.length}명의 공개 프로필을 찾았습니다. 플레이어를 눌러 상세 정보를 확인하세요.`:'검색 결과가 없습니다.');
+ }catch(err){console.error('CW public profile search:',err);cwSetPublicSearchStatus('프로필 검색에 실패했습니다 · '+cwFriendlyError(err),true);}
+ finally{cwProfileSearchBusy=false;if(cwpSearchSubmit){cwpSearchSubmit.disabled=false;cwpSearchSubmit.textContent='검색';}}
+}
+function cwOpenPublicProfileFromLeaderboard(row){if(!row)return;cwOpenPublicProfileSearch();cwShowPublicProfile(row);}
+
 async function cwInitializeCloud(){if(!cwHasBackendConfig()){cwCloudStatus='서버 설정 필요';return false;}try{await cwEnsureSupabaseSdk();if(!cwSupabaseClient){const cfg=window.CW_SUPABASE_CONFIG;cwSupabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});const {data,error}=await cwSupabaseClient.auth.getSession();if(error)throw error;if(data.session?.user){cwAuthUser=data.session.user;await cwLoadCloudProfile(cwAuthUser);}else{cwCloudStatus='서버 연결 준비 완료';}cwSupabaseClient.auth.onAuthStateChange((event,session)=>{cwAuthUser=session?.user||null;if(cwAuthUser){if((event==='SIGNED_IN'||event==='USER_UPDATED')&&!cwCloudBusy)Promise.resolve().then(()=>cwLoadCloudProfile(cwAuthUser));}else{cwCloudProfile=null;cwSyncBlockedConflict=false;if(playerProfile){playerProfile=normalizePlayerProfile({...playerProfile,cloudAccount:false});savePlayerProfile();}}});}return true;}catch(err){cwSupabaseClient=null;cwCloudStatus='서버 연결 실패';console.error('CW Supabase init:',err);return false;}}
 if(cwaClose)cwaClose.addEventListener('click',cwCloseAccountPanel);
 if(cwaPanel)cwaPanel.addEventListener('pointerdown',e=>{if(e.target===cwaPanel)cwCloseAccountPanel();});
 if(cwaModeSwitch)cwaModeSwitch.addEventListener('click',()=>cwSetAuthMode(cwAuthMode==='signup'?'signin':'signup'));
 if(cwaForm)cwaForm.addEventListener('submit',cwSubmitAccountForm);
+if(cwpSearchForm)cwpSearchForm.addEventListener('submit',cwSearchPublicProfiles);
+const cwpClose=document.getElementById('cwpClose'),cwpDetailBack=document.getElementById('cwpDetailBack');
+if(cwpClose)cwpClose.addEventListener('click',cwClosePublicProfileSearch);
+if(cwpDetailBack)cwpDetailBack.addEventListener('click',()=>{cwpDetail.hidden=true;cwpSearchResults.hidden=false;cwSetPublicSearchStatus(cwProfileSearchRows.length?`${cwProfileSearchRows.length}명의 검색 결과`:'검색어를 입력해 프로필을 찾아보세요.');});
+if(cwpPanel)cwpPanel.addEventListener('pointerdown',e=>{if(e.target===cwpPanel)cwClosePublicProfileSearch();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cwpPanel&&!cwpPanel.hidden)cwClosePublicProfileSearch();});
 function drawTrophyIcon(x,y,size,color='#e8c46a',glow=false){
  // Custom canvas trophy mark. Drawn from paths so it looks consistent on iPad/Samsung.
  const k=size/40;
@@ -3872,7 +4033,8 @@ function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','
  if(scene==='jfarmZones'||scene==='jfarmMap'||scene==='jfarmInventory'||scene==='jfarmShop'||scene==='jfarmCodex'||scene==='jfarmHome'||scene==='jfarmInterior'||scene==='jfarmComputerShop'||scene==='jfarmRecipeBox'||scene==='jfarmRecipeBook'||scene==='jfarmCooking'||scene==='jfarmRecipeBoard'||scene==='jfarmFridge'||scene==='jfarmFoodMarket'){jfarmHandleClick(x,y);}
  else if(scene==='title'){
    // Player profile shortcut.
-   if(x>=480&&x<=640&&y>=10&&y<=72)scene='playerProfile';
+   if(x>=22&&x<=245&&y>=10&&y<=76)scene='playerProfile';
+   else if(x>=250&&x<=390&&y>=10&&y<=76)cwOpenPublicProfileSearch();
    // Wallet / save-load shortcut.
    else if(x>=735&&x<=950&&y>=10&&y<=72)scene='wallet';
    // Bottom navigation: Home · JFarm · Fighters · Store · More.
@@ -3901,11 +4063,17 @@ function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','
    }
  }
  else if(scene==='playerProfile'){
-   if(!playerProfile&&y>=335&&y<=425){if(x>=145&&x<=465)cwOpenAccountPanel('signup');else if(x>=495&&x<=815)openPlayerNicknameDialog();}
-   else if(playerProfile&&y>=450&&y<=525){if(x>=55&&x<=315)openPlayerNicknameDialog();else if(x>=345&&x<=615){if(cwAuthUser)cwHandleSignOut();else cwOpenAccountPanel('signin');}else if(x>=640&&x<=910){scene='playerLeaderboard';cwRefreshLeaderboard();}}
+   if(!playerProfile&&y>=330&&y<=425){if(x>=35&&x<=325)cwOpenAccountPanel('signup');else if(x>=335&&x<=625)openPlayerNicknameDialog();else if(x>=635&&x<=925)cwOpenPublicProfileSearch();}
+   else if(playerProfile&&y>=450&&y<=525){
+    if(x>=25&&x<=245)openPlayerNicknameDialog();
+    else if(x>=255&&x<=485)cwOpenPublicProfileSearch();
+    else if(x>=487&&x<=716){scene='playerLeaderboard';cwRefreshLeaderboard();}
+    else if(x>=720&&x<=945){if(cwAuthUser)cwHandleSignOut();else cwOpenAccountPanel('signin');}
+   }
  }
  else if(scene==='playerLeaderboard'){
    if(y>=450&&y<=525&&x>=320&&x<=640)cwRefreshLeaderboard();
+   else if(y>=150&&y<418){const index=Math.floor((y-150)/26);if(index>=0&&index<cwLeaderboardRows.length)cwOpenPublicProfileFromLeaderboard(cwLeaderboardRows[index]);}
  }
  else if(scene==='more'){
    if(x<180&&y<70)title();
@@ -7001,239 +7169,153 @@ function drawPlayerAction(x,y,w,h,label,sub='',accent='#e4bd69'){
 }
 function playerProfileScreen(){
  updatePlayerProfileStats();
- g.fillStyle='#08111d';g.fillRect(0,0,W,H);
- const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#142a3a');bg.addColorStop(1,'#080f1a');g.fillStyle=bg;g.fillRect(0,0,W,H);
- txt('PLAYER PROFILE',480,59,13,'#e6c77e','center',950);
- txt('플레이어 프로필',480,96,30,'#f5f8fb','center',1000);
+ g.fillStyle='#07192d';g.fillRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#174d73');bg.addColorStop(.52,'#102d50');bg.addColorStop(1,'#10172f');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<8;i++){g.beginPath();g.arc(90+i*122,100+(i%3)*18,32+(i%2)*15,0,Math.PI*2);g.fill();}
+ txt('PLAYER HUB',480,55,12,'#9be6dc','center',950);
+ txt('플레이어 프로필',480,91,29,'#fff','center',1000);
  if(!playerProfile){
-  g.fillStyle='rgba(12,26,40,.94)';rr(150,133,660,300,18);g.fill();g.strokeStyle='rgba(220,184,104,.65)';g.lineWidth=1.5;rr(150,133,660,300,18);g.stroke();
-  drawTrophyBadge(480,213,76,'#d7b66b',true);
-  txt('청람 워리어즈 플레이어 계정',480,286,22,'#f5f8fb','center',900);
-  txt('온라인 계정으로 다른 기기와 트로피 기록을 동기화할 수 있습니다.',480,318,12,'#b8c9d5','center',700);
-  drawPlayerAction(160,348,300,62,'이메일 계정 만들기','온라인 로그인 · 기록 동기화','#72cfc3');
-  drawPlayerAction(500,348,300,62,'로컬 프로필 만들기','이 기기에만 저장','#e8c16e');
-  txt(cwCloudStatus,480,459,10,'#8fa7b8','center',650);
+  g.fillStyle='rgba(7,23,43,.88)';rr(105,118,750,316,18);g.fill();g.strokeStyle='rgba(255,217,132,.75)';g.lineWidth=2;rr(105,118,750,316,18);g.stroke();
+  drawTrophyBadge(480,198,70,'#f4ca62',true);
+  txt('청람 워리어즈 플레이어 계정',480,264,22,'#fff','center',950);
+  txt('온라인 계정을 만들면 친구에게 프로필을 공개하고 기록을 공유할 수 있어요.',480,293,11,'#c4deea','center',700);
+  drawPlayerAction(48,345,270,62,'이메일 계정 만들기','온라인 프로필 등록','#70d8bd');
+  drawPlayerAction(345,345,270,62,'로컬 프로필 만들기','이 기기에만 저장','#f4c85e');
+  drawPlayerAction(642,345,270,62,'친구 프로필 찾기','공개 플레이어 검색','#78c9f4');
+  txt(cwCloudStatus,480,425,9,'#9fc8d7','center',650);
  }else{
   const t=accountTrophyStats();
-  g.fillStyle='rgba(12,26,40,.94)';rr(54,125,852,326,18);g.fill();g.strokeStyle='rgba(220,184,104,.55)';g.lineWidth=1.4;rr(54,125,852,326,18);g.stroke();
-  g.fillStyle='rgba(30,52,70,.85)';rr(80,151,800,114,13);g.fill();
-  g.fillStyle='#d9b664';g.beginPath();g.arc(144,207,35,0,Math.PI*2);g.fill();
-  txt(playerProfile.nickname.slice(0,1),144,218,30,'#1d2933','center',1000);
-  txt(playerProfile.nickname,204,194,24,'#f7f8fa','left',950);
-  txt('PLAYER ID  '+playerProfile.id,205,220,11,'#b2c4d0','left',700);
-  txt(playerProfile.cloudAccount?(cwSyncBlockedConflict?'온라인 계정 연결됨 · 동기화 충돌':'온라인 계정 연결됨 · 클라우드 동기화'):'로컬 프로필 · 이 기기에 저장',205,241,9,playerProfile.cloudAccount?'#88e0bf':'#88cabb', 'left',700);
-  const cards=[{x:88,label:'현재 트로피',value:t.current,color:'#e7c26d'},{x:291,label:'계정 최고 트로피',value:playerProfile.bestTrophies,color:'#f0d88e'},{x:494,label:'경쟁전 승리',value:economy.competitive.totalWins,color:'#83dfb2'},{x:697,label:'경쟁전 경기',value:economy.competitive.totalMatches,color:'#91c9ed'}];
-  for(const q of cards){g.fillStyle='rgba(22,40,56,.95)';rr(q.x,290,175,91,10);g.fill();g.strokeStyle='rgba(147,174,190,.25)';rr(q.x+.5,290.5,174,90,10);g.stroke();txt(q.label,q.x+87.5,316,10,'#9fb4c2','center',700);txt(Number(q.value||0).toLocaleString('ko-KR'),q.x+87.5,352,24,q.color,'center',950);}
+  g.fillStyle='rgba(7,23,43,.9)';rr(38,112,884,333,18);g.fill();g.strokeStyle='rgba(255,217,132,.68)';g.lineWidth=1.7;rr(38,112,884,333,18);g.stroke();
+  const strip=g.createLinearGradient(58,135,898,250);strip.addColorStop(0,'#215d7e');strip.addColorStop(1,'#263c70');g.fillStyle=strip;rr(58,132,844,126,14);g.fill();
+  g.fillStyle='#ffd66c';g.beginPath();g.arc(130,195,38,0,Math.PI*2);g.fill();
+  txt(playerProfile.nickname.slice(0,1),130,207,31,'#44300d','center',1000);
+  txt(playerProfile.nickname,190,178,25,'#fff','left',950);
+  txt('PLAYER TAG  '+(cwCloudProfile?.player_tag||playerProfile.id),191,204,10,'#c0e1eb','left',750);
+  txt(cwAuthUser?'온라인 계정 연결됨 · 공개 프로필 사용 가능':'로컬 프로필 · 온라인 로그인이 필요합니다',191,230,10,cwAuthUser?'#a4f2cf':'#ffe1a2','left',750);
+  const cards=[{x:80,label:'현재 트로피',value:t.current,color:'#ffe08a'},{x:286,label:'최고 트로피',value:playerProfile.bestTrophies,color:'#ffd16b'},{x:492,label:'경쟁전 승리',value:economy.competitive.totalWins,color:'#a4f2c9'},{x:698,label:'경쟁전 경기',value:economy.competitive.totalMatches,color:'#a5dcff'}];
+  for(const q of cards){g.fillStyle='rgba(17,46,70,.96)';rr(q.x,278,182,91,11);g.fill();g.strokeStyle='rgba(155,213,225,.24)';rr(q.x+.5,278.5,181,90,10);g.stroke();txt(q.label,q.x+91,305,10,'#b7d7e2','center',750);txt(Number(q.value||0).toLocaleString('ko-KR'),q.x+91,343,25,q.color,'center',1000);}
   const league=competitiveLeague(playerProfile.bestTrophies);
-  txt('최고 달성 리그  '+league.name,480,405,12,league.color,'center',850);
-  drawPlayerAction(62,466,244,51,'닉네임 변경','프로필 이름 수정','#72cfc3');
-  drawPlayerAction(358,466,244,51,playerProfile.cloudAccount?'로그아웃':'계정 연결','온라인 계정 관리',playerProfile.cloudAccount?'#e7a08d':'#e8c16e');
-  drawPlayerAction(654,466,244,51,'전체 랭킹 보기','글로벌 트로피 순위','#e8c16e');
+  txt('최고 달성 리그  '+league.name,480,407,12,league.color,'center',900);
+  drawPlayerAction(32,462,208,52,'닉네임 변경','내 이름 수정','#64cfbd');
+  drawPlayerAction(264,462,208,52,'친구 프로필 찾기','플레이어 검색','#70c7ed');
+  drawPlayerAction(496,462,208,52,'전체 랭킹','트로피 순위','#f1c65e');
+  drawPlayerAction(728,462,208,52,cwAuthUser?'로그아웃':'온라인 로그인',cwAuthUser?'계정 연결 종료':'계정 연결하기',cwAuthUser?'#f19b86':'#72d5bd');
  }
 }
 function playerLeaderboardScreen(){
  updatePlayerProfileStats();
- g.fillStyle='#08111d';g.fillRect(0,0,W,H);
- const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#142638');bg.addColorStop(1,'#070e18');g.fillStyle=bg;g.fillRect(0,0,W,H);
- txt('CHUNGRAM GLOBAL LEADERBOARD',480,44,11,'#e7c77c','center',950);
- txt('전체 트로피 랭킹',480,79,27,'#f5f8fb','center',1000);
- txt(cwLeaderboardStatus,480,104,10,cwLeaderboardStatus.includes('실패')?'#ffb49f':'#91c9c0','center',700);
- g.fillStyle='rgba(13,28,43,.96)';rr(78,122,804,326,14);g.fill();g.strokeStyle='rgba(216,180,105,.55)';g.lineWidth=1.3;rr(78,122,804,326,14);g.stroke();
- g.fillStyle='rgba(35,53,70,.95)';rr(94,136,772,28,7);g.fill();
- txt('순위',119,155,9,'#b8c8d4','center',800);txt('플레이어',170,155,9,'#b8c8d4','left',800);txt('최고 트로피',685,155,9,'#f0d88e','right',800);txt('현재 트로피',830,155,9,'#e7c26d','right',800);
+ g.fillStyle='#07172a';g.fillRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#1a5274');bg.addColorStop(1,'#10172e');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ txt('CHUNGRAM GLOBAL LEADERBOARD',480,39,10,'#f5d47f','center',950);
+ txt('전체 트로피 랭킹',480,72,26,'#fff','center',1000);
+ txt(cwLeaderboardStatus,480,96,9,cwLeaderboardStatus.includes('실패')?'#ffb49f':'#9be6d4','center',700);
+ g.fillStyle='rgba(7,23,43,.92)';rr(65,108,830,342,14);g.fill();g.strokeStyle='rgba(255,216,132,.65)';g.lineWidth=1.4;rr(65,108,830,342,14);g.stroke();
+ g.fillStyle='rgba(40,82,111,.95)';rr(81,119,798,26,7);g.fill();
+ txt('순위',110,137,9,'#d2e6ed','center',850);txt('플레이어 · 눌러서 프로필 보기',155,137,9,'#d2e6ed','left',850);txt('최고 트로피',685,137,9,'#ffe18b','right',850);txt('현재 트로피',842,137,9,'#ffe18b','right',850);
  if(cwLeaderboardRows.length){
   cwLeaderboardRows.slice(0,10).forEach((row,i)=>{
-   const y=183+i*25,me=!!(playerProfile?.cloudAccount&&row.player_tag===playerProfile.id);
-   if(me){g.fillStyle='rgba(70,126,125,.28)';rr(94,y-16,772,23,6);g.fill();}
-   if(i<3){g.fillStyle=i===0?'#d9b45f':(i===1?'#b7c7d2':'#b98562');g.beginPath();g.arc(118,y-4,8,0,Math.PI*2);g.fill();txt(String(i+1),118,y-1,9,'#172330','center',1000);}else txt(String(i+1),118,y-1,10,'#9fb3c2','center',700);
-   txt(String(row.nickname||'플레이어').slice(0,12),170,y-1,11,me?'#9ce8d5':'#eff4f8','left',me?950:750);
-   txt(Number(row.best_trophies||0).toLocaleString('ko-KR'),685,y-1,11,'#f0d88e','right',850);
-   txt(Number(row.current_trophies||0).toLocaleString('ko-KR'),830,y-1,11,'#e7c26d','right',850);
+   const y=166+i*26,me=!!(playerProfile?.cloudAccount&&row.player_tag===playerProfile.id);
+   if(me){g.fillStyle='rgba(76,184,156,.24)';rr(82,y-17,796,24,6);g.fill();}else if(i%2===0){g.fillStyle='rgba(255,255,255,.035)';rr(82,y-17,796,24,6);g.fill();}
+   if(i<3){g.fillStyle=i===0?'#ffd76d':(i===1?'#d5e8f0':'#d79568');g.beginPath();g.arc(110,y-5,8,0,Math.PI*2);g.fill();txt(String(i+1),110,y-2,9,'#25364a','center',1000);}else txt(String(i+1),110,y-2,10,'#b8d3df','center',700);
+   txt(String(row.nickname||'플레이어').slice(0,14),155,y-2,11,me?'#a7f1d1':'#fff','left',me?950:800);
+   txt(Number(row.best_trophies||0).toLocaleString('ko-KR'),685,y-2,11,'#ffe18b','right',900);
+   txt(Number(row.current_trophies||0).toLocaleString('ko-KR'),842,y-2,11,'#ffdb78','right',900);
   });
   const mine=playerProfile?.cloudAccount?cwLeaderboardRows.findIndex(r=>r.player_tag===playerProfile.id):-1;
-  if(mine>=0)txt(`내 순위  #${mine+1}`,480,431,10,'#9ce8d5','center',800);
-  else if(cwAuthUser)txt('현재 내 계정은 상위 50위 목록에 없습니다.',480,431,10,'#9fb3c2','center',700);
+  if(mine>=0)txt(`내 순위  #${mine+1}`,480,430,10,'#a7f1d1','center',850);
+  else if(cwAuthUser)txt('내 계정은 현재 상위 50위 목록에 없습니다.',480,430,10,'#bdd4df','center',700);
  }else{
-  drawTrophyBadge(480,269,62,'#d9b66b',true);
-  txt(cwLeaderboardStatus.includes('불러오는')?'랭킹을 불러오고 있습니다':'표시할 온라인 랭킹이 없습니다',480,335,16,'#eff4f8','center',850);
-  txt(cwSupabaseClient?'계정이 생성되고 경쟁전 기록이 동기화되면 순위에 표시됩니다.':'supabase-config.js와 데이터베이스 설정을 완료하면 글로벌 랭킹이 활성화됩니다.',480,365,10,'#a9bdca','center',650);
+  drawTrophyBadge(480,255,58,'#f4ca62',true);
+  txt(cwLeaderboardStatus.includes('불러오는')?'랭킹을 불러오고 있습니다':'표시할 온라인 랭킹이 없습니다',480,320,15,'#fff','center',850);
+  txt(cwSupabaseClient?'인증된 공개 프로필이 등록되면 이곳에 표시됩니다.':'온라인 서버 연결을 확인해 주세요.',480,347,10,'#b5cfdd','center',650);
  }
- drawPlayerAction(355,465,250,48,'랭킹 새로고침','서버에서 최신 기록 불러오기','#72cfc3');
+ drawPlayerAction(350,463,260,48,'랭킹 새로고침','서버에서 최신 기록 불러오기','#70d8bd');
 }
 
 function titleScreen(){
- // CHUNGRAM WARRIORS · arena-style home screen. Gameplay systems remain untouched.
- const pulse=.5+.5*Math.sin(performance.now()/620);
- const accent=colors[chosen];
- g.fillStyle='#070d18';g.fillRect(0,0,W,H);
- const bg=g.createLinearGradient(0,0,960,540);
- bg.addColorStop(0,'#101f31');bg.addColorStop(.48,'#0a1422');bg.addColorStop(1,'#080e19');
- g.fillStyle=bg;g.fillRect(0,0,W,H);
- // Stadium atmosphere, angled panels and subtle arena grid.
- const haze=g.createRadialGradient(700,240,12,700,240,390);
- haze.addColorStop(0,'rgba(51,146,164,.20)');haze.addColorStop(.55,'rgba(31,81,105,.08)');haze.addColorStop(1,'rgba(4,10,18,0)');
- g.fillStyle=haze;g.fillRect(0,0,W,H);
- g.save();g.globalAlpha=.16;g.strokeStyle='#5b9db1';g.lineWidth=1;
- for(let i=-2;i<16;i++){
-   g.beginPath();g.moveTo(i*90,80);g.lineTo(i*90-170,490);g.stroke();
- }
- for(let y=110;y<480;y+=46){g.beginPath();g.moveTo(0,y);g.lineTo(960,y);g.stroke();}
+ // Bright arcade lobby inspired by the readable flow of modern hero battlers.
+ // Original Chungram visuals and existing game destinations are retained.
+ const pulse=.5+.5*Math.sin(performance.now()/620),accent=colors[chosen];
+ const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#45b9e1');sky.addColorStop(.55,'#2a83c5');sky.addColorStop(1,'#245084');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ // Soft cloud puffs and distant arena silhouettes.
+ g.save();g.globalAlpha=.19;g.fillStyle='#e9fbff';
+ for(let i=0;i<6;i++){const x=55+i*174,y=92+(i%3)*24;g.beginPath();g.arc(x,y,24,0,Math.PI*2);g.arc(x+24,y-8,30,0,Math.PI*2);g.arc(x+51,y,21,0,Math.PI*2);g.fill();}
  g.restore();
- g.fillStyle='rgba(5,12,22,.54)';g.beginPath();g.moveTo(0,0);g.lineTo(520,0);g.lineTo(420,540);g.lineTo(0,540);g.closePath();g.fill();
- g.fillStyle='rgba(49,118,139,.07)';g.beginPath();g.moveTo(545,0);g.lineTo(960,0);g.lineTo(960,490);g.lineTo(760,540);g.closePath();g.fill();
- // Fine frame around the full game viewport.
- g.strokeStyle='rgba(133,184,199,.28)';g.lineWidth=1;rr(9,8,942,524,17);g.stroke();
-
- // Top brand + player resources.
- g.fillStyle='rgba(4,11,20,.88)';rr(22,16,916,53,13);g.fill();
- g.strokeStyle='rgba(120,164,181,.28)';g.lineWidth=1;rr(22,16,916,53,13);g.stroke();
- g.save();g.translate(49,42);
- g.shadowColor='#e3bd68';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(12));
- g.fillStyle='#d7b45f';g.beginPath();g.moveTo(0,-19);g.lineTo(17,-9);g.lineTo(14,11);g.lineTo(0,20);g.lineTo(-14,11);g.lineTo(-17,-9);g.closePath();g.fill();g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(0));
- g.fillStyle='#18283a';txt('CW',0,4,11,'#18283a','center',1000);g.restore();
- txt('청람 워리어즈',77,38,16,'#f5f7fb','left',950);
- txt('CHUNGRAM FIGHTING LEAGUE  ·  SEASON 01',77,54,8,'#8baebe','left',750);
- // Player profile shortcut. The local-only nature is explained again on the profile page.
- g.fillStyle='rgba(25,39,52,.92)';rr(486,24,151,36,10);g.fill();g.strokeStyle='rgba(111,207,198,.48)';g.lineWidth=1;rr(486.5,24.5,150,35,9);g.stroke();
- g.fillStyle='#72d2c7';g.beginPath();g.arc(503,42,9,0,Math.PI*2);g.fill();txt('P',503,46,10,'#102b35','center',1000);
- txt(playerProfile?playerProfile.nickname:'프로필 만들기',519,39,11,'#f1f6f8','left',900);txt(playerProfile?'PLAYER PROFILE':'SET UP PROFILE',519,52,7,'#89b7bd','left',750);
- // Persistent, clearly readable build marker on the home screen.
- g.fillStyle='rgba(37,57,72,.92)';rr(650,24,78,36,10);g.fill();g.strokeStyle='rgba(123,170,190,.62)';g.lineWidth=1;rr(650.5,24.5,77,35,9);g.stroke();
- txt('VERSION',689,36,6.5,'#9db7c4','center',800);txt(APP_VERSION,689,51,12,'#f2d58e','center',950);
- // J coin wallet shortcut.
- g.fillStyle='rgba(25,39,52,.88)';rr(744,24,126,36,10);g.fill();
- g.strokeStyle='rgba(219,184,103,.65)';rr(744,24,126,36,10);g.stroke();
- g.fillStyle='#e7c36f';g.beginPath();g.arc(762,42,9,0,Math.PI*2);g.fill();
- txt('J',762,46,10,'#463515','center',1000);
- txt(`${Math.floor(economy.coins).toLocaleString('ko-KR')} J`,778,47,13,'#fff0bf','left',950);
- g.fillStyle='rgba(25,39,52,.88)';rr(879,24,48,36,10);g.fill();
- g.strokeStyle='rgba(137,170,190,.55)';rr(879,24,48,36,10);g.stroke();
- // save icon
- g.strokeStyle='#c7d6df';g.lineWidth=1.7;rr(895,33,16,17,2);g.stroke();g.fillStyle='#c7d6df';g.fillRect(899,33,8,5);g.strokeRect(899,42,8,7);
-
- // LEFT: bold title and unmistakable primary action.
- g.fillStyle='rgba(105,207,202,.12)';rr(52,103,190,24,7);g.fill();
- g.fillStyle='#71d5cb';g.fillRect(62,110,4,10);
- txt('THE ARENA IS OPEN',76,120,10,'#a5e8df','left',900);
- txt('CHUNGRAM',52,177,40,'#f2f6f9','left',1000);
- txt('WARRIORS',52,222,43,'#e7c16e','left',1000);
- g.fillStyle='#6fcfc6';g.fillRect(55,239,54,3);
- txt('나만의 전사를 선택하고',55,267,15,'#e5edf2','left',750);
- txt('청람의 최강자를 가려라.',55,289,15,'#a9c1cf','left',750);
- // Primary play button with layered gold bevel.
- g.save();g.shadowColor='rgba(230,188,93,.48)';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(19+10*pulse));
- const playGrad=g.createLinearGradient(55,308,55,378);playGrad.addColorStop(0,'#f6d98d');playGrad.addColorStop(.48,'#e6bd68');playGrad.addColorStop(1,'#bd9146');
- g.fillStyle=playGrad;rr(54,309,385,70,13);g.fill();g.restore();
- g.strokeStyle='#ffe7a9';g.lineWidth=1.4;rr(54,309,385,70,13);g.stroke();
- g.fillStyle='rgba(255,255,255,.18)';rr(61,315,371,15,7);g.fill();
- // crossed-blades symbol
- g.save();g.translate(91,345);g.strokeStyle='#3b2b15';g.lineWidth=3.2;g.lineCap='round';
- g.beginPath();g.moveTo(-10,-11);g.lineTo(10,11);g.moveTo(10,-11);g.lineTo(-10,11);g.stroke();
- g.beginPath();g.moveTo(-13,-14);g.lineTo(-8,-9);g.moveTo(13,-14);g.lineTo(8,-9);g.stroke();g.restore();
- txt('대전 모드 선택',123,349,22,'#30230f','left',1000);
- txt('PRACTICE  /  RANKED  ›',123,367,9,'#5a431d','left',900);
- // Three featured side activities: JFarm, JFishing and Cheongram Derby.
- // All icons are drawn from Canvas primitives; no image assets are embedded.
+ g.fillStyle='rgba(12,50,94,.23)';g.beginPath();g.moveTo(0,190);g.lineTo(120,145);g.lineTo(225,190);g.lineTo(346,132);g.lineTo(470,194);g.lineTo(640,135);g.lineTo(790,191);g.lineTo(960,130);g.lineTo(960,500);g.lineTo(0,500);g.closePath();g.fill();
+ g.fillStyle='rgba(8,38,78,.30)';g.beginPath();g.moveTo(0,300);g.lineTo(130,240);g.lineTo(260,290);g.lineTo(390,220);g.lineTo(540,295);g.lineTo(690,232);g.lineTo(820,292);g.lineTo(960,235);g.lineTo(960,500);g.lineTo(0,500);g.closePath();g.fill();
+ // Bright top HUD rail.
+ g.fillStyle='rgba(8,35,67,.86)';rr(20,14,920,59,16);g.fill();g.strokeStyle='rgba(190,237,248,.62)';g.lineWidth=1.2;rr(20.5,14.5,919,58,15);g.stroke();
+ // Profile shortcut, always easy to find.
+ const profileGrad=g.createLinearGradient(30,19,232,67);profileGrad.addColorStop(0,'#3d8cac');profileGrad.addColorStop(1,'#245b85');g.fillStyle=profileGrad;rr(29,21,214,44,12);g.fill();g.strokeStyle='#94e2e5';rr(29.5,21.5,213,43,11);g.stroke();
+ g.fillStyle='#ffd96d';g.beginPath();g.arc(52,43,15,0,Math.PI*2);g.fill();txt('P',52,48,14,'#3b2b12','center',1000);
+ txt(playerProfile?playerProfile.nickname:'프로필 만들기',76,39,12,'#fff','left',950);txt(cwAuthUser?'온라인 계정':'프로필 · 계정',76,54,8,'#bfeaf1','left',800);
+ // Quick finder shortcut.
+ g.fillStyle='rgba(255,255,255,.15)';rr(253,24,132,37,10);g.fill();g.strokeStyle='rgba(208,247,249,.65)';rr(253.5,24.5,131,36,9);g.stroke();
+ g.strokeStyle='#e4f8fb';g.lineWidth=2;g.beginPath();g.arc(271,40,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(276,45);g.lineTo(282,51);g.stroke();txt('친구 찾기',290,45,11,'#fff','left',900);
+ // Resource counter and wallet shortcut.
+ g.fillStyle='rgba(255,255,255,.14)';rr(695,23,166,39,10);g.fill();g.strokeStyle='rgba(255,224,141,.7)';rr(695.5,23.5,165,38,9);g.stroke();
+ g.fillStyle='#ffd45f';g.beginPath();g.arc(716,42,11,0,Math.PI*2);g.fill();txt('J',716,46,11,'#4a330b','center',1000);txt(`${Math.floor(economy.coins).toLocaleString('ko-KR')} J`,735,47,13,'#fff4c8','left',950);
+ g.fillStyle='rgba(255,255,255,.14)';rr(871,23,54,39,10);g.fill();g.strokeStyle='rgba(207,230,244,.7)';rr(871.5,23.5,53,38,9);g.stroke();
+ // Settings/save icon. Tapping this area retains the existing wallet/save screen.
+ g.strokeStyle='#e8f5fa';g.lineWidth=2;g.beginPath();g.arc(898,42,8,0,Math.PI*2);g.stroke();g.beginPath();g.arc(898,42,2.5,0,Math.PI*2);g.stroke();
+ // Left event panel with strong, colorful arcade hierarchy.
+ const event=g.createLinearGradient(0,91,0,286);event.addColorStop(0,'#287aa8');event.addColorStop(.55,'#245c91');event.addColorStop(1,'#1d4778');g.fillStyle=event;rr(38,91,390,194,17);g.fill();g.strokeStyle='rgba(218,247,255,.72)';g.lineWidth=1.5;rr(38.5,91.5,389,193,16);g.stroke();
+ // Tiny map/arena artwork within the event panel.
+ g.save();g.beginPath();rr(52,105,362,78,11);g.clip();const map=g.createLinearGradient(52,105,52,183);map.addColorStop(0,'#75c8d4');map.addColorStop(1,'#d8bf83');g.fillStyle=map;g.fillRect(52,105,362,78);
+ g.fillStyle='#5d9d72';g.beginPath();g.moveTo(52,162);g.lineTo(105,130);g.lineTo(160,152);g.lineTo(220,120);g.lineTo(278,154);g.lineTo(332,128);g.lineTo(414,160);g.lineTo(414,183);g.lineTo(52,183);g.closePath();g.fill();
+ g.fillStyle='#d4c17c';g.fillRect(193,105,28,78);g.fillRect(52,136,362,15);g.fillStyle='#3e805e';for(const [x,y] of [[100,143],[146,162],[289,137],[355,157]]){g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
+ g.restore();
+ g.fillStyle='rgba(255,217,107,.18)';rr(54,195,115,21,6);g.fill();txt('SEASON 01  ·  RANKED',111,209,8,'#ffe9a2','center',950);
+ txt('오늘의 전투',55,239,22,'#fff','left',1000);txt('전사를 선택하고 트로피에 도전하세요.',55,260,10,'#d4e9f2','left',700);
+ // Primary action button, bold yellow with stacked arcade bevel.
+ g.save();g.shadowColor='rgba(255,211,91,.5)';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,18+10*pulse);const play=g.createLinearGradient(50,300,50,380);play.addColorStop(0,'#ffe982');play.addColorStop(.48,'#ffc93f');play.addColorStop(1,'#e99b22');g.fillStyle=play;rr(49,300,368,76,15);g.fill();g.restore();g.strokeStyle='#fff0b0';g.lineWidth=2;rr(50,301,366,74,14);g.stroke();
+ g.fillStyle='rgba(255,255,255,.23)';rr(58,307,350,15,7);g.fill();
+ g.save();g.translate(91,338);g.strokeStyle='#6c4510';g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(-11,-10);g.lineTo(11,10);g.moveTo(11,-10);g.lineTo(-11,10);g.stroke();g.restore();
+ txt('대전 모드 선택',124,342,23,'#51330a','left',1000);txt('연습 대전  ·  경쟁전  ·  온라인',124,361,9,'#80531a','left',900);
+ // Featured side activities retain original destinations and click areas.
  const farmLevel=(typeof jfarm!=='undefined'&&jfarm)?(jfarm.farmLevel||1):1;
- const activityCards=[
-  {x:54,w:121,title:'J팜',sub:`농장 Lv.${farmLevel}`,kind:'farm',accent:'#a8d883'},
-  {x:183,w:121,title:'J피싱',sub:'낚시 탐험',kind:'fish',accent:'#83d8d2'},
-  {x:312,w:121,title:'청람 더비',sub:'경주 기록',kind:'derby',accent:'#e5c27b'}
- ];
+ const activityCards=[{x:48,w:118,title:'J팜',sub:`농장 Lv.${farmLevel}`,kind:'farm',accent:'#b9ee88',base:'#376e66'},{x:174,w:118,title:'J피싱',sub:'낚시 탐험',kind:'fish',accent:'#a9e9f5',base:'#286f93'},{x:300,w:118,title:'청람 더비',sub:'경주 기록',kind:'derby',accent:'#ffe39a',base:'#86623e'}];
  for(const card of activityCards){
-  // Simple flat panels: one shared surface, thin outline and a restrained icon accent.
-  g.fillStyle='#142334';rr(card.x,395,121,70,9);g.fill();
-  g.strokeStyle='#354b5e';g.lineWidth=1;rr(card.x+.5,395.5,120,69,8);g.stroke();
-  g.fillStyle=card.accent;rr(card.x+9,408,3,42,1.5);g.fill();
-  g.save();g.translate(card.x+29,424);g.lineCap='round';g.lineJoin='round';g.strokeStyle=card.accent;g.fillStyle='rgba(255,255,255,.06)';g.lineWidth=2;
-  if(card.kind==='farm'){
-   g.beginPath();g.moveTo(0,12);g.lineTo(0,-7);g.stroke();g.beginPath();g.moveTo(0,-1);g.quadraticCurveTo(-15,-15,-15,-4);g.quadraticCurveTo(-10,5,0,-1);g.fill();g.stroke();g.beginPath();g.moveTo(0,-5);g.quadraticCurveTo(14,-19,15,-7);g.quadraticCurveTo(11,1,0,-5);g.fill();g.stroke();
-  }else if(card.kind==='fish'){
-   g.beginPath();g.ellipse(-1,0,11,6,0,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(9,0);g.lineTo(17,-7);g.lineTo(17,7);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(-5,-1,1.2,0,Math.PI*2);g.fill();
-  }else{
-   g.beginPath();g.moveTo(-12,10);g.lineTo(-7,-5);g.lineTo(0,10);g.lineTo(7,-5);g.lineTo(12,10);g.stroke();g.beginPath();g.arc(0,-10,3,0,Math.PI*2);g.fill();
-  }
-  g.restore();
-  txt(card.title,card.x+48,423,card.kind==='derby'?12:14,'#f4f6f5','left',900);
-  txt(card.sub,card.x+48,444,8.5,'#9eb1bd','left',700);
-  g.fillStyle=card.accent;g.fillRect(card.x+48,452,25,2);
+  g.fillStyle=card.base;rr(card.x,391,118,76,11);g.fill();g.strokeStyle='rgba(240,252,255,.48)';g.lineWidth=1.2;rr(card.x+.5,391.5,117,75,10);g.stroke();
+  g.fillStyle='rgba(255,255,255,.13)';rr(card.x+7,398,104,10,5);g.fill();
+  g.save();g.translate(card.x+27,429);g.lineCap='round';g.lineJoin='round';g.strokeStyle=card.accent;g.fillStyle='rgba(255,255,255,.1)';g.lineWidth=2.3;
+  if(card.kind==='farm'){g.beginPath();g.moveTo(0,12);g.lineTo(0,-8);g.stroke();g.beginPath();g.moveTo(0,-1);g.quadraticCurveTo(-15,-16,-15,-4);g.quadraticCurveTo(-10,5,0,-1);g.fill();g.stroke();g.beginPath();g.moveTo(0,-5);g.quadraticCurveTo(14,-19,15,-7);g.quadraticCurveTo(11,1,0,-5);g.fill();g.stroke();}
+  else if(card.kind==='fish'){g.beginPath();g.ellipse(-1,0,11,6,0,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(9,0);g.lineTo(17,-7);g.lineTo(17,7);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(-5,-1,1.5,0,Math.PI*2);g.fill();}
+  else{g.beginPath();g.moveTo(-12,10);g.lineTo(-7,-5);g.lineTo(0,10);g.lineTo(7,-5);g.lineTo(12,10);g.stroke();g.beginPath();g.arc(0,-10,3,0,Math.PI*2);g.fill();}
+  g.restore();txt(card.title,card.x+46,428,card.kind==='derby'?11:13,'#fff','left',950);txt(card.sub,card.x+46,448,8,'#d7e9ef','left',750);g.fillStyle=card.accent;g.fillRect(card.x+46,456,26,2);
  }
- txt('매일 새로운 도전이 기다립니다.',56,477,10,'#7897a9','left',650);
- txt(APP_VERSION,930,484,8,'#718797','right',600);
-
- // RIGHT: illuminated fighter showcase.
- g.fillStyle='rgba(5,14,25,.64)';rr(488,85,446,392,17);g.fill();
- g.strokeStyle='rgba(105,180,190,.35)';g.lineWidth=1.2;rr(488,85,446,392,17);g.stroke();
- // Header strip.
- g.fillStyle='rgba(19,43,59,.78)';rr(505,99,411,31,8);g.fill();
- g.fillStyle='#62d0c2';g.beginPath();g.arc(522,114,4,0,Math.PI*2);g.fill();
- txt('FIGHTER SHOWCASE',535,118,10,'#c4e4e5','left',900);
- txt(`NO. ${String(chosen+1).padStart(2,'0')}  /  ${names.length}`,899,118,9,'#a6bac9','right',800);
- // Backlight and concentric arena rings.
- const glow=g.createRadialGradient(710,251,8,710,251,190);
- glow.addColorStop(0,'rgba(93,205,197,.25)');glow.addColorStop(.55,'rgba(56,127,150,.11)');glow.addColorStop(1,'rgba(5,14,25,0)');
- g.fillStyle=glow;g.fillRect(510,132,405,238);
- g.save();g.translate(710,251);g.rotate(-.15);
- for(let i=0;i<3;i++){
-   g.strokeStyle=`rgba(105,208,202,${.26-i*.055})`;g.lineWidth=i===0?2:1;
-   g.beginPath();g.ellipse(0,0,94+i*25,123+i*25,0,0,Math.PI*2);g.stroke();
- }
- g.setLineDash([4,9]);g.strokeStyle='rgba(216,188,115,.36)';g.lineWidth=1;
- g.beginPath();g.ellipse(0,0,151,177,0,0,Math.PI*2);g.stroke();g.setLineDash([]);
- g.restore();
- // Floor plate.
- const floor=g.createRadialGradient(710,347,3,710,347,185);
- floor.addColorStop(0,'rgba(97,191,189,.32)');floor.addColorStop(1,'rgba(7,18,31,0)');
- g.fillStyle=floor;g.beginPath();g.ellipse(710,353,182,50,0,0,Math.PI*2);g.fill();
- g.strokeStyle='rgba(113,207,203,.55)';g.lineWidth=2;g.beginPath();g.ellipse(710,355,120,24,0,0,Math.PI*2);g.stroke();
- g.strokeStyle='rgba(229,191,111,.32)';g.lineWidth=1;g.beginPath();g.ellipse(710,355,154,34,0,0,Math.PI*2);g.stroke();
- // Fighter model, using the same selected-character cosmetics as before.
- g.save();g.translate(710,246);g.scale(1.52,1.52);
- drawCosmeticAuraAt(0,5,73,equippedCosmetic('aura'));
- g.shadowColor=accent;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(25+9*pulse));
- g.fillStyle='rgba(4,12,22,.64)';g.beginPath();g.ellipse(0,91,61,15,0,0,Math.PI*2);g.fill();g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(0));
- g.fillStyle='#182c3e';rr(-31,43,24,48,8);g.fill();rr(7,43,24,48,8);g.fill();g.fillStyle='#0b1725';rr(-38,82,36,12,5);g.fill();rr(3,82,36,12,5);g.fill();
+ // Right-side hero stage with warm spotlight and playful, collectible-hero framing.
+ const stage=g.createLinearGradient(455,88,935,470);stage.addColorStop(0,'#5d6db5');stage.addColorStop(.52,'#49539a');stage.addColorStop(1,'#303e79');g.fillStyle=stage;rr(448,88,489,382,20);g.fill();g.strokeStyle='rgba(217,237,255,.7)';g.lineWidth=1.5;rr(448.5,88.5,488,381,19);g.stroke();
+ const halo=g.createRadialGradient(690,246,5,690,246,225);halo.addColorStop(0,'rgba(255,231,157,.55)');halo.addColorStop(.48,'rgba(137,223,224,.24)');halo.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=halo;g.fillRect(456,98,472,270);
+ // Arena pennants and sparkle particles.
+ g.save();g.globalAlpha=.6;for(let i=0;i<13;i++){const x=472+(i*67)%445,y=118+(i*41)%226;g.fillStyle=i%2?'#fff0ac':'#a9f4ee';g.beginPath();g.arc(x,y,1.5+(i%3),0,Math.PI*2);g.fill();}g.restore();
+ g.fillStyle='rgba(22,39,82,.42)';rr(466,100,452,31,8);g.fill();txt('청람 워리어즈  ·  전사 라운지',480,120,10,'#eefcff','left',900);txt(`${String(chosen+1).padStart(2,'0')} / ${names.length}`,901,120,9,'#ffe6a1','right',850);
+ // Floating platform.
+ const floor=g.createRadialGradient(692,350,2,692,350,190);floor.addColorStop(0,'rgba(255,222,131,.45)');floor.addColorStop(1,'rgba(255,222,131,0)');g.fillStyle=floor;g.beginPath();g.ellipse(692,350,190,43,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#253b79';g.beginPath();g.ellipse(692,350,139,27,0,0,Math.PI*2);g.fill();g.strokeStyle='#ffe29a';g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.ellipse(692,344,111,15,0,0,Math.PI*2);g.fill();
+ // Original Chungram fighter puppet, enlarged and front-lit.
+ g.save();g.translate(692,244);g.scale(1.82,1.82);drawCosmeticAuraAt(0,5,76,equippedCosmetic('aura'));
+ g.shadowColor=accent;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,22+9*pulse);g.fillStyle='rgba(5,20,43,.48)';g.beginPath();g.ellipse(0,91,61,15,0,0,Math.PI*2);g.fill();g.shadowBlur=0;
+ g.fillStyle='#263a67';rr(-31,43,24,48,8);g.fill();rr(7,43,24,48,8);g.fill();g.fillStyle='#15284b';rr(-38,82,36,12,5);g.fill();rr(3,82,36,12,5);g.fill();
  g.fillStyle=chosen===6?'#171a20':accent;g.beginPath();g.moveTo(-36,-18);g.lineTo(36,-18);g.lineTo(30,49);g.quadraticCurveTo(0,61,-30,49);g.closePath();g.fill();
- g.fillStyle='#d9e7ef';g.beginPath();g.moveTo(-12,-15);g.lineTo(0,10);g.lineTo(12,-15);g.lineTo(7,34);g.lineTo(-7,34);g.closePath();g.fill();
- g.fillStyle='#253c50';rr(-45,-12,16,40,7);g.fill();rr(29,-12,16,40,7);g.fill();
- g.fillStyle='#f1c9a9';g.beginPath();g.arc(0,-43,24,0,Math.PI*2);g.fill();g.fillStyle='#182738';g.beginPath();g.arc(0,-51,25,Math.PI,Math.PI*2);g.lineTo(22,-43);g.quadraticCurveTo(0,-58,-22,-39);g.closePath();g.fill();
- g.fillStyle='#172333';g.fillRect(-9,-43,4,3);g.fillRect(6,-43,4,3);drawCosmeticHatAt(0,-68,equippedCosmetic('hat'),1.25);
- g.restore();
- // Selected fighter information plate.
- g.fillStyle='rgba(4,13,24,.96)';rr(510,378,402,82,12);g.fill();
- g.strokeStyle='rgba(123,177,188,.55)';g.lineWidth=1;rr(510,378,402,82,12);g.stroke();
- g.fillStyle=accent;rr(510,378,5,82,2);g.fill();
- txt('ACTIVE FIGHTER',529,397,8,'#7fcfc8','left',900);
- txt(names[chosen],529,423,19,'#fff','left',950);
- txt(majors[chosen],529,442,10,'#a9c6d2','left',700);
- drawProfileCosmetics(510,378,402,82);
- const st=stats[chosen];
- const statItems=[['HP',st.hp],['ATK',st.atk],['DEF',st.def],['SPD',st.spd]];
- for(let i=0;i<4;i++){
-   const sx=690+i*39;
-   g.fillStyle='rgba(33,53,69,.82)';rr(sx,395,35,47,7);g.fill();
-   txt(statItems[i][0],sx+17.5,410,8,'#8ea9b8','center',800);
-   txt(i===1?attackStatText(chosen):String(statItems[i][1]),sx+17.5,431,12,i===1?'#f0ca77':'#f0f5f8','center',950);
- }
- // Explicit previous / next / roster controls; no overlap with fighter stats.
- g.fillStyle='rgba(34,58,73,.96)';rr(650,405,27,27,7);g.fill();g.strokeStyle='#91b8c6';rr(650,405,27,27,7);g.stroke();
- txt('‹',663.5,425,19,'#f4f8fa','center',900);
- g.fillStyle='rgba(34,58,73,.96)';rr(852,405,27,27,7);g.fill();g.strokeStyle='#91b8c6';rr(852,405,27,27,7);g.stroke();
- txt('›',865.5,425,19,'#f4f8fa','center',900);
- g.fillStyle='rgba(34,58,73,.96)';rr(882,405,24,27,7);g.fill();g.strokeStyle='#91b8c6';rr(882,405,24,27,7);g.stroke();
- txt('☷',894,423,14,'#f4f8fa','center',900);
- txt('전사 목록',894,449,8,'#8db5c1','right',700);
- // Bottom navigation: five destinations, one quiet strip rather than a wall of buttons.
- g.fillStyle='rgba(3,10,19,.96)';rr(18,491,924,43,11);g.fill();
- g.strokeStyle='rgba(120,158,176,.32)';g.lineWidth=1;rr(18,491,924,43,11);g.stroke();
+ g.fillStyle='#eaf7ff';g.beginPath();g.moveTo(-12,-15);g.lineTo(0,10);g.lineTo(12,-15);g.lineTo(7,34);g.lineTo(-7,34);g.closePath();g.fill();
+ g.fillStyle='#273f65';rr(-45,-12,16,40,7);g.fill();rr(29,-12,16,40,7);g.fill();
+ g.fillStyle='#f2cda9';g.beginPath();g.arc(0,-43,24,0,Math.PI*2);g.fill();g.fillStyle='#172944';g.beginPath();g.arc(0,-51,25,Math.PI,Math.PI*2);g.lineTo(22,-43);g.quadraticCurveTo(0,-58,-22,-39);g.closePath();g.fill();g.fillStyle='#172333';g.fillRect(-9,-43,4,3);g.fillRect(6,-43,4,3);drawCosmeticHatAt(0,-68,equippedCosmetic('hat'),1.25);g.restore();
+ // Selected fighter's name and stats plate.
+ g.fillStyle='rgba(12,32,65,.94)';rr(472,379,442,79,12);g.fill();g.strokeStyle='rgba(238,219,160,.72)';g.lineWidth=1.2;rr(472.5,379.5,441,78,11);g.stroke();g.fillStyle=accent;rr(472,379,6,79,2);g.fill();
+ txt('선택한 전사',491,397,8,'#b8dce8','left',850);txt(names[chosen],491,423,18,'#fff','left',950);txt(majors[chosen],491,441,9,'#c5dce6','left',700);
+ const st=stats[chosen],statItems=[['HP',st.hp],['ATK',st.atk],['DEF',st.def],['SPD',st.spd]];
+ for(let i=0;i<4;i++){const sx=683+i*41;g.fillStyle='rgba(255,255,255,.10)';rr(sx,394,36,48,7);g.fill();txt(statItems[i][0],sx+18,409,7.5,'#b9d7e2','center',800);txt(i===1?attackStatText(chosen):String(statItems[i][1]),sx+18,431,11,'#fff0a7','center',950);}
+ // Previous / next / roster controls maintain existing touch targets.
+ for(const [x,label] of [[650,'‹'],[852,'›'],[882,'☷']]){g.fillStyle='#2d5a83';rr(x,405,x===882?24:27,27,7);g.fill();g.strokeStyle='#9fdae8';rr(x+.5,405.5,x===882?23:26,26,6);g.stroke();txt(label,x+(x===882?12:13.5),425,x===882?14:19,'#fff','center',950);}
+ txt('전사 목록',894,449,8,'#b8d9e5','right',750);
+ // Bottom nav remains compact; every existing destination is preserved.
+ g.fillStyle='rgba(7,30,57,.96)';rr(18,491,924,43,12);g.fill();g.strokeStyle='rgba(185,225,238,.6)';g.lineWidth=1;rr(18.5,491.5,923,42,11);g.stroke();
  const tabs=[['⌂','홈'],['♧','J팜'],['♙','전사'],['▣','상점'],['•••','더보기'],['♨','요리']];
- for(let i=0;i<tabs.length;i++){
-   const x=95+i*154,active=i===0;
-   if(active){g.fillStyle='rgba(229,190,105,.15)';rr(x-56,495,112,35,8);g.fill();g.fillStyle='#e7c16e';rr(x-56,495,3,35,2);g.fill();}
-   txt(tabs[i][0],x-18,517,14,active?'#f0cb76':'#8ca6b7','center',900);
-   txt(tabs[i][1],x+14,517,9.5,active?'#f6dda1':'#c1d0da','center',active?900:700);
- }
+ for(let i=0;i<tabs.length;i++){const x=95+i*154,active=i===0;if(active){g.fillStyle='rgba(255,207,83,.2)';rr(x-56,495,112,35,8);g.fill();g.fillStyle='#ffd45e';rr(x-56,495,3,35,2);g.fill();}txt(tabs[i][0],x-18,517,14,active?'#ffe18b':'#b7d8e7','center',950);txt(tabs[i][1],x+14,517,9.5,active?'#fff1be':'#e0edf3','center',active?950:750);}
+ txt(APP_VERSION,930,484,8,'#c3dce7','right',650);
 }
+
 function moreMenuScreen(){
  g.fillStyle='#101c29';g.fillRect(0,0,W,H);txt('더보기',480,62,30,'#f5f8fc','center',950);txt('청람의 다양한 기록과 콘텐츠',480,88,12,'#9fb6c7','center',650);lobbyBack();
  const items=[
