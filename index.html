@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="theme-color" content="#101720">
+<meta name="theme-color" content="#385567">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="청람 워리어즈">
@@ -8,10 +8,10 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v231 · 심플 로비</title>
+<title>청람 워리어즈 v233 · 글로벌 랭킹 및 로비 개선</title>
 <style>
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
-#wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#526f7f 0%,#405e70 48%,#304b5d 100%);color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
+#wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#385567;border:2px solid #8299a5;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #controls[hidden]{display:none!important}
 #controls{
  position:fixed; right:max(20px,env(safe-area-inset-right));
@@ -266,7 +266,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 #c{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 </style>
 
-<meta name="theme-color" content="#101720">
+<meta name="theme-color" content="#385567">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="청람 워리어즈">
@@ -476,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v232';
+const APP_VERSION='v233';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -1448,6 +1448,28 @@ async function cwRefreshLeaderboard(){
  try{
   const ready=await cwInitializeCloud();
   if(!ready||!cwSupabaseClient)throw new Error('Supabase 연결을 초기화하지 못했습니다.');
+
+  // Load the signed-in player's own profile first. A public-list permission error
+  // must never erase a profile that the authenticated RPC can already return.
+  if(cwAuthUser){
+   try{
+    const ownResult=await cwSupabaseClient.rpc('cw_get_my_profile');
+    if(ownResult.error)throw ownResult.error;
+    if(ownResult.data){
+     const own=ownResult.data;
+     cwLeaderboardOwnProfile=own;
+     cwCloudProfile={...(cwCloudProfile||{}),...own};
+     playerProfile=normalizePlayerProfile({id:own.player_tag,nickname:own.nickname,createdAt:own.created_at||new Date().toISOString(),bestTrophies:Number(own.best_trophies)||0,currentTrophies:Number(own.current_trophies)||0,cloudAccount:true});
+     savePlayerProfile();
+    }
+   }catch(ownErr){
+    console.warn('CW own leaderboard profile:',ownErr);
+    cwLeaderboardOwnProfile=null;cwLeaderboardOwnRank=null;
+   }
+  }else{
+   cwLeaderboardOwnProfile=null;cwLeaderboardOwnRank=null;
+  }
+
   const fields='player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at';
   const result=await cwSupabaseClient.from('cw_public_profiles')
    .select(fields,{count:'exact'})
@@ -1459,32 +1481,27 @@ async function cwRefreshLeaderboard(){
   if(result.error)throw result.error;
   cwLeaderboardRows=Array.isArray(result.data)?result.data:[];
   cwLeaderboardTotal=Number(result.count)||cwLeaderboardRows.length;
-  cwLeaderboardOwnProfile=null;cwLeaderboardOwnRank=null;
-  if(cwAuthUser){
-   const ownResult=await cwSupabaseClient.rpc('cw_get_my_profile');
-   if(ownResult.error)throw ownResult.error;
-   if(ownResult.data){
-    const own=ownResult.data;cwLeaderboardOwnProfile=own;cwCloudProfile={...(cwCloudProfile||{}),...own};
-    playerProfile=normalizePlayerProfile({id:own.player_tag,nickname:own.nickname,createdAt:own.created_at||new Date().toISOString(),bestTrophies:Number(own.best_trophies)||0,currentTrophies:Number(own.current_trophies)||0,cloudAccount:true});
-    savePlayerProfile();
-    const inTop=cwLeaderboardRows.findIndex(r=>r.player_tag===own.player_tag);
-    if(inTop>=0)cwLeaderboardOwnRank=inTop+1;
-    else{
-     try{
-      const c1=await cwCountLeaderboardRows(q=>q.gt('current_trophies',Number(own.current_trophies)||0));
-      const c2=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).gt('best_trophies',Number(own.best_trophies)||0));
-      const c3=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).eq('best_trophies',Number(own.best_trophies)||0).lt('created_at',own.created_at));
-      const c4=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).eq('best_trophies',Number(own.best_trophies)||0).eq('created_at',own.created_at).lt('player_tag',own.player_tag));
-      cwLeaderboardOwnRank=1+c1+c2+c3+c4;
-     }catch(rankErr){console.warn('CW own leaderboard rank count:',rankErr);cwLeaderboardOwnRank=null;}
-    }
+
+  if(cwAuthUser&&cwLeaderboardOwnProfile){
+   const own=cwLeaderboardOwnProfile;
+   const inTop=cwLeaderboardRows.findIndex(r=>r.player_tag===own.player_tag);
+   if(inTop>=0)cwLeaderboardOwnRank=inTop+1;
+   else{
+    try{
+     const c1=await cwCountLeaderboardRows(q=>q.gt('current_trophies',Number(own.current_trophies)||0));
+     const c2=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).gt('best_trophies',Number(own.best_trophies)||0));
+     const c3=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).eq('best_trophies',Number(own.best_trophies)||0).lt('created_at',own.created_at));
+     const c4=await cwCountLeaderboardRows(q=>q.eq('current_trophies',Number(own.current_trophies)||0).eq('best_trophies',Number(own.best_trophies)||0).eq('created_at',own.created_at).lt('player_tag',own.player_tag));
+     cwLeaderboardOwnRank=1+c1+c2+c3+c4;
+    }catch(rankErr){console.warn('CW own leaderboard rank count:',rankErr);cwLeaderboardOwnRank=null;}
    }
   }
   cwLeaderboardScroll=0;
   cwLeaderboardStatus=cwLeaderboardTotal?`인증된 온라인 플레이어 ${cwLeaderboardTotal.toLocaleString('ko-KR')}명 · 현재 트로피 순위`:'아직 인증된 온라인 플레이어가 없습니다.';
  }catch(err){
-  cwLeaderboardRows=[];cwLeaderboardTotal=0;cwLeaderboardOwnProfile=null;cwLeaderboardOwnRank=null;
-  cwLeaderboardStatus='랭킹을 불러오지 못했습니다 · '+cwFriendlyError(err);
+  // Keep own profile and own statistics visible if they were loaded successfully.
+  cwLeaderboardRows=[];cwLeaderboardTotal=0;
+  cwLeaderboardStatus='전체 랭킹 목록 조회 실패 · '+cwFriendlyError(err);
   console.error('CW leaderboard refresh:',err);
  }finally{cwLeaderboardBusy=false;}
 }
@@ -7265,16 +7282,16 @@ function playerProfileScreen(){
  }
 }
 function playerLeaderboardScreen(){
- g.fillStyle='#07519a';g.fillRect(0,0,W,H);
- const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#1687d2');bg.addColorStop(.48,'#0756a5');bg.addColorStop(1,'#102e69');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle='#405e70';g.fillRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#607e8e');bg.addColorStop(.48,'#496979');bg.addColorStop(1,'#334f61');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.save();g.globalAlpha=.12;g.fillStyle='#d8f4ff';for(let i=0;i<14;i++){const x=(i*83+28)%960,y=(i*59+92)%540;g.beginPath();g.arc(x,y,18+(i%3)*8,0,Math.PI*2);g.fill();}g.restore();
  txt('CHUNGRAM WARRIORS',480,34,10,'#bfeaff','center',900);
  txt('전체 플레이어 랭킹',480,66,27,'#fff','center',1000);
  txt(cwLeaderboardStatus,480,91,9,cwLeaderboardStatus.includes('실패')?'#ffd0c1':'#d0efff','center',750);
  // Left identity panel, inspired by Brawl Stars' global leaderboard composition.
- g.fillStyle='#07396f';rr(40,112,235,300,13);g.fill();g.strokeStyle='rgba(178,226,255,.65)';g.lineWidth=1.4;rr(40.5,112.5,234,299,12);g.stroke();
- g.fillStyle='#ffb83f';rr(55,128,205,43,8);g.fill();g.strokeStyle='#ffe3a3';rr(55.5,128.5,204,42,7);g.stroke();
- drawTrophyIcon(80,150,25,'#fff1b8',true);txt('GLOBAL',104,146,11,'#4b2a0c','left',1000);txt('CHUNGRAM',104,160,8,'#70420f','left',900);
+ g.fillStyle='#3c596b';rr(40,112,235,300,13);g.fill();g.strokeStyle='rgba(178,226,255,.65)';g.lineWidth=1.4;rr(40.5,112.5,234,299,12);g.stroke();
+ g.fillStyle='#dfca93';rr(55,128,205,43,8);g.fill();g.strokeStyle='#ffe3a3';rr(55.5,128.5,204,42,7);g.stroke();
+ drawTrophyIcon(80,150,25,'#fff1b8',true);txt('GLOBAL',104,146,11,'#3a4d57','left',1000);txt('CHUNGRAM',104,160,8,'#4d5d63','left',900);
  txt('인증된 온라인 계정',60,202,10,'#c8e9ff','left',850);
  txt(cwLeaderboardTotal.toLocaleString('ko-KR'),60,244,30,'#fff','left',1000);
  txt('명의 플레이어',60,263,9,'#b5ddf4','left',750);
@@ -7292,8 +7309,8 @@ function playerLeaderboardScreen(){
   txt('랭킹 목록에 등록됩니다.',60,386,8,'#c8e3f4','left',700);
  }
  // Right leaderboard list.
- g.fillStyle='rgba(4,28,62,.94)';rr(292,112,628,300,13);g.fill();g.strokeStyle='rgba(185,225,255,.72)';g.lineWidth=1.4;rr(292.5,112.5,627,299,12);g.stroke();
- g.fillStyle='#1b65a5';rr(306,125,600,30,6);g.fill();
+ g.fillStyle='rgba(37,59,73,.96)';rr(292,112,628,300,13);g.fill();g.strokeStyle='rgba(185,225,255,.72)';g.lineWidth=1.4;rr(292.5,112.5,627,299,12);g.stroke();
+ g.fillStyle='#5c7888';rr(306,125,600,30,6);g.fill();
  txt('순위',328,145,9,'#d7f0ff','center',900);txt('플레이어',378,145,9,'#d7f0ff','left',900);txt('티어',755,145,9,'#d7f0ff','center',900);txt('트로피',866,145,9,'#ffe7a5','right',900);
  const visible=8,offset=Math.max(0,Math.floor(cwLeaderboardScroll)),rows=cwLeaderboardRows.slice(offset,offset+visible);
  if(rows.length){
@@ -7316,6 +7333,14 @@ function playerLeaderboardScreen(){
   const maxScroll=Math.max(0,cwLeaderboardRows.length-visible);
   txt(`${offset+1}–${Math.min(offset+visible,cwLeaderboardRows.length)} / ${cwLeaderboardTotal}명 · 목록을 위아래로 밀어 확인`,606,398,8,'#c5e6f7','center',700);
   if(maxScroll>0){g.fillStyle='rgba(255,255,255,.18)';rr(892,161,3,232,2);g.fillStyle='#ffdc7a';const thumbH=Math.max(24,232*visible/cwLeaderboardRows.length),thumbY=161+(232-thumbH)*(offset/maxScroll);rr(891,thumbY,5,thumbH,3);g.fill();}
+ }else if(cwAuthUser&&cwLeaderboardOwnProfile){
+  const own=cwLeaderboardOwnProfile,ownLeague=competitiveLeague(own.current_trophies);
+  g.fillStyle='rgba(255,255,255,.09)';rr(420,218,372,90,10);g.fill();g.strokeStyle='rgba(226,202,147,.65)';rr(420.5,218.5,371,89,9);g.stroke();
+  txt('내 프로필은 확인됐어요',606,244,13,'#fff','center',950);
+  txt(String(own.nickname||playerProfile?.nickname||'내 프로필'),606,267,15,'#fff','center',950);
+  txt(`${cwLeaderboardOwnRank?`현재 ${cwLeaderboardOwnRank}위`:'순위 확인 중'}  ·  ${Number(own.current_trophies||0).toLocaleString('ko-KR')} 트로피  ·  ${ownLeague.name}`,606,287,9,ownLeague.color,'center',850);
+  txt('전체 목록을 불러오지 못했습니다. 아래 새로고침을 눌러 주세요.',606,332,8.5,'#d7e8ef','center',700);
+  txt(cwLeaderboardStatus,606,350,8,'#d7e8ef','center',650);
  }else{
   txt(cwLeaderboardBusy?'랭킹을 불러오고 있습니다':'아직 표시할 플레이어가 없습니다',606,262,15,'#fff','center',900);
   txt(cwLeaderboardStatus,606,286,9,'#c7e6f6','center',700);
@@ -7333,77 +7358,71 @@ function playerLeaderboardScreen(){
 }
 
 function titleScreen(){
- // 청람 워리어즈 메인 로비: Brawl Stars의 좌우 메뉴/중앙 전사/하단 플레이 구조를 참고하되
- // 기존 청람의 절제된 남청·회청·은색·은은한 금색 팔레트를 유지합니다.
- const pulse=.5+.5*Math.sin(performance.now()/900),accent=colors[chosen];
- const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#172532');bg.addColorStop(.62,'#111e29');bg.addColorStop(1,'#0c1721');g.fillStyle=bg;g.fillRect(0,0,W,H);
- // Low-contrast arena lines; no saturated decorative color blocks.
- g.save();g.globalAlpha=.18;g.strokeStyle='#7f9aaa';g.lineWidth=1;
- for(let i=0;i<8;i++){g.beginPath();g.moveTo(160+i*92,82);g.lineTo(160+i*92,416);g.stroke();}
- g.globalAlpha=.12;g.beginPath();g.moveTo(150,352);g.lineTo(810,352);g.moveTo(150,88);g.lineTo(810,88);g.stroke();g.restore();
- // Header: player identity, trophies, J-coins, more.
- g.fillStyle='rgba(25,39,51,.96)';rr(18,13,924,58,12);g.fill();g.strokeStyle='#405463';g.lineWidth=1;rr(18.5,13.5,923,57,11);g.stroke();
- g.fillStyle='#202f3c';rr(26,20,220,44,9);g.fill();g.strokeStyle='#526674';rr(26.5,20.5,219,43,8);g.stroke();
- g.fillStyle='#c7b27e';g.beginPath();g.arc(49,42,15,0,Math.PI*2);g.fill();
- txt((cwAuthUser?(cwCloudProfile?.nickname||playerProfile?.nickname||'CW'):playerProfile?.nickname||'CW').slice(0,1).toUpperCase(),49,47,13,'#24313a','center',1000);
- txt(cwAuthUser?(cwCloudProfile?.nickname||playerProfile?.nickname||'온라인 플레이어'):(playerProfile?.nickname||'내 프로필'),73,38,11,'#f0f3f5','left',900);
- txt(cwAuthUser?'온라인 계정 연결됨':'프로필 및 계정',73,53,8,'#aebdc7','left',700);
+ // 청람 로비 v233: 기존 배치와 기능을 유지하면서 채도는 절제하고 명도·가독성을 높였습니다.
+ const accent=colors[chosen];
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#526f80');bg.addColorStop(.52,'#456477');bg.addColorStop(1,'#385567');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ // Very subtle arena texture. The page uses one slate-blue family with one warm accent.
+ g.save();g.globalAlpha=.12;g.strokeStyle='#d9e3e5';g.lineWidth=1;
+ for(let i=0;i<9;i++){g.beginPath();g.moveTo(125+i*89,82);g.lineTo(125+i*89,418);g.stroke();}
+ g.globalAlpha=.16;g.beginPath();g.moveTo(145,352);g.lineTo(815,352);g.moveTo(145,86);g.lineTo(815,86);g.stroke();g.restore();
+ // Header identity and currencies.
+ g.fillStyle='rgba(65,91,107,.97)';rr(18,13,924,58,12);g.fill();g.strokeStyle='#91a6af';g.lineWidth=1;rr(18.5,13.5,923,57,11);g.stroke();
+ g.fillStyle='#526f80';rr(26,20,220,44,9);g.fill();g.strokeStyle='#a3b5bb';rr(26.5,20.5,219,43,8);g.stroke();
+ g.fillStyle='#dfca93';g.beginPath();g.arc(49,42,15,0,Math.PI*2);g.fill();
+ txt((cwAuthUser?(cwCloudProfile?.nickname||playerProfile?.nickname||'CW'):playerProfile?.nickname||'CW').slice(0,1).toUpperCase(),49,47,13,'#344b59','center',1000);
+ txt(cwAuthUser?(cwCloudProfile?.nickname||playerProfile?.nickname||'온라인 플레이어'):(playerProfile?.nickname||'내 프로필'),73,38,12,'#fbfcfa','left',950);
+ txt(cwAuthUser?'온라인 계정 연결됨':'프로필 및 계정',73,53,8.5,'#d5e0e3','left',750);
  const trophyTotals=accountTrophyStats();
- g.fillStyle='#202f3c';rr(254,20,174,44,9);g.fill();g.strokeStyle='#526674';rr(254.5,20.5,173,43,8);g.stroke();
- drawTrophyIcon(276,42,22,'#cbb77f',false);txt(trophyTotals.current.toLocaleString('ko-KR'),297,47,14,'#ece2c8','left',950);txt('누적 트로피',408,47,8,'#aebdc7','right',700);
- g.fillStyle='#202f3c';rr(721,20,142,44,9);g.fill();g.strokeStyle='#526674';rr(721.5,20.5,141,43,8);g.stroke();
- g.fillStyle='#cbb77f';g.beginPath();g.arc(742,42,10,0,Math.PI*2);g.fill();txt('J',742,46,10,'#28343d','center',1000);txt(`${Math.floor(economy.coins).toLocaleString('ko-KR')} J`,760,47,12,'#edf0f2','left',900);
- g.fillStyle='#202f3c';rr(875,20,57,44,9);g.fill();g.strokeStyle='#526674';rr(875.5,20.5,56,43,8);g.stroke();
- g.strokeStyle='#d5dfe5';g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(892,33+i*8);g.lineTo(916,33+i*8);g.stroke();}
- // Muted side buttons with clear text labels. Each destination is an existing game feature.
+ g.fillStyle='#526f80';rr(254,20,174,44,9);g.fill();g.strokeStyle='#a3b5bb';rr(254.5,20.5,173,43,8);g.stroke();
+ drawTrophyIcon(276,42,22,'#dfca93',false);txt(trophyTotals.current.toLocaleString('ko-KR'),297,47,15,'#fff8e7','left',1000);txt('누적 트로피',408,47,8.5,'#d5e0e3','right',750);
+ g.fillStyle='#526f80';rr(721,20,142,44,9);g.fill();g.strokeStyle='#a3b5bb';rr(721.5,20.5,141,43,8);g.stroke();
+ g.fillStyle='#dfca93';g.beginPath();g.arc(742,42,10,0,Math.PI*2);g.fill();txt('J',742,46,10,'#344b59','center',1000);txt(`${Math.floor(economy.coins).toLocaleString('ko-KR')} J`,760,47,12.5,'#fbfcfa','left',950);
+ g.fillStyle='#526f80';rr(875,20,57,44,9);g.fill();g.strokeStyle='#a3b5bb';rr(875.5,20.5,56,43,8);g.stroke();
+ g.strokeStyle='#edf3f3';g.lineWidth=2.2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(892,33+i*8);g.lineTo(916,33+i*8);g.stroke();}
+ // Reusable, uniform menu-button style.
  const sideButton=(x,y,w,h,icon,label,sub,selected=false)=>{
-  g.fillStyle=selected?'#293b49':'#1b2b37';rr(x,y,w,h,9);g.fill();g.strokeStyle=selected?'#bca977':'#3b505f';g.lineWidth=selected?1.5:1;rr(x+.5,y+.5,w-1,h-1,8);g.stroke();
-  g.fillStyle=selected?'#c8b37d':'#8299a8';g.beginPath();g.arc(x+23,y+h/2,12,0,Math.PI*2);g.fill();
-  txt(icon,x+23,y+h/2+4,11,'#1c2a34','center',950);
-  txt(label,x+43,y+h/2-2,10,'#edf1f4','left',900);if(sub)txt(sub,x+43,y+h/2+12,7.2,'#9aadb9','left',650);
+  g.fillStyle=selected?'#647f8e':'#4c6879';rr(x,y,w,h,9);g.fill();g.strokeStyle=selected?'#e0ca92':'#9aafb8';g.lineWidth=selected?1.6:1;rr(x+.5,y+.5,w-1,h-1,8);g.stroke();
+  g.fillStyle='#dfca93';g.beginPath();g.arc(x+23,y+h/2,12,0,Math.PI*2);g.fill();
+  txt(icon,x+23,y+h/2+4,11,'#3a5260','center',1000);
+  txt(label,x+43,y+h/2-2,11.5,'#fff','left',950);if(sub)txt(sub,x+43,y+h/2+12,8,'#d8e2e5','left',700);
  };
- // Left rail: shop, fighter collection, progression, battle history, missions.
+ // Left rail: shop, fighters, growth, records, missions.
  sideButton(18,87,126,52,'₩','상점','아이템 및 장비');
  sideButton(18,146,126,52,'전','전사','캐릭터 선택');
  sideButton(18,205,126,52,'성','성장','시즌 여정');
  sideButton(18,264,126,52,'기','전적','경기 기록');
  sideButton(18,323,126,52,'임','오늘의 임무','도전과 보상');
- // Right rail: social, team play, global trophies and additional systems.
+ // Right rail: friends, online play, leaderboard and more.
  sideButton(816,87,126,52,'친','친구','프로필 찾기');
  sideButton(816,146,126,52,'팀','온라인','함께 대전');
  sideButton(816,205,126,52,'랭','랭킹','전체 플레이어');
  sideButton(816,264,126,52,'···','더보기','기록과 콘텐츠');
- // Center stage: restrained arena backdrop and selected fighter.
- g.fillStyle='rgba(26,41,53,.78)';rr(158,85,646,280,13);g.fill();g.strokeStyle='#354b59';g.lineWidth=1;rr(158.5,85.5,645,279,12);g.stroke();
- const stageGlow=g.createRadialGradient(483,230,18,483,230,210);stageGlow.addColorStop(0,'rgba(177,157,112,.13)');stageGlow.addColorStop(1,'rgba(177,157,112,0)');g.fillStyle=stageGlow;g.fillRect(160,87,642,276);
- // Fighter league strip.
+ // Main fighter stage: brighter panel, subtle light behind the fighter.
+ g.fillStyle='rgba(83,111,126,.96)';rr(158,85,646,280,13);g.fill();g.strokeStyle='#a0b3ba';g.lineWidth=1.2;rr(158.5,85.5,645,279,12);g.stroke();
+ const stageGlow=g.createRadialGradient(483,220,16,483,220,224);stageGlow.addColorStop(0,'rgba(244,226,177,.23)');stageGlow.addColorStop(.5,'rgba(206,224,222,.10)');stageGlow.addColorStop(1,'rgba(206,224,222,0)');g.fillStyle=stageGlow;g.fillRect(160,87,642,276);
  const rec=competitiveRecord(chosen),league=competitiveLeague(rec.trophies);
- g.fillStyle='rgba(9,19,27,.46)';rr(375,97,216,30,7);g.fill();
- txt('선택 전사',391,116,8,'#aebdc7','left',750);txt(league.name,460,116,9,league.color,'left',900);drawTrophyIcon(539,111,15,'#c9b47e',false);txt(String(rec.trophies||0),554,115,9,'#e9e1cd','left',850);
- // Soft platform.
- g.fillStyle='rgba(4,12,18,.26)';g.beginPath();g.ellipse(483,328,112,19,0,0,Math.PI*2);g.fill();g.strokeStyle='rgba(174,157,117,.55)';g.lineWidth=1.5;g.beginPath();g.ellipse(483,326,112,17,0,0,Math.PI*2);g.stroke();
- // Original Chungram fighter art, kept in its established simple style.
+ g.fillStyle='rgba(45,68,82,.6)';rr(370,97,226,31,7);g.fill();
+ txt('선택 전사',386,117,9,'#e3ecec','left',800);txt(league.name,458,117,10,league.color,'left',950);drawTrophyIcon(545,112,16,'#dfca93',false);txt(String(rec.trophies||0),560,117,10,'#fff8e8','left',900);
+ // Platform and original Chungram fighter drawing.
+ g.fillStyle='rgba(25,44,56,.22)';g.beginPath();g.ellipse(483,328,112,19,0,0,Math.PI*2);g.fill();g.strokeStyle='rgba(235,220,179,.72)';g.lineWidth=1.6;g.beginPath();g.ellipse(483,326,112,17,0,0,Math.PI*2);g.stroke();
  g.save();g.translate(483,235);g.scale(1.55,1.55);drawCosmeticAuraAt(0,5,76,equippedCosmetic('aura'));
- g.fillStyle='rgba(4,12,18,.35)';g.beginPath();g.ellipse(0,91,56,13,0,0,Math.PI*2);g.fill();
- g.fillStyle='#263a4a';rr(-29,43,22,46,7);g.fill();rr(7,43,22,46,7);g.fill();g.fillStyle='#172633';rr(-36,80,34,12,5);g.fill();rr(2,80,34,12,5);g.fill();
- g.fillStyle=chosen===6?'#20262b':accent;g.beginPath();g.moveTo(-35,-18);g.lineTo(35,-18);g.lineTo(29,49);g.quadraticCurveTo(0,61,-29,49);g.closePath();g.fill();
- g.fillStyle='#e7edf0';g.beginPath();g.moveTo(-12,-15);g.lineTo(0,10);g.lineTo(12,-15);g.lineTo(7,34);g.lineTo(-7,34);g.closePath();g.fill();
- g.fillStyle='#273d4d';rr(-44,-12,15,39,7);g.fill();rr(29,-12,15,39,7);g.fill();
- g.fillStyle='#f0cdaa';g.beginPath();g.arc(0,-43,23,0,Math.PI*2);g.fill();g.fillStyle='#172633';g.beginPath();g.arc(0,-51,24,Math.PI,Math.PI*2);g.lineTo(22,-43);g.quadraticCurveTo(0,-58,-22,-39);g.closePath();g.fill();g.fillStyle='#172333';g.fillRect(-9,-43,4,3);g.fillRect(6,-43,4,3);drawCosmeticHatAt(0,-68,equippedCosmetic('hat'),1.14);g.restore();
- // Name and combat attributes below the hero.
- txt(names[chosen],483,339,16,'#f0f3f5','center',950);txt(majors[chosen],483,353,8,'#aebdc7','center',650);
- // Previous/next and roster shortcut, quiet outlined controls.
- const miniControl=(x,label)=>{g.fillStyle='#263946';rr(x-13,314,26,25,6);g.fill();g.strokeStyle='#667b88';rr(x-12.5,314.5,25,24,5);g.stroke();txt(label,x,332,15,'#dce4e9','center',900);};
+ g.fillStyle='rgba(20,37,48,.23)';g.beginPath();g.ellipse(0,91,56,13,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#344f60';rr(-29,43,22,46,7);g.fill();rr(7,43,22,46,7);g.fill();g.fillStyle='#293f4e';rr(-36,80,34,12,5);g.fill();rr(2,80,34,12,5);g.fill();
+ g.fillStyle=chosen===6?'#252d32':accent;g.beginPath();g.moveTo(-35,-18);g.lineTo(35,-18);g.lineTo(29,49);g.quadraticCurveTo(0,61,-29,49);g.closePath();g.fill();
+ g.fillStyle='#f2f4ef';g.beginPath();g.moveTo(-12,-15);g.lineTo(0,10);g.lineTo(12,-15);g.lineTo(7,34);g.lineTo(-7,34);g.closePath();g.fill();
+ g.fillStyle='#344f60';rr(-44,-12,15,39,7);g.fill();rr(29,-12,15,39,7);g.fill();
+ g.fillStyle='#f0cdaa';g.beginPath();g.arc(0,-43,23,0,Math.PI*2);g.fill();g.fillStyle='#253744';g.beginPath();g.arc(0,-51,24,Math.PI,Math.PI*2);g.lineTo(22,-43);g.quadraticCurveTo(0,-58,-22,-39);g.closePath();g.fill();g.fillStyle='#253744';g.fillRect(-9,-43,4,3);g.fillRect(6,-43,4,3);drawCosmeticHatAt(0,-68,equippedCosmetic('hat'),1.14);g.restore();
+ txt(names[chosen],483,339,17,'#fff','center',1000);txt(majors[chosen],483,354,9,'#e0e8e9','center',700);
+ const miniControl=(x,label)=>{g.fillStyle='#5a7685';rr(x-13,314,26,25,6);g.fill();g.strokeStyle='#b2c2c8';rr(x-12.5,314.5,25,24,5);g.stroke();txt(label,x,332,15,'#fff','center',950);};
  miniControl(333,'‹');miniControl(633,'›');miniControl(671,'☷');
- // Quick access to the existing side activities.
- const activity=(x,w,label,sub,mark)=>{g.fillStyle='#1b2b37';rr(x,375,w,39,7);g.fill();g.strokeStyle='#3b505f';rr(x+.5,375.5,w-1,38,6);g.stroke();g.fillStyle='#bca977';g.beginPath();g.arc(x+18,394,9,0,Math.PI*2);g.fill();txt(mark,x+18,398,9,'#24313a','center',950);txt(label,x+34,391,9,'#edf1f4','left',850);txt(sub,x+34,403,6.8,'#9fb0bb','left',600);};
+ const activity=(x,w,label,sub,mark)=>{g.fillStyle='#4c6879';rr(x,375,w,39,7);g.fill();g.strokeStyle='#9aafb8';rr(x+.5,375.5,w-1,38,6);g.stroke();g.fillStyle='#dfca93';g.beginPath();g.arc(x+18,394,9,0,Math.PI*2);g.fill();txt(mark,x+18,398,9,'#3a5260','center',1000);txt(label,x+34,391,10,'#fff','left',950);txt(sub,x+34,403,7.5,'#d8e2e5','left',700);};
  activity(158,208,'J팜','농장 생활','농');activity(374,208,'J피싱','낚시 탐험','어');activity(590,214,'청람 더비','경주 기록','경');
- // Bottom game-mode selector and single primary play action.
- g.fillStyle='#1a2a36';rr(18,427,624,93,10);g.fill();g.strokeStyle='#425766';g.lineWidth=1;rr(18.5,427.5,623,92,9);g.stroke();
- txt('전투 모드',38,451,8,'#aebdc7','left',750);txt('대전 모드 선택',38,478,17,'#f0f3f5','left',950);txt('연습 대전  ·  경쟁전  ·  AI 관전  ·  온라인 대전',38,500,9,'#aebdc7','left',700);
- g.fillStyle='#b9a36f';rr(657,427,285,93,10);g.fill();g.strokeStyle='#d7c493';rr(657.5,427.5,284,92,9);g.stroke();
- g.fillStyle='rgba(255,255,255,.08)';rr(668,438,263,12,5);g.fill();txt('PLAY',799,477,24,'#25313a','center',1000);txt('전투 시작',799,501,8,'#35424a','center',850);
- txt(APP_VERSION,931,420,7,'#8194a0','right',600);
+ // Mode selection and the single clear primary action.
+ g.fillStyle='#4a6677';rr(18,427,624,93,10);g.fill();g.strokeStyle='#9aafb8';g.lineWidth=1;rr(18.5,427.5,623,92,9);g.stroke();
+ txt('전투 모드',38,451,9,'#d8e2e5','left',800);txt('대전 모드 선택',38,479,18,'#fff','left',1000);txt('연습 대전  ·  경쟁전  ·  AI 관전  ·  온라인 대전',38,501,9.5,'#d8e2e5','left',750);
+ g.fillStyle='#dfca93';rr(657,427,285,93,10);g.fill();g.strokeStyle='#f1e2b8';rr(657.5,427.5,284,92,9);g.stroke();
+ g.fillStyle='rgba(255,255,255,.16)';rr(668,438,263,12,5);g.fill();txt('PLAY',799,478,25,'#354c59','center',1000);txt('전투 시작',799,502,9,'#465c68','center',900);
+ txt(APP_VERSION,931,420,7.5,'#e0e8e9','right',700);
 }
 function moreMenuScreen(){
  g.fillStyle='#101c29';g.fillRect(0,0,W,H);txt('더보기',480,62,30,'#f5f8fc','center',950);txt('청람의 다양한 기록과 콘텐츠',480,88,12,'#9fb6c7','center',650);lobbyBack();
