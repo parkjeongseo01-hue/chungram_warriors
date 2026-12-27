@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v234 · 네온 아레나 로비</title>
+<title>청람 워리어즈 v235 · 멀티 네온 아이콘 로비</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#0b1b25 0%,#060b12 52%,#020509 100%);color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#070d15;border:2px solid #21434d;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -476,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v234';
+const APP_VERSION='v235';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -7358,7 +7358,7 @@ function playerLeaderboardScreen(){
 }
 
 function titleScreen(){
- // v234: Brawl-style lobby layout, retaining the original black + restrained neon identity.
+ // v235: Hand-drawn category icons with a restrained multi-neon palette on the original black arena.
  const pulse=.5+.5*Math.sin(performance.now()/720),accent=colors[chosen];
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#080d15');bg.addColorStop(.58,'#050a11');bg.addColorStop(1,'#03070c');g.fillStyle=bg;g.fillRect(0,0,W,H);
  // Soft cyan arena glow and very fine neon grid: no extra saturated color blocks.
@@ -7381,19 +7381,76 @@ function titleScreen(){
  g.fillStyle='#e6c36f';g.beginPath();g.arc(765,42,10,0,Math.PI*2);g.fill();txt('J',765,46,10,'#30250e','center',1000);txt(`${Math.floor(economy.coins).toLocaleString('ko-KR')} J`,783,47,12,'#fff4d5','left',950);
  g.fillStyle='rgba(19,39,51,.92)';rr(878,20,56,45,9);g.fill();g.strokeStyle='rgba(91,203,202,.5)';rr(878.5,20.5,55,44,8);g.stroke();
  g.strokeStyle='#d8eeee';g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(894,33+i*8);g.lineTo(918,33+i*8);g.stroke();}
- // Compact side-menu buttons. Brawl-like vertical rails; one restrained neon accent per item.
- const side=(x,y,mark,label,sub,active=false)=>{
-  g.fillStyle=active?'rgba(19,58,67,.96)':'rgba(9,22,32,.94)';rr(x,y,118,50,8);g.fill();
-  g.strokeStyle=active?'rgba(91,224,210,.9)':'rgba(74,143,155,.48)';g.lineWidth=active?1.5:1;rr(x+.5,y+.5,117,49,7);g.stroke();
-  g.fillStyle=active?'#55d7cc':'#278d91';g.save();g.shadowColor='#43cfc4';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,active?8:3);rr(x+8,y+10,30,30,7);g.fill();g.restore();
-  txt(mark,x+23,y+30,11,'#061a20','center',1000);txt(label,x+45,y+22,10.5,'#f1f7f7','left',950);txt(sub,x+45,y+36,7.1,'#8daeb6','left',700);
+ // Compact line icons are drawn directly on Canvas: no emoji/font dependency.
+ const drawNeonIcon=(kind,cx,cy,color)=>{
+  g.save();g.translate(cx,cy);g.lineWidth=2.05;g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle=color;g.fillStyle=color;g.shadowColor=color;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,5);
+  const path=(fn)=>{g.beginPath();fn();g.stroke();};
+  const line=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();};
+  if(kind==='shop'){
+   path(()=>{g.moveTo(-8,-4);g.lineTo(8,-4);g.lineTo(9,9);g.lineTo(-9,9);g.closePath();});
+   path(()=>{g.moveTo(-4,-4);g.quadraticCurveTo(-4,-11,0,-11);g.quadraticCurveTo(4,-11,4,-4);});
+   line(-5,0,-5,2);line(5,0,5,2);
+  }else if(kind==='fighters'){
+   path(()=>{g.moveTo(-8,7);g.lineTo(5,-7);g.lineTo(8,-9);g.lineTo(7,-5);g.lineTo(-6,8);g.closePath();});
+   path(()=>{g.moveTo(-7,-7);g.lineTo(7,7);});line(-10,-4,-4,-10);line(4,10,10,4);
+  }else if(kind==='growth'){
+   line(-9,9,-9,-8);line(-9,9,10,9);
+   g.fillRect(-6,1,4,7);g.fillRect(0,-3,4,11);g.fillRect(6,-7,4,15);
+   path(()=>{g.moveTo(-6,-5);g.lineTo(-1,-9);g.lineTo(3,-6);g.lineTo(9,-12);});
+  }else if(kind==='records'){
+   path(()=>{g.moveTo(-6,-10);g.lineTo(3,-10);g.lineTo(8,-5);g.lineTo(8,10);g.lineTo(-8,10);g.lineTo(-8,-8);g.closePath();});
+   line(3,-10,3,-5);line(3,-5,8,-5);line(-4,0,4,0);line(-4,4,4,4);
+  }else if(kind==='farm'){
+   path(()=>{g.moveTo(0,9);g.quadraticCurveTo(-1,1,0,-6);});
+   path(()=>{g.moveTo(0,1);g.quadraticCurveTo(-10,1,-9,-8);g.quadraticCurveTo(-1,-9,0,1);});
+   path(()=>{g.moveTo(0,-2);g.quadraticCurveTo(2,-11,10,-10);g.quadraticCurveTo(11,-2,0,-2);});
+   line(-5,9,5,9);
+  }else if(kind==='friends'){
+   path(()=>{g.arc(-4,-4,4,Math.PI,Math.PI*2);});
+   path(()=>{g.arc(5,-3,3.5,Math.PI,Math.PI*2);});
+   path(()=>{g.moveTo(-11,8);g.quadraticCurveTo(-10,1,-4,1);g.quadraticCurveTo(3,1,4,8);});
+   path(()=>{g.moveTo(2,7);g.quadraticCurveTo(3,2,7,2);g.quadraticCurveTo(11,2,12,7);});
+  }else if(kind==='online'){
+   path(()=>{g.moveTo(-10,-3);g.quadraticCurveTo(-9,-8,-4,-8);g.lineTo(5,-8);g.quadraticCurveTo(10,-8,11,-3);g.lineTo(13,5);g.quadraticCurveTo(13,10,8,9);g.lineTo(3,5);g.lineTo(-3,5);g.lineTo(-8,9);g.quadraticCurveTo(-13,10,-13,5);g.closePath();});
+   line(-7,-2,-7,3);line(-9,.5,-5,.5);g.beginPath();g.arc(6,-2,1.1,0,Math.PI*2);g.fill();g.beginPath();g.arc(9,2,1.1,0,Math.PI*2);g.fill();
+  }else if(kind==='ranking'){
+   g.strokeRect(-10,2,5,7);g.strokeRect(-2,-4,5,13);g.strokeRect(6,-8,5,17);
+   path(()=>{g.moveTo(-3,-9);g.lineTo(0,-12);g.lineTo(3,-9);});
+  }else if(kind==='missions'){
+   path(()=>{g.moveTo(-7,-8);g.lineTo(-4,-8);g.lineTo(-4,-11);g.lineTo(4,-11);g.lineTo(4,-8);g.lineTo(7,-8);g.lineTo(8,-5);g.lineTo(8,10);g.lineTo(-8,10);g.lineTo(-8,-5);g.closePath();});
+   path(()=>{g.moveTo(-4,0);g.lineTo(-1,3);g.lineTo(5,-4);});line(-4,7,4,7);
+  }else if(kind==='more'){
+   [-7,0,7].forEach(x=>{g.beginPath();g.arc(x,0,1.8,0,Math.PI*2);g.fill();});
+  }else if(kind==='fishing'){
+   path(()=>{g.moveTo(-10,0);g.quadraticCurveTo(-1,-9,8,0);g.quadraticCurveTo(-1,9,-10,0);g.closePath();});
+   path(()=>{g.moveTo(7,0);g.lineTo(12,-5);g.lineTo(12,5);g.closePath();});
+   g.beginPath();g.arc(-4,-1,1.1,0,Math.PI*2);g.fill();
+  }else if(kind==='derby'){
+   line(-8,10,-8,-10);path(()=>{g.moveTo(-7,-9);g.lineTo(9,-9);g.lineTo(9,1);g.lineTo(-7,1);});
+   line(-3,-9,-3,1);line(3,-9,3,1);line(-7,-4,9,-4);
+   line(-8,10,2,10);
+  }
+  g.restore();
+ };
+ // Each button gets a category-matched neon accent; surfaces remain near-black.
+ const side=(x,y,kind,label,sub,color)=>{
+  g.save();g.shadowColor=color;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,3.5);
+  g.fillStyle='rgba(7,17,27,.96)';rr(x,y,118,50,8);g.fill();g.restore();
+  g.fillStyle=color+'10';rr(x+1,y+1,116,48,7);g.fill();
+  g.strokeStyle=color+'88';g.lineWidth=1.05;rr(x+.5,y+.5,117,49,7);g.stroke();
+  g.fillStyle=color;rr(x+1,y+8,2.5,34,1.2);g.fill();
+  g.fillStyle=color+'1e';rr(x+9,y+9,32,32,7);g.fill();
+  g.strokeStyle=color+'a0';g.lineWidth=1;rr(x+9.5,y+9.5,31,31,6.5);g.stroke();
+  drawNeonIcon(kind,x+25,y+25,color);
+  txt(label,x+48,y+22,10.5,'#f3f7fa','left',950);txt(sub,x+48,y+36,7.1,'#a5b7c4','left',700);
  };
  // Left rail: shop, fighters, season, records, farm.
- side(18,88,'₩','상점','아이템 및 장비');side(18,145,'전','전사','캐릭터 선택');side(18,202,'성','성장','시즌 여정');side(18,259,'기','전적','경기 기록');side(18,316,'농','J팜','농장 생활');
+ side(18,88,'shop','상점','아이템 및 장비','#ffb86b');side(18,145,'fighters','전사','캐릭터 선택','#59d6ff');side(18,202,'growth','성장','시즌 여정','#bd9aff');side(18,259,'records','전적','경기 기록','#7fb8ff');side(18,316,'farm','J팜','농장 생활','#9bdc7c');
  // Right rail: social, online, global leaderboard, missions, more.
- side(824,88,'친','친구','프로필 찾기');side(824,145,'팀','온라인','함께 대전');side(824,202,'랭','랭킹','전체 플레이어');side(824,259,'임','임무','도전과 보상');side(824,316,'···','더보기','추가 콘텐츠');
+ side(824,88,'friends','친구','프로필 찾기','#ff92bd');side(824,145,'online','온라인','함께 대전','#5edfc9');side(824,202,'ranking','랭킹','전체 플레이어','#f1cc71');side(824,259,'missions','임무','도전과 보상','#ff987c');side(824,316,'more','더보기','추가 콘텐츠','#b3a8ff');
  // Main fighter arena. The stage stays visually open, with a thin neon frame and halo behind the fighter.
- g.fillStyle='rgba(5,15,24,.76)';rr(150,88,660,302,13);g.fill();g.strokeStyle='rgba(69,171,174,.55)';g.lineWidth=1.2;rr(150.5,88.5,659,301,12);g.stroke();
+ g.fillStyle='rgba(5,15,24,.82)';rr(150,88,660,302,13);g.fill();g.strokeStyle='rgba(75,190,190,.62)';g.lineWidth=1.2;rr(150.5,88.5,659,301,12);g.stroke();
  const stageGlow=g.createRadialGradient(480,228,12,480,228,245);stageGlow.addColorStop(0,'rgba(64,210,197,.19)');stageGlow.addColorStop(.55,'rgba(25,119,139,.075)');stageGlow.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=stageGlow;g.fillRect(152,90,656,298);
  // Top fighter badge with current tier and trophy count.
  const rec=competitiveRecord(chosen),league=competitiveLeague(rec.trophies);
@@ -7418,14 +7475,22 @@ function titleScreen(){
  const fighterArrow=(x,label)=>{g.fillStyle='rgba(7,22,31,.95)';rr(x-15,220,30,32,7);g.fill();g.strokeStyle='rgba(84,211,202,.68)';rr(x-14.5,220.5,29,31,6);g.stroke();txt(label,x,242,18,'#dffbf7','center',950);};fighterArrow(323,'‹');fighterArrow(637,'›');
  g.fillStyle='rgba(7,22,31,.95)';rr(660,220,34,32,7);g.fill();g.strokeStyle='rgba(84,211,202,.68)';rr(660.5,220.5,33,31,6);g.stroke();txt('☷',677,242,14,'#dffbf7','center',900);
  // Lower row: two compact side activities, mode card, then the single dominant PLAY action.
- const quick=(x,mark,label,sub)=>{g.fillStyle='rgba(8,20,29,.96)';rr(x,414,94,108,9);g.fill();g.strokeStyle='rgba(76,172,174,.55)';g.lineWidth=1;rr(x+.5,414.5,93,107,8);g.stroke();g.fillStyle='#278f91';g.save();g.shadowColor='#43d0c7';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,5);g.beginPath();g.arc(x+47,444,13,0,Math.PI*2);g.fill();g.restore();txt(mark,x+47,448,12,'#061a20','center',1000);txt(label,x+47,479,11,'#f2fbfa','center',900);txt(sub,x+47,495,7.2,'#8daeb6','center',700);txt('›',x+47,512,12,'#62d5cc','center',900);};
- quick(150,'어','J피싱','낚시 탐험');quick(252,'경','청람 더비','경주 기록');
+ const quick=(x,kind,label,sub,color)=>{
+  g.fillStyle='rgba(7,17,27,.96)';rr(x,414,94,108,9);g.fill();
+  g.fillStyle=color+'0c';rr(x+1,415,92,106,8);g.fill();
+  g.save();g.shadowColor=color;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,3);g.strokeStyle=color+'88';g.lineWidth=1.1;rr(x+.5,414.5,93,107,8);g.stroke();g.restore();
+  g.fillStyle=color+'1c';g.beginPath();g.arc(x+47,446,19,0,Math.PI*2);g.fill();
+  g.strokeStyle=color+'88';g.lineWidth=1;g.beginPath();g.arc(x+47,446,19,0,Math.PI*2);g.stroke();
+  drawNeonIcon(kind,x+47,446,color);
+  txt(label,x+47,479,11,'#f3f7fa','center',900);txt(sub,x+47,495,7.2,'#a8bac5','center',700);txt('›',x+47,512,12,color,'center',900);
+ };
+ quick(150,'fishing','J피싱','낚시 탐험','#66cfff');quick(252,'derby','청람 더비','경주 기록','#ffbd78');
  g.fillStyle='rgba(7,18,27,.97)';rr(358,414,332,108,10);g.fill();g.strokeStyle='rgba(76,172,174,.62)';g.lineWidth=1.2;rr(358.5,414.5,331,107,9);g.stroke();
  g.fillStyle='rgba(72,202,193,.11)';rr(372,426,304,19,5);g.fill();txt('CHUNGRAM BATTLE',384,439,8,'#70d8cf','left',900);
  txt('대전 모드 선택',377,470,17,'#f4fbfa','left',950);txt('연습 대전  ·  경쟁전  ·  AI 관전  ·  온라인 대전',377,490,8.2,'#9bb9be','left',700);txt('모드 변경  ›',377,508,8,'#67d7cd','left',850);
  g.save();g.shadowColor='rgba(65,211,199,.32)';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,12);g.fillStyle='#e4bd69';rr(700,414,242,108,10);g.fill();g.restore();g.strokeStyle='#ffe1a0';g.lineWidth=1.2;rr(700.5,414.5,241,107,9);g.stroke();
  g.fillStyle='rgba(255,255,255,.16)';rr(711,424,220,8,4);g.fill();txt('PLAY',821,474,26,'#1d251d','center',1000);txt('전투 시작',821,497,9,'#51401e','center',900);txt('ENTER',821,512,7,'#756034','center',800);
- txt(APP_VERSION,932,405,7.5,'#6d999f','right',700);
+ txt(APP_VERSION,932,405,7.5,'#8ab6b8','right',700);
 }
 function moreMenuScreen(){
  g.fillStyle='#101c29';g.fillRect(0,0,W,H);txt('더보기',480,62,30,'#f5f8fc','center',950);txt('청람의 다양한 기록과 콘텐츠',480,88,12,'#9fb6c7','center',650);lobbyBack();
