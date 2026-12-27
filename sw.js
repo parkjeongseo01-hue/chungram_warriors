@@ -1,5 +1,5 @@
 /* 청람 워리어즈 PWA service worker. Cache version must change for every published update. */
-const CACHE_VERSION = 'cw-pwa-v230-global-leaderboard-1';
+const CACHE_VERSION = 'cw-pwa-v232-leaderboard-fix-1';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './',
@@ -15,6 +15,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
     await cache.addAll(APP_SHELL);
+    await self.skipWaiting();
   })());
 });
 
@@ -41,6 +42,21 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request, { cache: 'no-store' }));
     return;
   }
+  // Network-first for HTML documents so GitHub Pages updates cannot remain hidden
+  // behind an older cached lobby. Keep an offline fallback to the app shell.
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      try {
+        const response = await fetch(request, {cache: 'no-store'});
+        if (response.ok) await cache.put(new URL('./index.html', self.registration.scope).toString(), response.clone());
+        return response;
+      } catch (error) {
+        return (await cache.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
     const cached = await cache.match(request, {ignoreSearch: true});
@@ -50,7 +66,6 @@ self.addEventListener('fetch', event => {
       if (response.ok && request.destination !== 'document') cache.put(request, response.clone());
       return response;
     } catch (error) {
-      if (request.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
       throw error;
     }
   })());
