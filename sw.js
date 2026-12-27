@@ -1,5 +1,5 @@
 /* 청람 워리어즈 PWA service worker. Cache version must change for every published update. */
-const CACHE_VERSION = 'cw-pwa-v223-kim-special-tuning';
+const CACHE_VERSION = 'cw-pwa-v227-online-accounts';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './',
@@ -15,7 +15,6 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
     await cache.addAll(APP_SHELL);
-    // Wait for the user-approved update action; do not interrupt an active game.
   })());
 });
 
@@ -36,6 +35,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  // Keep the public backend config fresh; never freeze placeholder credentials in the PWA cache.
+  if (url.pathname.endsWith('/supabase-config.js')) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
     const cached = await cache.match(request, {ignoreSearch: true});

@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v217 · 무기 크기 미세 조정</title>
+<title>청람 워리어즈 v227 · 온라인 계정 및 글로벌 랭킹</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:#101720;color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#1b2632;border:2px solid #607080;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -190,6 +190,28 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
  #controls .control-label{font-size:8px;bottom:5px}
 }
 
+
+/* v227 online account panel */
+#cwAccountPanel{position:absolute;inset:8px;z-index:110;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(3,9,16,.82);border-radius:12px;touch-action:pan-y;overflow:auto}
+#cwAccountPanel[hidden]{display:none!important}
+#cwAccountPanel .cwa-card{width:min(94%,460px);max-height:96%;overflow:auto;padding:23px 22px 19px;border:1.5px solid #c6a864;border-radius:18px;background:linear-gradient(155deg,#1c3043 0%,#0c1724 100%);box-shadow:0 18px 55px #000b;color:#f4f7fa}
+#cwAccountPanel .cwa-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+#cwAccountPanel .cwa-kicker{font-size:10px;letter-spacing:2px;color:#d8bd7c;font-weight:900}
+#cwAccountPanel .cwa-close{width:36px;min-width:36px;height:36px;border-radius:10px;background:#293f53;border:1px solid #718da3;font-size:20px;line-height:1}
+#cwAccountPanel h2{font-size:23px;margin:3px 0 7px;color:#fff}
+#cwAccountPanel .cwa-desc{font-size:12px;color:#bbcad5;line-height:1.55;margin:0 0 14px}
+#cwAccountPanel .cwa-field{display:block;margin:11px 0 0;color:#b8c9d6;font-size:12px;font-weight:800}
+#cwAccountPanel input{display:block;width:100%;height:46px;margin-top:6px;padding:0 12px;border-radius:10px;border:1.5px solid #536f86;background:#08131f;color:#fff;font-size:16px;outline:none;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#cwAccountPanel input:focus{border-color:#dfc47b;box-shadow:0 0 0 3px #d9b76622}
+#cwAccountPanel input:disabled{opacity:.5}
+#cwAccountPanel .cwa-submit{display:flex;width:100%;height:46px;min-height:46px;margin-top:17px;border-radius:10px;background:#8b713b;border:1px solid #e1c77f;color:#fff5d5;font-size:14px;font-weight:900;box-shadow:0 3px 0 #060d14}
+#cwAccountPanel .cwa-switch{display:flex;justify-content:center;width:100%;height:40px;min-height:40px;margin-top:9px;border-radius:10px;background:#253c50;border:1px solid #617e95;color:#e4edf3;font-size:12px;font-weight:800;box-shadow:none}
+#cwAccountPanel .cwa-status{min-height:38px;margin:12px 0 0;padding:9px 10px;border-radius:9px;background:#091722;color:#a9d9d0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#cwAccountPanel .cwa-status.error{color:#ffc3b7}
+#cwAccountPanel .cwa-setup{margin-top:10px;padding:10px;border:1px solid #9c7747;border-radius:9px;background:#2a2117;color:#f1d7a4;font-size:11px;line-height:1.55}
+#cwAccountPanel .cwa-foot{margin:11px 0 0;color:#8299aa;font-size:10px;line-height:1.5;text-align:center}
+@media(max-width:600px){#cwAccountPanel .cwa-card{padding:19px 16px 16px}#cwAccountPanel h2{font-size:21px}}
+
 </style>
 <style>
 /* iPad Safari: keep multi-touch game controls from handing gestures to page scrolling. */
@@ -293,6 +315,24 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
   </div>
  </div>
 </div>
+<div id="cwAccountPanel" hidden aria-hidden="true">
+ <section class="cwa-card" role="dialog" aria-modal="true" aria-labelledby="cwaTitle">
+  <div class="cwa-head"><div class="cwa-kicker">CHUNGRAM ACCOUNT</div><button type="button" class="cwa-close" id="cwaClose" aria-label="닫기">×</button></div>
+  <h2 id="cwaTitle">온라인 계정</h2>
+  <p class="cwa-desc" id="cwaDesc">계정을 만들면 다른 기기에서도 프로필과 경쟁전 트로피 기록을 불러올 수 있습니다.</p>
+  <div class="cwa-setup" id="cwaSetup" hidden>온라인 서버 설정이 아직 연결되지 않았습니다. 먼저 압축 파일의 <b>supabase-config.js</b>에 프로젝트 URL과 공개 키를 입력하고, <b>supabase/schema.sql</b>을 데이터베이스 SQL 편집기에서 실행해야 합니다.</div>
+  <form id="cwaForm" novalidate>
+   <label class="cwa-field" id="cwaNicknameLabel">닉네임<input id="cwaNickname" type="text" minlength="2" maxlength="12" autocomplete="nickname" placeholder="2~12자" /></label>
+   <label class="cwa-field">이메일<input id="cwaEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="이메일 주소" required /></label>
+   <label class="cwa-field">비밀번호<input id="cwaPassword" type="password" autocomplete="current-password" minlength="8" maxlength="72" placeholder="8자 이상" required /></label>
+   <label class="cwa-field" id="cwaConfirmLabel" hidden>비밀번호 확인<input id="cwaConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="비밀번호 다시 입력" /></label>
+   <button class="cwa-submit" id="cwaSubmit" type="submit">로그인</button>
+  </form>
+  <button class="cwa-switch" type="button" id="cwaModeSwitch">새 계정 만들기</button>
+  <div class="cwa-status" id="cwaStatus" role="status" aria-live="polite">이메일과 비밀번호를 입력해 주세요.</div>
+  <p class="cwa-foot">이메일과 비밀번호는 다른 플레이어에게 공개되지 않습니다. 닉네임·플레이어 ID·트로피·전적은 랭킹에 공개됩니다. 실명이나 학교명은 닉네임으로 사용하지 마세요.</p>
+ </section>
+</div>
 <div id="controls" hidden>
 <button id="a" aria-label="일반 공격" title="일반 공격">
 <svg viewBox="0 0 24 24"><path d="M14 4l6 6M3 21l7-7M5 19l-2 2M7 17l-2-2M10 14L20 4"/></svg><span class="control-label">공격</span><span class="cd" id="cdA"></span></button>
@@ -357,10 +397,11 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
  <div id="onlineStatus" role="status" aria-live="polite">인터넷 연결이 필요합니다. 같은 Wi-Fi에서도 이용할 수 있어요.</div>
  <button id="onlineBackBtn" class="online-back" type="button">뒤로가기</button>
 </div>
-</div><script>
+</div><script src="./supabase-config.js"></script>
+<script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v223';
+const APP_VERSION='v227';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -669,6 +710,19 @@ function finalizeMatchAnalysis(winner){
 function recordCareerMatch(won,ranked,characterIndex){const c=economy.career;if(won){c.currentWinStreak++;c.bestWinStreak=Math.max(c.bestWinStreak,c.currentWinStreak);}else c.currentWinStreak=0;if(ranked){c.rankedMatches++;if(won)c.rankedWins++;}refreshCareerAchievements();}
 
 let economy=freshEconomy(),lastCoinReward=0,saveMessage='변경 사항은 자동 저장됩니다.',raceState={phase:'ready',selected:0,bet:0,elapsed:0,winner:-1,finishTimes:[null,null,null,null],progress:[0,0,0,0],message:'출전할 말을 선택하고 무료 기록 경주를 시작하세요.'};
+// v226 플레이어 프로필: 서버 계정이 아닌 현재 브라우저에 저장되는 로컬 프로필입니다.
+const PLAYER_PROFILE_KEY='cwPlayerProfile_v1';
+function normalizePlayerProfile(src){
+ if(!src||typeof src!=='object')return null;
+ const nickname=String(src.nickname||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,24);
+ const id=String(src.id||'').trim().slice(0,24);
+ if(!nickname||!id)return null;
+ return {id,nickname,createdAt:typeof src.createdAt==='string'?src.createdAt:new Date().toISOString(),bestTrophies:Math.max(0,Math.floor(Number(src.bestTrophies)||0)),currentTrophies:Math.max(0,Math.floor(Number(src.currentTrophies)||0)),cloudAccount:src.cloudAccount===true,localOnly:src.cloudAccount!==true};
+}
+function loadPlayerProfile(){try{return normalizePlayerProfile(JSON.parse(localStorage.getItem(PLAYER_PROFILE_KEY)||'null'));}catch(e){return null;}}
+function savePlayerProfile(){try{if(playerProfile)localStorage.setItem(PLAYER_PROFILE_KEY,JSON.stringify(playerProfile));else localStorage.removeItem(PLAYER_PROFILE_KEY);return true;}catch(e){return false;}}
+function createPlayerId(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='CW-';try{const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);for(const b of bytes)out+=chars[b%chars.length];}catch(e){for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];}return out;}
+let playerProfile=loadPlayerProfile();
 // ========================= J FISHING · 독립 낚시 모드 =========================
 const fishingZones=[
  {id:'beginner',name:'초급 낚시장',sub:'햇살이 머무는 초록 연못',cost:0,level:'BEGINNER',bg:'#376f4d',shore:'#b8a477',water:'#2b91a0',accent:'#a7e4b6',sky:'#9ed2c5'},
@@ -1121,6 +1175,7 @@ const initialEconomy=readStoredEconomy();
 if(initialEconomy){economy=initialEconomy;saveMessage='저장 데이터 불러옴';}
 let dailyResetCheckAt=0;function ensureDailyReset(force=false){const now=Date.now();if(!force&&now-dailyResetCheckAt<15000)return;dailyResetCheckAt=now;const today=todayKey();if(!economy.daily||economy.daily.date!==today){economy.daily={date:today,games:0,wins:0,claimed:[]};saveEconomy();}ensureCareerWeek();}
 function saveEconomy(){
+ if(playerProfile)updatePlayerProfileStats();
  if(economy.competitive&&economy.competitive._masterResetApplied)delete economy.competitive._masterResetApplied;
  const raw=JSON.stringify(economy);
  let persistent=false,usedLocalStorage=false;
@@ -1149,6 +1204,135 @@ function ensureCompetitiveRoster(){
  if(list.length>names.length)list.length=names.length;
 }
 function competitiveRecord(index){ensureCompetitiveRoster();return economy.competitive.characters[Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)))];}
+function accountTrophyStats(){
+ ensureCompetitiveRoster();
+ const rows=economy?.competitive?.characters||[];
+ return {current:rows.reduce((sum,r)=>sum+Math.max(0,Number(r.trophies)||0),0),bestFighter:rows.reduce((best,r)=>Math.max(best,Number(r.bestTrophies)||0),0)};
+}
+function updatePlayerProfileStats(){
+ if(!playerProfile)return;
+ const totals=accountTrophyStats();
+ const current=Math.max(0,Math.floor(totals.current));
+ const best=Math.max(Number(playerProfile.bestTrophies)||0,current);
+ if(playerProfile.currentTrophies!==current||playerProfile.bestTrophies!==best){playerProfile.currentTrophies=current;playerProfile.bestTrophies=best;savePlayerProfile();}
+}
+function cwCleanNickname(raw){return String(raw??'').replace(/[<>\u0000-\u001f]/g,'').trim();}
+async function savePlayerNickname(raw){
+ const nickname=cwCleanNickname(raw),length=[...nickname].length;
+ if(length<2||length>12){openGameModal({title:'닉네임을 확인해 주세요',message:'닉네임은 2~12자로 설정할 수 있습니다.',inputValue:nickname,confirmLabel:'저장',onConfirm:savePlayerNickname});return;}
+ if(cwAuthUser&&cwSupabaseClient){
+  try{
+   const {error}=await cwSupabaseClient.from('cw_profiles').update({nickname}).eq('user_id',cwAuthUser.id);
+   if(error)throw error;
+   if(cwCloudProfile)cwCloudProfile={...cwCloudProfile,nickname};
+  }catch(err){openGameModal({title:'온라인 닉네임 변경 실패',message:cwFriendlyError(err),showCancel:false});return;}
+ }
+ const existing=playerProfile;
+ playerProfile=normalizePlayerProfile({id:existing?.id||createPlayerId(),nickname,createdAt:existing?.createdAt||new Date().toISOString(),bestTrophies:existing?.bestTrophies||accountTrophyStats().current,currentTrophies:accountTrophyStats().current,cloudAccount:!!cwAuthUser});
+ const saved=savePlayerProfile();
+ if(!saved){openGameModal({title:'프로필 저장 실패',message:'브라우저 저장 공간에 접근할 수 없습니다. 브라우저의 사이트 저장 설정을 확인해 주세요.',showCancel:false});return;}
+ updatePlayerProfileStats();playSfx('button');scene='playerProfile';
+}
+function openPlayerNicknameDialog(){
+ openGameModal({title:playerProfile?'닉네임 변경':'로컬 프로필 만들기',message:'닉네임은 2~12자로 설정할 수 있습니다. 로컬 프로필은 이 기기에 저장됩니다. 다른 기기와 기록을 공유하려면 이메일 계정을 연결하세요.',inputValue:playerProfile?.nickname||'',confirmLabel:playerProfile?'변경':'프로필 만들기',onConfirm:savePlayerNickname});
+}
+
+// v227 Supabase-backed account and public leaderboard.
+let cwSupabaseClient=null,cwAuthUser=null,cwCloudProfile=null,cwCloudStatus='서버 설정 필요',cwCloudBusy=false,cwStatsBusy=false,cwStatsPromise=null,cwSdkPromise=null;
+let cwLeaderboardRows=[],cwLeaderboardStatus='랭킹 서버에 연결하지 않았습니다.',cwLeaderboardBusy=false,cwAuthMode='signin',cwSyncTimer=null,cwStatsDirty=false,cwSyncBlockedConflict=false;
+const cwaPanel=document.getElementById('cwAccountPanel'),cwaForm=document.getElementById('cwaForm'),cwaTitle=document.getElementById('cwaTitle'),cwaDesc=document.getElementById('cwaDesc'),cwaSetup=document.getElementById('cwaSetup'),cwaNickname=document.getElementById('cwaNickname'),cwaNicknameLabel=document.getElementById('cwaNicknameLabel'),cwaEmail=document.getElementById('cwaEmail'),cwaPassword=document.getElementById('cwaPassword'),cwaConfirm=document.getElementById('cwaConfirm'),cwaConfirmLabel=document.getElementById('cwaConfirmLabel'),cwaSubmit=document.getElementById('cwaSubmit'),cwaModeSwitch=document.getElementById('cwaModeSwitch'),cwaStatus=document.getElementById('cwaStatus');
+function cwHasBackendConfig(){const cfg=window.CW_SUPABASE_CONFIG||{};return !!(cfg.url&&cfg.publishableKey&&!String(cfg.url).includes('YOUR_PROJECT')&&!String(cfg.publishableKey).includes('YOUR_SUPABASE'))&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(cfg.url));}
+function cwEnsureSupabaseSdk(){if(window.supabase&&typeof window.supabase.createClient==='function')return Promise.resolve();if(cwSdkPromise)return cwSdkPromise;cwSdkPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=()=>resolve();script.onerror=()=>{cwSdkPromise=null;script.remove();reject(new Error('Supabase SDK 다운로드에 실패했습니다. 인터넷 연결을 확인해 주세요.'));};document.head.appendChild(script);});return cwSdkPromise;}
+function cwFriendlyError(err){const msg=String(err?.message||err?.error_description||err||'알 수 없는 오류');if(/trophy change exceeds/i.test(msg))return '경기 수에 비해 트로피 변화가 너무 큽니다. 기록을 다시 불러온 뒤 시도해 주세요.';if(/stale competitive statistics/i.test(msg))return '다른 기기에 더 최신 기록이 있습니다. 다시 로그인해 최신 기록을 불러와 주세요.';if(/invalid character roster|invalid character record/i.test(msg))return '게임 버전의 캐릭터 기록 형식이 서버와 다릅니다.';if(/email verification required/i.test(msg))return '이메일 인증을 완료한 뒤 다시 시도해 주세요.';if(/duplicate key|unique constraint|cw_profiles_nickname/i.test(msg))return '이미 사용 중인 닉네임입니다. 다른 닉네임을 선택해 주세요.';if(/invalid login credentials/i.test(msg))return '이메일 또는 비밀번호를 확인해 주세요.';if(/email not confirmed/i.test(msg))return '이메일 인증을 먼저 완료해 주세요.';if(/password should be at least|Password should be/i.test(msg))return '비밀번호는 8자 이상으로 설정해 주세요.';if(/network|fetch/i.test(msg))return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';return msg.slice(0,220);}
+function cwSetAccountStatus(message,isError=false){if(!cwaStatus)return;cwaStatus.textContent=message;cwaStatus.classList.toggle('error',!!isError);}
+function cwSetAuthMode(mode){cwAuthMode=mode==='signup'?'signup':'signin';const signingUp=cwAuthMode==='signup';cwaTitle.textContent=signingUp?'새 계정 만들기':'로그인';cwaDesc.textContent=signingUp?'닉네임과 이메일로 계정을 만듭니다. 계정 인증 설정에 따라 이메일 확인이 필요할 수 있습니다.':'기존 계정으로 로그인하면 저장된 경쟁전 트로피 기록을 불러옵니다.';cwaNicknameLabel.hidden=!signingUp;cwaConfirmLabel.hidden=!signingUp;cwaNickname.required=signingUp;cwaConfirm.required=signingUp;cwaPassword.autocomplete=signingUp?'new-password':'current-password';cwaSubmit.textContent=signingUp?'계정 만들기':'로그인';cwaModeSwitch.textContent=signingUp?'이미 계정이 있어요 · 로그인':'새 계정 만들기';if(signingUp&&!cwaNickname.value&&playerProfile)cwaNickname.value=playerProfile.nickname;cwSetAccountStatus(signingUp?'닉네임 2~12자, 비밀번호 8자 이상을 입력해 주세요.':'이메일과 비밀번호를 입력해 주세요.');}
+function cwOpenAccountPanel(mode='signin'){
+ if(!cwaPanel)return;
+ const backendReady=cwHasBackendConfig();
+ cwaPanel.hidden=false;cwaPanel.setAttribute('aria-hidden','false');
+ cwaSetup.hidden=backendReady;
+ cwaForm.hidden=!backendReady;cwaModeSwitch.hidden=!backendReady;
+ cwSetAuthMode(mode);
+ if(!backendReady){cwaForm.hidden=true;cwaModeSwitch.hidden=true;cwSetAccountStatus('게임은 계속 플레이할 수 있습니다. 온라인 계정 기능을 사용하려면 서버 프로젝트 설정이 필요합니다.',true);}
+ else if(cwAuthUser){cwaForm.hidden=true;cwaModeSwitch.hidden=true;cwSetAccountStatus('이미 온라인 계정에 로그인되어 있습니다. 로그아웃은 프로필 화면에서 할 수 있습니다.');}
+ else{cwaForm.hidden=false;cwaModeSwitch.hidden=false;setTimeout(()=>cwaEmail.focus(),40);}
+}
+function cwCloseAccountPanel(){if(!cwaPanel)return;cwaPanel.hidden=true;cwaPanel.setAttribute('aria-hidden','true');cwaPassword.value='';cwaConfirm.value='';}
+function cwCompetitiveSnapshot(){ensureCompetitiveRoster();return economy.competitive.characters.map(r=>({trophies:Math.max(0,Math.floor(Number(r.trophies)||0)),best_trophies:Math.max(Number(r.trophies)||0,Math.floor(Number(r.bestTrophies)||0)),wins:Math.max(0,Math.floor(Number(r.wins)||0)),losses:Math.max(0,Math.floor(Number(r.losses)||0)),matches:Math.max(0,Math.floor(Number(r.matches)||0))}));}
+function cwSnapshotMatchCount(rows){return rows.reduce((n,r)=>n+(Number(r.matches)||0),0);}
+const CW_ACCOUNT_SNAPSHOTS_KEY='cwCompetitiveAccountSnapshots_v1';
+function cwIsCloudPlayerTag(value){return /^CW-[A-Z0-9]{10}$/.test(String(value||''));}
+function cwReadAccountSnapshots(){try{const value=JSON.parse(localStorage.getItem(CW_ACCOUNT_SNAPSHOTS_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch(_){return {};}}
+function cwStoreAccountSnapshot(tag,rows,bestTrophies=0,syncedRows=null){if(!cwIsCloudPlayerTag(tag))return false;const normalized=cwNormalizeCloudRows(rows);if(!normalized)return false;try{const all=cwReadAccountSnapshots(),previous=all[tag]||{};const baseline=cwNormalizeCloudRows(syncedRows)||cwNormalizeCloudRows(previous.syncedRows);all[tag]={rows:normalized,syncedRows:baseline,bestTrophies:Math.max(Number(bestTrophies)||0,normalized.reduce((n,r)=>n+r.trophies,0)),savedAt:new Date().toISOString()};const entries=Object.entries(all).sort((a,b)=>String(b[1]?.savedAt||'').localeCompare(String(a[1]?.savedAt||''))).slice(0,8);localStorage.setItem(CW_ACCOUNT_SNAPSHOTS_KEY,JSON.stringify(Object.fromEntries(entries)));return true;}catch(_){return false;}}
+function cwGetAccountSnapshot(tag){if(!cwIsCloudPlayerTag(tag))return null;const item=cwReadAccountSnapshots()[tag];const rows=cwNormalizeCloudRows(item?.rows);return rows?{rows,syncedRows:cwNormalizeCloudRows(item?.syncedRows),bestTrophies:Math.max(Number(item.bestTrophies)||0,rows.reduce((n,r)=>n+r.trophies,0))}:null;}
+function cwNormalizeCloudRows(rows){
+ if(!Array.isArray(rows)||rows.length!==names.length)return null;
+ const next=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object')return null;
+  const values={trophies:Number(row.trophies),bestTrophies:Number(row.best_trophies??row.bestTrophies),wins:Number(row.wins),losses:Number(row.losses),matches:Number(row.matches)};
+  if(Object.values(values).some(v=>!Number.isInteger(v)||!Number.isFinite(v)||v<0))return null;
+  if(values.trophies>99999||values.bestTrophies>99999||values.bestTrophies<values.trophies||values.matches>1000000||values.wins+values.losses!==values.matches)return null;
+  next.push(values);
+ }
+ return next;
+}
+function cwApplyCloudSnapshot(rows){
+ const next=cwNormalizeCloudRows(rows);if(!next)return false;
+ const previous=economy.competitive,previousProfile=playerProfile?{...playerProfile}:null;
+ economy.competitive={...previous,characters:next,totalWins:next.reduce((n,r)=>n+r.wins,0),totalLosses:next.reduce((n,r)=>n+r.losses,0),totalMatches:next.reduce((n,r)=>n+r.matches,0)};
+ if(!saveEconomy()){economy.competitive=previous;if(previousProfile){playerProfile=previousProfile;savePlayerProfile();}return false;}updatePlayerProfileStats();return true;
+}
+function cwSyncCompetitiveStats(){
+ if(!cwSupabaseClient||!cwAuthUser||cwSyncBlockedConflict)return Promise.resolve(false);
+ if(cwStatsPromise){cwStatsDirty=true;return cwStatsPromise;}
+ cwStatsBusy=true;
+ cwStatsPromise=(async()=>{
+  try{const snapshot=cwCompetitiveSnapshot();const localBestCandidate=playerProfile&&(!playerProfile.cloudAccount||cwCloudProfile?.player_tag===playerProfile.id)?Number(playerProfile.bestTrophies)||0:0;const accountBest=Math.max(accountTrophyStats().current,Number(cwCloudProfile?.best_trophies)||0,localBestCandidate);const {data,error}=await cwSupabaseClient.rpc('cw_sync_ranked_progress',{p_characters:snapshot,p_best_trophies:accountBest});if(error)throw error;if(data&&typeof data==='object')cwCloudProfile={...(cwCloudProfile||{}),...data};if(cwCloudProfile?.player_tag)cwStoreAccountSnapshot(cwCloudProfile.player_tag,snapshot,Math.max(accountBest,Number(cwCloudProfile.best_trophies)||0),cwNormalizeCloudRows(cwCloudProfile.character_trophies)||snapshot);cwCloudStatus='온라인 계정 동기화 완료';return true;}
+  catch(err){cwCloudStatus='동기화 실패';console.warn('CW cloud stats sync:',err);return false;}
+  finally{cwStatsBusy=false;cwStatsPromise=null;if(cwStatsDirty){cwStatsDirty=false;if(cwAuthUser&&!cwSyncBlockedConflict)setTimeout(()=>cwSyncCompetitiveStats(),0);}}
+ })();return cwStatsPromise;
+}
+function cwQueueCompetitiveSync(){if(!cwAuthUser||!cwSupabaseClient||cwSyncBlockedConflict)return;if(cwSyncTimer)clearTimeout(cwSyncTimer);cwSyncTimer=setTimeout(()=>{cwSyncTimer=null;cwSyncCompetitiveStats();},800);}
+async function cwLoadCloudProfile(user){
+ if(!cwSupabaseClient||!user)return;
+ try{
+  const {data,error}=await cwSupabaseClient.from('cw_profiles').select('user_id,player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at,updated_at').eq('user_id',user.id).maybeSingle();
+  if(error)throw error;if(!data)throw new Error('플레이어 프로필이 없습니다. 이메일 인증과 데이터베이스 가입 트리거를 확인해 주세요.');
+  const {data:privateRows,error:privateRowsError}=await cwSupabaseClient.rpc('cw_get_my_ranked_progress');if(privateRowsError)throw privateRowsError;
+  cwCloudProfile={...data,character_trophies:Array.isArray(privateRows)?privateRows:[]};const rawCloudRows=cwCloudProfile.character_trophies;const cloudRows=cwNormalizeCloudRows(rawCloudRows);if(Number(data.ranked_matches)>0&&!cloudRows)throw new Error('서버의 트로피 데이터 형식이 올바르지 않습니다.');
+  let localRows=cwCompetitiveSnapshot();const previousCloudTag=cwIsCloudPlayerTag(playerProfile?.id)?playerProfile.id:null;let restoredAccountBest=previousCloudTag===data.player_tag?(Number(playerProfile?.bestTrophies)||0):0;
+  // Never merge one cloud account's local competitive progress into a different account.
+  if(previousCloudTag&&previousCloudTag!==data.player_tag){if(!cwStoreAccountSnapshot(previousCloudTag,localRows,playerProfile?.bestTrophies||0))throw new Error('이전 계정의 기기 기록을 백업하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');const ownSnapshot=cwGetAccountSnapshot(data.player_tag);const replacement=ownSnapshot?.rows||Array.from({length:names.length},()=>({trophies:0,best_trophies:0,wins:0,losses:0,matches:0}));if(!cwApplyCloudSnapshot(replacement))throw new Error('계정별 기기 기록을 안전하게 전환하지 못했습니다.');restoredAccountBest=ownSnapshot?.bestTrophies||0;playerProfile=normalizePlayerProfile({id:data.player_tag,nickname:data.nickname,createdAt:data.created_at||new Date().toISOString(),bestTrophies:Math.max(Number(data.best_trophies)||0,restoredAccountBest),currentTrophies:accountTrophyStats().current,cloudAccount:false});if(!savePlayerProfile())throw new Error('계정 전환 정보를 이 기기에 저장하지 못했습니다.');localRows=cwCompetitiveSnapshot();}
+  const cloudMatches=Number(data.ranked_matches)||0,localMatches=cwSnapshotMatchCount(localRows),knownSnapshot=cwGetAccountSnapshot(data.player_tag),baseline=knownSnapshot?.syncedRows||null;cwSyncBlockedConflict=false;
+  const localChangedSinceSync=!!baseline&&JSON.stringify(localRows)!==JSON.stringify(baseline);
+  const cloudChangedSinceSync=!!baseline&&JSON.stringify(cloudRows)!==JSON.stringify(baseline);
+  const unknownBaselineConflict=!baseline&&localMatches>0&&cloudMatches>0&&JSON.stringify(localRows)!==JSON.stringify(cloudRows);
+  if((localChangedSinceSync&&cloudChangedSinceSync)||unknownBaselineConflict){
+   cwSyncBlockedConflict=true;cwCloudStatus='동기화 충돌 · 현재 기기 기록 보존';
+   cwSetAccountStatus('이 기기와 서버가 마지막 동기화 이후 각각 변경된 기록이 있습니다. 다른 기기의 진행도를 덮어쓰지 않도록 자동 동기화를 중단했습니다. 현재 기기 저장 데이터를 백업한 뒤 충돌을 해결해야 합니다.',true);
+  }
+  else if(localChangedSinceSync){const pushed=await cwSyncCompetitiveStats();if(!pushed)throw new Error('기기 기록을 서버에 안전하게 동기화하지 못했습니다. 기존 기록은 보존했습니다.');}
+  else if(cloudMatches>localMatches){if(!cwApplyCloudSnapshot(cloudRows))throw new Error('서버 기록을 안전하게 불러오지 못했습니다.');}
+  else if(localMatches>cloudMatches){const pushed=await cwSyncCompetitiveStats();if(!pushed)throw new Error('기기 기록을 서버에 안전하게 동기화하지 못했습니다. 기존 기록은 보존했습니다.');}
+  else if(cloudMatches>0&&JSON.stringify(localRows)!==JSON.stringify(cloudRows)){
+   cwSyncBlockedConflict=true;cwCloudStatus='동기화 충돌 · 현재 기기 기록 보존';
+   cwSetAccountStatus('서버와 이 기기의 경기 수는 같지만 세부 기록이 다릅니다. 데이터 손실을 막기 위해 자동 동기화를 중단했습니다. 먼저 저장 백업을 내려받고 충돌을 해결해야 합니다.',true);
+  }else if(cloudMatches>0&&!cwApplyCloudSnapshot(cloudRows)){throw new Error('서버 기록을 안전하게 불러오지 못했습니다.');}
+  const finalCloudProfile=cwCloudProfile||data;playerProfile=normalizePlayerProfile({id:finalCloudProfile.player_tag,nickname:finalCloudProfile.nickname,createdAt:finalCloudProfile.created_at||playerProfile?.createdAt||new Date().toISOString(),bestTrophies:Math.max(Number(finalCloudProfile.best_trophies)||0,restoredAccountBest,accountTrophyStats().current),currentTrophies:accountTrophyStats().current,cloudAccount:true});
+  if(!savePlayerProfile())throw new Error('온라인 프로필을 이 기기에 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+  updatePlayerProfileStats();if(!cwSyncBlockedConflict)cwStoreAccountSnapshot(finalCloudProfile.player_tag,cwCompetitiveSnapshot(),playerProfile.bestTrophies,cwNormalizeCloudRows(cwCloudProfile?.character_trophies)||cwNormalizeCloudRows(cloudRows)||cwCompetitiveSnapshot());if(!cwSyncBlockedConflict)cwCloudStatus='온라인 계정 연결됨';
+ }catch(err){cwCloudStatus='계정 데이터 불러오기 실패';console.error('CW cloud profile load:',err);cwSetAccountStatus(cwFriendlyError(err),true);}
+}
+async function cwHandleSignOut(){if(!cwSupabaseClient)return;try{const {error}=await cwSupabaseClient.auth.signOut();if(error)throw error;cwAuthUser=null;cwCloudProfile=null;cwSyncBlockedConflict=false;if(playerProfile){playerProfile=normalizePlayerProfile({...playerProfile,cloudAccount:false});savePlayerProfile();}cwCloudStatus='로그아웃됨';scene='playerProfile';playSfx('button');}catch(err){openGameModal({title:'로그아웃 실패',message:cwFriendlyError(err),showCancel:false});}}
+async function cwSubmitAccountForm(event){event.preventDefault();if(!cwSupabaseClient&&cwHasBackendConfig()){cwSetAccountStatus('온라인 라이브러리를 불러오고 있습니다.');await cwInitializeCloud();}if(!cwSupabaseClient){cwSetAccountStatus('온라인 서버 설정 또는 라이브러리 연결을 확인해 주세요.',true);return;}if(cwCloudBusy){cwSetAccountStatus('요청을 처리하고 있습니다. 잠시 후 다시 시도해 주세요.');return;}const email=String(cwaEmail.value||'').trim().toLowerCase(),password=String(cwaPassword.value||''),signingUp=cwAuthMode==='signup';if(!email||!cwaEmail.validity.valid){cwSetAccountStatus('올바른 이메일 주소를 입력해 주세요.',true);return;}if(password.length<8){cwSetAccountStatus('비밀번호는 8자 이상이어야 합니다.',true);return;}let nickname='';if(signingUp){nickname=cwCleanNickname(cwaNickname.value);if([...nickname].length<2||[...nickname].length>12){cwSetAccountStatus('닉네임은 2~12자로 입력해 주세요.',true);return;}if(password!==cwaConfirm.value){cwSetAccountStatus('비밀번호 확인이 일치하지 않습니다.',true);return;}}
+ cwCloudBusy=true;cwaSubmit.disabled=true;cwaSubmit.textContent=signingUp?'계정 생성 중…':'로그인 중…';cwSetAccountStatus('서버에 안전하게 연결하고 있습니다.');try{if(signingUp){const {data,error}=await cwSupabaseClient.auth.signUp({email,password,options:{data:{nickname},emailRedirectTo:new URL('./',location.href).href}});if(error)throw error;cwaPassword.value='';cwaConfirm.value='';if(data.session&&data.user){cwAuthUser=data.user;await cwLoadCloudProfile(data.user);if(cwCloudStatus==='온라인 계정 연결됨'){cwCloseAccountPanel();scene='playerProfile';}}else{cwSetAuthMode('signin');cwSetAccountStatus('가입 요청이 접수되었습니다. 이메일 인증이 활성화되어 있다면 받은 편지함에서 인증을 완료한 뒤 로그인해 주세요.');}}else{const {data,error}=await cwSupabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(data.user){cwAuthUser=data.user;await cwLoadCloudProfile(data.user);if(cwCloudStatus==='온라인 계정 연결됨'){cwCloseAccountPanel();scene='playerProfile';}}}}catch(err){cwSetAccountStatus(cwFriendlyError(err),true);}finally{cwCloudBusy=false;cwaSubmit.disabled=false;cwaSubmit.textContent=cwAuthMode==='signup'?'계정 만들기':'로그인';cwaPassword.value='';cwaConfirm.value='';}}
+async function cwRefreshLeaderboard(){if(cwLeaderboardBusy)return;if(!cwSupabaseClient){cwLeaderboardRows=[];cwLeaderboardStatus='서버 설정 필요 · supabase-config.js를 확인하세요.';return;}cwLeaderboardBusy=true;cwLeaderboardStatus='랭킹 불러오는 중…';try{const {data,error}=await cwSupabaseClient.from('cw_profiles').select('player_tag,nickname,current_trophies,best_trophies,ranked_wins,ranked_matches,created_at').order('best_trophies',{ascending:false}).order('current_trophies',{ascending:false}).order('created_at',{ascending:true}).order('player_tag',{ascending:true}).limit(50);if(error)throw error;cwLeaderboardRows=Array.isArray(data)?data:[];cwLeaderboardStatus=cwLeaderboardRows.length?`온라인 랭킹 · ${cwLeaderboardRows.length}명 표시`:'아직 등록된 플레이어가 없습니다.';}catch(err){cwLeaderboardRows=[];cwLeaderboardStatus='랭킹을 불러오지 못했습니다 · '+cwFriendlyError(err);}finally{cwLeaderboardBusy=false;}}
+async function cwInitializeCloud(){if(!cwHasBackendConfig()){cwCloudStatus='서버 설정 필요';return false;}try{await cwEnsureSupabaseSdk();if(!cwSupabaseClient){const cfg=window.CW_SUPABASE_CONFIG;cwSupabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});const {data,error}=await cwSupabaseClient.auth.getSession();if(error)throw error;if(data.session?.user){cwAuthUser=data.session.user;await cwLoadCloudProfile(cwAuthUser);}else{cwCloudStatus='서버 연결 준비 완료';}cwSupabaseClient.auth.onAuthStateChange((event,session)=>{cwAuthUser=session?.user||null;if(cwAuthUser){if((event==='SIGNED_IN'||event==='USER_UPDATED')&&!cwCloudBusy)Promise.resolve().then(()=>cwLoadCloudProfile(cwAuthUser));}else{cwCloudProfile=null;cwSyncBlockedConflict=false;if(playerProfile){playerProfile=normalizePlayerProfile({...playerProfile,cloudAccount:false});savePlayerProfile();}}});}return true;}catch(err){cwSupabaseClient=null;cwCloudStatus='서버 연결 실패';console.error('CW Supabase init:',err);return false;}}
+if(cwaClose)cwaClose.addEventListener('click',cwCloseAccountPanel);
+if(cwaPanel)cwaPanel.addEventListener('pointerdown',e=>{if(e.target===cwaPanel)cwCloseAccountPanel();});
+if(cwaModeSwitch)cwaModeSwitch.addEventListener('click',()=>cwSetAuthMode(cwAuthMode==='signup'?'signin':'signup'));
+if(cwaForm)cwaForm.addEventListener('submit',cwSubmitAccountForm);
 function drawTrophyIcon(x,y,size,color='#e8c46a',glow=false){
  // Custom canvas trophy mark. Drawn from paths so it looks consistent on iPad/Samsung.
  const k=size/40;
@@ -1213,6 +1397,7 @@ function applyCompetitiveResult(winner){
  economy.competitive.totalMatches++;
  const item={timestamp:new Date().toISOString(),characterIndex:index,opponentIndex:opponent,won,before,after,change:after-before,difficulty:aiDifficulty};
  economy.competitive.lastResult=item;economy.competitive.history.unshift(item);economy.competitive.history=economy.competitive.history.slice(0,30);
+ cwQueueCompetitiveSync();
  return item;
 }
 function loadEconomyFromStorage(){
@@ -1225,7 +1410,7 @@ function loadEconomyFromStorage(){
 }
 function downloadSaveBackup(){
  try{
-  const payload={app:'ChungRamWarriors',formatVersion:1,savedAt:new Date().toISOString(),data:economy,matchHistory:Array.isArray(matchHistory)?matchHistory.slice(0,100):[]};
+  const payload={app:'ChungRamWarriors',formatVersion:2,savedAt:new Date().toISOString(),data:economy,playerProfile:playerProfile?{...playerProfile}:null,matchHistory:Array.isArray(matchHistory)?matchHistory.slice(0,100):[]};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='ChungRam_Save_Backup.json';a.style.display='none';
@@ -1257,6 +1442,7 @@ if(saveBackupInput)saveBackupInput.addEventListener('change',async()=>{
   const restored=normalizeEconomy(candidate);
   if(!restored)throw new Error('청람 워리어즈 저장 백업 파일이 아닙니다.');
   economy=restored;
+  if(parsed.playerProfile){const restoredProfile=normalizePlayerProfile(parsed.playerProfile);if(restoredProfile){playerProfile=restoredProfile;savePlayerProfile();}}
   if(Array.isArray(parsed.matchHistory)){
    matchHistory=parsed.matchHistory.slice(0,100);
    try{localStorage.setItem('cwMatchHistory',JSON.stringify(matchHistory));}catch(e){}
@@ -2564,14 +2750,27 @@ function attack(a,b,type){
  // AI reacts only when the current swing is actually aligned and inside its threat area.
  const aligned=!b.fallen&&forward>0&&forward<=reach&&lateral<=(special?43:31)&&dist<=reach+8;
  if(aligned&&!b.player&&!b.fallen&&b.guard<=0&&(b.hackLock||0)<=0&&b.evadeTimer<=0){
-   if(!special&&b.cdDash<=0&&!b.aiDashChecked){
-     const instantDashChance=defenderLevel==='easy'?.035:(defenderLevel==='normal'?.11:((defenderLevel==='hardcore'||defenderLevel==='extreme'||defenderLevel==='impossible')?.86:.21));
-     if(Math.random()<instantDashChance)startDash(b,a,'ai');
-   }
-   // Special attacks can never be evaded with dash. AI may only answer with its guard.
-   if(b.evadeTimer<=0&&b.cdD<=0){
-     const instantGuardChance=special?(defenderLevel==='easy'?.12:(defenderLevel==='normal'?.34:((defenderLevel==='hardcore'||defenderLevel==='extreme'||defenderLevel==='impossible')?.98:.66))):(defenderLevel==='easy'?.025:(defenderLevel==='normal'?.08:((defenderLevel==='hardcore'||defenderLevel==='extreme'||defenderLevel==='impossible')?.48:.15)));
-     if(Math.random()<instantGuardChance){b.chemGuardHits=0;b.chemGuardWindow=0;b.guard=.55;b.cdD=2.0;playSfx('defend',b.i);}
+   if(!special&&defenderLevel==='hardcore'){
+     // HARDCORE: dash is the first response to a confirmed basic strike.
+     // If dash is cooling down/unavailable, preserve it as unavailable and use guard as the fallback.
+     // A failed dash roll does not trigger a second independent guard roll (avoids stacked 96% evasion).
+     if(b.cdDash<=0&&!b.aiDashChecked){
+       if(Math.random()<.82)startDash(b,a,'ai');
+     }else if(b.cdD<=0){
+       if(Math.random()<.82){b.chemGuardHits=0;b.chemGuardWindow=0;b.guard=.55;b.cdD=2.0;playSfx('defend',b.i);}
+     }
+   }else{
+     if(!special&&b.cdDash<=0&&!b.aiDashChecked){
+       const instantDashChance=defenderLevel==='easy'?.035:(defenderLevel==='normal'?.11:(defenderLevel==='hard'?.21:(defenderLevel==='extreme'?.50:(defenderLevel==='impossible'?.62:.21))));
+       if(Math.random()<instantDashChance)startDash(b,a,'ai');
+     }
+     // Special attacks can never be evaded with dash. AI may only answer with its guard.
+     if(b.evadeTimer<=0&&b.cdD<=0){
+       const instantGuardChance=special
+         ?({easy:.12,normal:.34,hard:.66,hardcore:.72,extreme:.80,impossible:.88}[defenderLevel]??.66)
+         :({easy:.025,normal:.08,hard:.15,extreme:.30,impossible:.36}[defenderLevel]??.15);
+       if(Math.random()<instantGuardChance){b.chemGuardHits=0;b.chemGuardWindow=0;b.guard=.55;b.cdD=2.0;playSfx('defend',b.i);}
+     }
    }
  }
  a.aim=ang;a.facing=ang;a.attackKind=type;a.attackAnim=special?.38:.29;
@@ -3643,8 +3842,10 @@ c.addEventListener('wheel',e=>{
 function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(handleUniversalBack(x,y))return;
  if(scene==='jfarmZones'||scene==='jfarmMap'||scene==='jfarmInventory'||scene==='jfarmShop'||scene==='jfarmCodex'||scene==='jfarmHome'||scene==='jfarmInterior'||scene==='jfarmComputerShop'||scene==='jfarmRecipeBox'||scene==='jfarmRecipeBook'||scene==='jfarmCooking'||scene==='jfarmRecipeBoard'||scene==='jfarmFridge'||scene==='jfarmFoodMarket'){jfarmHandleClick(x,y);}
  else if(scene==='title'){
+   // Player profile shortcut.
+   if(x>=480&&x<=640&&y>=10&&y<=72)scene='playerProfile';
    // Wallet / save-load shortcut.
-   if(x>=735&&x<=950&&y>=10&&y<=72)scene='wallet';
+   else if(x>=735&&x<=950&&y>=10&&y<=72)scene='wallet';
    // Bottom navigation: Home · JFarm · Fighters · Store · More.
    else if(y>=490&&y<=540){
      const nav=clamp(Math.floor((x-18)/154),0,5);
@@ -3669,6 +3870,13 @@ function handleCanvasClick(e){if(gameMode==='ranked'&&['select','opponentMode','
      else if(x>=848&&x<=880){chosen=(chosen+1)%names.length;playSfx('button');}
      else if(x>=881&&x<=910){rosterScroll=0;scene='roster';}
    }
+ }
+ else if(scene==='playerProfile'){
+   if(!playerProfile&&y>=335&&y<=425){if(x>=145&&x<=465)cwOpenAccountPanel('signup');else if(x>=495&&x<=815)openPlayerNicknameDialog();}
+   else if(playerProfile&&y>=450&&y<=525){if(x>=55&&x<=315)openPlayerNicknameDialog();else if(x>=345&&x<=615){if(cwAuthUser)cwHandleSignOut();else cwOpenAccountPanel('signin');}else if(x>=640&&x<=910){scene='playerLeaderboard';cwRefreshLeaderboard();}}
+ }
+ else if(scene==='playerLeaderboard'){
+   if(y>=450&&y<=525&&x>=320&&x<=640)cwRefreshLeaderboard();
  }
  else if(scene==='more'){
    if(x<180&&y<70)title();
@@ -3856,6 +4064,24 @@ function ring(f){
    }
  }
 }
+// 기본 공격 버튼을 누르고 있는 준비 상태는 실제 타격이 아니다.
+// 쉬움은 기존처럼 준비 동작에도 반응하고, 보통은 실제 사거리 안에서
+// 상대가 자신을 정확히 겨누는 경우에만 위협으로 본다. 어려움 이상은
+// 버튼을 누른 상태만으로 방어·대시를 소모하지 않고, 실제 공격 실행 시
+// attack()의 정렬/사거리 판정에 따라 대응한다. 특수 공격 준비는 기존 판정을 유지한다.
+function shouldTreatBasicAttackPrepAsThreat(defender,attacker,distanceNow,level){
+ if(!attacker||!attacker.player||attacker.prep!=='attack')return true;
+ if(level==='easy')return true;
+ if(level==='normal'){
+   const aimedAngle=Number.isFinite(attacker.facing)?attacker.facing:(Number.isFinite(attacker.aim)?attacker.aim:0);
+   const angleToDefender=Math.atan2(defender.y-attacker.y,defender.x-attacker.x);
+   const aimError=Math.abs(angleDiff(aimedAngle,angleToDefender));
+   const actualReach=(Number(attacker.range)||0)+(Number(attacker.r)||0)+(Number(defender.r)||0)+10;
+   return distanceNow<=actualReach&&aimError<.42;
+ }
+ return false;
+}
+
 function updateHardcoreMemory(f,e,dt){
  // Hard-core observes the opponent's actual combat choices. This only informs action selection;
  // it never changes the fighter's movement, attack speed, damage, or cooldowns.
@@ -3865,7 +4091,8 @@ function updateHardcoreMemory(f,e,dt){
  for(const k of keys)m[k]=(Number.isFinite(m[k])?m[k]:0)*decay;
  f.hcObserveTimer=(f.hcObserveTimer||0)-dt;
  const dist=distance(f,e),warning=!e.player&&e.aiState==='warning';
- const state=e.guard>0?'guard':((e.evadeTimer||0)>0?'dash':((e.prep==='special'||(warning&&e.aiType==='special'))?'special':((e.prep==='attack'||(warning&&e.aiType==='attack')||e.attackAnim>0)?'attack':'idle')));
+ const actualAttack=(e.prep==='attack'&&!e.player)||(!e.player&&warning&&e.aiType==='attack')||(Number(e.attackAnim)||0)>.10;
+ const state=e.guard>0?'guard':((e.evadeTimer||0)>0?'dash':((e.prep==='special'||(warning&&e.aiType==='special'))?'special':(actualAttack?'attack':'idle')));
  if(state!==f.hcLastObservedState){
    if(state==='attack')m.attackEvents++;
    else if(state==='special')m.specialEvents++;
@@ -3911,7 +4138,7 @@ function hardcoreAbilityOpportunity(f,e,d,normalReach,specialReach,profile){
  const charging=!!e.prep||(!e.player&&e.aiState==='warning');
  const longCharge=charging&&e.aiType==='special'&&[0,3,4,6,11].includes(e.i);
  const defenseSpent=(e.cdD>0&&!guarding)||e.hackLock>0;
- const attackThreat=(e.prep==='attack'||(!e.player&&e.aiState==='warning'&&e.aiType==='attack'));
+ const attackThreat=((e.prep==='attack'&&!e.player)||(!e.player&&e.aiState==='warning'&&e.aiType==='attack')||(Number(e.attackAnim)||0)>.10);
  const closeThreat=attackThreat&&d<normalReach+125;
  const guardHabit=Number(profile?.guardRate)||0;
  const dashHabit=Number(profile?.dashRate)||0;
@@ -4000,7 +4227,7 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
  const enemyGuarding=e.guard>0;
  const enemyRecovering=e.knock>.06||e.aiState==='recover'||e.attackAnim>.10;
  const warning=!e.player&&e.aiState==='warning';
- const enemyAttack=e.prep==='attack'||(warning&&e.aiType==='attack');
+ const enemyAttack=(e.prep==='attack'&&!e.player)||(warning&&e.aiType==='attack')||(Number(e.attackAnim)||0)>.10;
  const enemySpecial=e.prep==='special'||(warning&&e.aiType==='special');
  const longEnemyCharge=enemySpecial&&[0,3,4,6].includes(e.i);
  const enemyDefenseUnavailable=(e.cdD>0&&!enemyGuarding)||e.hackLock>0||e.knock>.06;
@@ -4164,13 +4391,14 @@ function updateOne(f,e,dt){
  if((f.turnLock||0)<=0&&!(f.i===7&&f.prep==='special')){f.aim=desiredAngle;f.facing=desiredAngle;}
  // 불가능은 기존 하드코어 전략과 방어 판단을 그대로 사용한다.
  const hcProfile=(!f.player&&hardcore)?updateHardcoreMemory(f,e,dt):null;
- const defenseChance=level==='easy'?.12:(level==='normal'?.34:(hardcore?.995:.70));
+ const defenseChance=level==='easy'?.12:(level==='normal'?.34:(level==='hard'?.70:(level==='hardcore'?.84:(level==='extreme'?.90:(level==='impossible'?.94:.70)))));
 
  if(!f.player){
    // 해킹당한 동안에는 방어 상태를 강제로 해제합니다.
    if((f.hackLock||0)>0){f.guard=0;f.aiDefendChecked=true;}
-   // 상대가 사람 플레이어든 AI든, 공격 준비 동작을 동일하게 읽고 방어합니다.
+   // 상대의 기본 공격 준비 신호는 난이도별 신뢰도에 따라 위협으로 분류합니다.
    const enemyAIWarning=!e.player&&e.aiState==='warning';
+   const playerBasicPrepThreat=shouldTreatBasicAttackPrepAsThreat(f,e,d,level);
    const enemyDopingWindup=e.i===10&&(!!e.prep||enemyAIWarning);
    // 도핑은 상대를 공격하지 않는 자기 강화이므로 방어 위협으로 취급하지 않는다.
    // 이승용 특수기는 회복/피해가 무작위이므로 준비 동작만 보고 방어하지 않는다.
@@ -4182,21 +4410,24 @@ function updateOne(f,e,dt){
    const incomingPillar=e.i===9?incomingYoungjaePillar(e,f):null;
    const enemyPotionWindup=(e.i===5&&(e.prep==='special'||(e.potionPending&&e.potionPending.target===f)||(!e.player&&e.aiState==='warning'&&e.aiType==='special')));
    const enemyArchitectBuild=e.i===11&&!!e.architectCast;
-   const enemyThreat=((!!e.prep||enemyAIWarning||enemyArchitectBuild)&&!enemyPotionWindup&&!enemyMoneyWindup&&!enemyDopingWindup)||!!incomingDamagePotion||!!incomingBanknote||!!incomingAncientAxe||!!incomingChemicalOrb||!!incomingPillar;
-   // Dash is reserved for ordinary attacks. It is deliberately never used to evade special attacks.
-   const normalAttackThreat=!enemyMoneyWindup&&(e.prep==='attack'||(enemyAIWarning&&e.aiType==='attack'));
+   const prepThreat=!!e.prep&&(!(e.player&&e.prep==='attack')||playerBasicPrepThreat);
+   const enemyThreat=((prepThreat||enemyAIWarning||enemyArchitectBuild)&&!enemyPotionWindup&&!enemyMoneyWindup&&!enemyDopingWindup)||!!incomingDamagePotion||!!incomingBanknote||!!incomingAncientAxe||!!incomingChemicalOrb||!!incomingPillar;
+   // Dash is reserved for ordinary attacks. A player's held basic-attack button is
+   // only a feint/prepare signal above the difficulty threshold, never a confirmed swing.
+   // Special attacks are deliberately never evaded with dash.
+   const normalAttackThreat=!enemyMoneyWindup&&((e.prep==='attack'&&(!(e.player)||playerBasicPrepThreat))||(enemyAIWarning&&e.aiType==='attack'));
    const dashChance=level==='easy'?.035:(level==='normal'?.12:(hardcore?clamp(.82+(hcProfile?.attackRate||0)*.08,.82,.90):.22));
    const dashWindow=level==='easy'?.06:(level==='normal'?.11:(hardcore?clamp(.15+(hcProfile?.attackRate||0)*.02,.15,.17):.17));
    const incomingAngle=angleTo(e,f);
    const aimError=Math.abs(angleDiff(Number.isFinite(e.aim)?e.aim:e.facing,incomingAngle));
    const threatReach=e.range+e.r+f.r+34;
-   const dashReady=(e.prep==='attack'||(enemyAIWarning&&e.aiType==='attack'&&e.aiTimer<=dashWindow))&&d<=threatReach+18&&aimError<.78;
+   const dashReady=((e.prep==='attack'&&(!(e.player)||playerBasicPrepThreat))||(enemyAIWarning&&e.aiType==='attack'&&e.aiTimer<=dashWindow))&&d<=threatReach+18&&aimError<.78;
    if(!normalAttackThreat)f.aiDashChecked=false;
    else if(dashReady&&!f.aiDashChecked&&f.cdDash<=0&&f.evadeTimer<=0&&f.guard<=0&&(e.hackLock||0)<=0){
      f.aiDashChecked=true;
      if(Math.random()<dashChance)startDash(f,e,'ai');
    }
-   if(hardcore){if(enemyThreat&&!f.aiDefendChecked&&!f.hcReactPending){f.hcReactTimer=rand(.005,.02);f.hcReactPending=true;}if(enemyThreat&&f.hcReactPending)f.hcReactTimer=Math.max(0,(f.hcReactTimer||0)-dt);if(!enemyThreat){f.hcReactTimer=0;f.hcReactPending=false;}}
+   if(hardcore){if(enemyThreat&&!f.aiDefendChecked&&!f.hcReactPending){f.hcReactTimer=rand(level==='hardcore'?.09:(level==='extreme'?.07:.05),level==='hardcore'?.14:(level==='extreme'?.11:.08));f.hcReactPending=true;}if(enemyThreat&&f.hcReactPending)f.hcReactTimer=Math.max(0,(f.hcReactTimer||0)-dt);if(!enemyThreat){f.hcReactTimer=0;f.hcReactPending=false;}}
    if(!enemyThreat)f.aiDefendChecked=false;
    else if((e.hackLock||0)<=0&&!f.aiDefendChecked&&f.cdD<=0&&f.guard<=0&&f.knock<=0&&(f.evadeTimer||0)<=0){
      let ready=false,threatRange=f.range+f.r+e.r+42;
@@ -4255,9 +4486,9 @@ function updateOne(f,e,dt){
      if(ready&&d<=threatRange&&(!hardcore||(f.hcReactTimer||0)<=0)){
        const isHackWarning=enemyAIWarning&&e.i===4&&e.aiType==='special';
        const youngjaeDefenseChance=incomingPillar
-         ?(level==='easy'?.54:(level==='normal'?.80:(hardcore?.995:.91)))
-         :(incomingAncientAxe?(level==='easy'?.44:(level==='normal'?.62:(hardcore?.98:.72))):null);
-       const billDefenseChance=incomingBanknote?Math.max(defenseChance,level==='easy'?.18:(level==='normal'?.62:.96)):(youngjaeDefenseChance??defenseChance);
+         ?(level==='easy'?.54:(level==='normal'?.80:(level==='hard'?.91:(level==='hardcore'?.88:(level==='extreme'?.92:(level==='impossible'?.95:.91))))))
+         :(incomingAncientAxe?(level==='easy'?.44:(level==='normal'?.62:(level==='hard'?.72:(level==='hardcore'?.80:(level==='extreme'?.85:(level==='impossible'?.90:.72)))))):null);
+       const billDefenseChance=incomingBanknote?Math.max(defenseChance,level==='easy'?.18:(level==='normal'?.62:(level==='hard'?.82:(level==='hardcore'?.88:(level==='extreme'?.92:(level==='impossible'?.95:.82)))))):(youngjaeDefenseChance??defenseChance);
        if(Math.random()<billDefenseChance){
          f.aiDefendChecked=true;f.aiBillGuardTarget=incomingBanknote||null;
          const impactWait=incomingPillar?incomingPillar.timeToImpact:(incomingAncientAxe?Math.max(0,((f.x-incomingAncientAxe.x)*incomingAncientAxe.dx+(f.y-incomingAncientAxe.y)*incomingAncientAxe.dy)/incomingAncientAxe.speed):0);
@@ -4310,7 +4541,7 @@ function updateOne(f,e,dt){
      :(level==='easy'?.18:(level==='normal'?.42:(hardcore?clamp(.62+(hcProfile?.guarding||0)*.20-(hcProfile?.aggression||0)*.10,.48,.84):.72)));
    const thinkMin=level==='easy'?.38:(level==='normal'?.20:(hardcore?.025:.08));
    const thinkMax=level==='easy'?.62:(level==='normal'?.38:(hardcore?.065:.18));
-   const attackWindup=level==='easy'?.62:(level==='normal'?.46:.30);
+   const attackWindup=level==='easy'?.62:(level==='normal'?.46:(level==='hard'?.30:(level==='hardcore'?.36:(level==='extreme'?.33:.30))));
    const specialWindup=(f.i===0||f.i===3)?3.0:(f.i===7?1.0:(level==='easy'?.72:(level==='normal'?.58:.42)));
    if(f.aiState==='warning'){
      // Aim continuously during wind-up; the hit check occurs at release.
@@ -5978,7 +6209,7 @@ function drawEffects(){
 
 function lobbyBack(label='메인 화면'){button(24,18,145,42,'← '+label);}
 function universalBackButton(){
- const needsBack=['modeSelect','rankedSelect','rankedHistory','simulationSelect','twoSelect','onlineSelect','select','opponentMode','opponentSelect','difficulty','vs','result','analysis','characterAnalysis','seasonRewards','achievements'];
+ const needsBack=['modeSelect','rankedSelect','rankedHistory','simulationSelect','twoSelect','onlineSelect','select','opponentMode','opponentSelect','difficulty','vs','result','analysis','characterAnalysis','seasonRewards','achievements','playerProfile','playerLeaderboard'];
  if(!needsBack.includes(scene))return;
  g.save();
  g.fillStyle='rgba(7,18,30,.9)';rr(22,16,150,44,11);g.fill();
@@ -5988,7 +6219,8 @@ function universalBackButton(){
 }
 function handleUniversalBack(x,y){
  if(x<180&&y<72){
-  if(scene==='wallet'||scene==='race'||scene==='shop')title();
+  if(scene==='wallet'||scene==='race'||scene==='shop'||scene==='playerProfile')title();
+  else if(scene==='playerLeaderboard')scene='playerProfile';
   else if(scene==='modeSelect')title();
   else if(scene==='onlineSelect'){try{if(onlineConn?.open)onlineConn.send({kind:'leave'});}catch(_){}resetOnlineSession();scene='modeSelect';gameMode='direct';}
   else if(scene==='rankedSelect'){scene='modeSelect';gameMode='direct';F=[];projectiles=[];effects=[];}
@@ -6731,6 +6963,75 @@ function bulkSimulationScreen(){
    txt('각 줄은 왼쪽 캐릭터 : 오른쪽 캐릭터의 승률입니다.',480,510,10,'#9db2c4');
  }
 }
+function drawPlayerAction(x,y,w,h,label,sub='',accent='#e4bd69'){
+ g.fillStyle='rgba(24,43,59,.96)';rr(x,y,w,h,12);g.fill();
+ g.strokeStyle=accent;g.lineWidth=1.5;rr(x+.5,y+.5,w-1,h-1,11);g.stroke();
+ g.fillStyle=accent;rr(x+10,y+10,4,h-20,2);g.fill();
+ txt(label,x+w/2+5,y+(sub? h/2-3:h/2+6),16,'#f5f7fb','center',900);
+ if(sub)txt(sub,x+w/2+5,y+h/2+17,9,'#9eb3c1','center',650);
+}
+function playerProfileScreen(){
+ updatePlayerProfileStats();
+ g.fillStyle='#08111d';g.fillRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#142a3a');bg.addColorStop(1,'#080f1a');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ txt('PLAYER PROFILE',480,59,13,'#e6c77e','center',950);
+ txt('플레이어 프로필',480,96,30,'#f5f8fb','center',1000);
+ if(!playerProfile){
+  g.fillStyle='rgba(12,26,40,.94)';rr(150,133,660,300,18);g.fill();g.strokeStyle='rgba(220,184,104,.65)';g.lineWidth=1.5;rr(150,133,660,300,18);g.stroke();
+  drawTrophyBadge(480,213,76,'#d7b66b',true);
+  txt('청람 워리어즈 플레이어 계정',480,286,22,'#f5f8fb','center',900);
+  txt('온라인 계정으로 다른 기기와 트로피 기록을 동기화할 수 있습니다.',480,318,12,'#b8c9d5','center',700);
+  drawPlayerAction(160,348,300,62,'이메일 계정 만들기','온라인 로그인 · 기록 동기화','#72cfc3');
+  drawPlayerAction(500,348,300,62,'로컬 프로필 만들기','이 기기에만 저장','#e8c16e');
+  txt(cwCloudStatus,480,459,10,'#8fa7b8','center',650);
+ }else{
+  const t=accountTrophyStats();
+  g.fillStyle='rgba(12,26,40,.94)';rr(54,125,852,326,18);g.fill();g.strokeStyle='rgba(220,184,104,.55)';g.lineWidth=1.4;rr(54,125,852,326,18);g.stroke();
+  g.fillStyle='rgba(30,52,70,.85)';rr(80,151,800,114,13);g.fill();
+  g.fillStyle='#d9b664';g.beginPath();g.arc(144,207,35,0,Math.PI*2);g.fill();
+  txt(playerProfile.nickname.slice(0,1),144,218,30,'#1d2933','center',1000);
+  txt(playerProfile.nickname,204,194,24,'#f7f8fa','left',950);
+  txt('PLAYER ID  '+playerProfile.id,205,220,11,'#b2c4d0','left',700);
+  txt(playerProfile.cloudAccount?(cwSyncBlockedConflict?'온라인 계정 연결됨 · 동기화 충돌':'온라인 계정 연결됨 · 클라우드 동기화'):'로컬 프로필 · 이 기기에 저장',205,241,9,playerProfile.cloudAccount?'#88e0bf':'#88cabb', 'left',700);
+  const cards=[{x:88,label:'현재 트로피',value:t.current,color:'#e7c26d'},{x:291,label:'계정 최고 트로피',value:playerProfile.bestTrophies,color:'#f0d88e'},{x:494,label:'경쟁전 승리',value:economy.competitive.totalWins,color:'#83dfb2'},{x:697,label:'경쟁전 경기',value:economy.competitive.totalMatches,color:'#91c9ed'}];
+  for(const q of cards){g.fillStyle='rgba(22,40,56,.95)';rr(q.x,290,175,91,10);g.fill();g.strokeStyle='rgba(147,174,190,.25)';rr(q.x+.5,290.5,174,90,10);g.stroke();txt(q.label,q.x+87.5,316,10,'#9fb4c2','center',700);txt(Number(q.value||0).toLocaleString('ko-KR'),q.x+87.5,352,24,q.color,'center',950);}
+  const league=competitiveLeague(playerProfile.bestTrophies);
+  txt('최고 달성 리그  '+league.name,480,405,12,league.color,'center',850);
+  drawPlayerAction(62,466,244,51,'닉네임 변경','프로필 이름 수정','#72cfc3');
+  drawPlayerAction(358,466,244,51,playerProfile.cloudAccount?'로그아웃':'계정 연결','온라인 계정 관리',playerProfile.cloudAccount?'#e7a08d':'#e8c16e');
+  drawPlayerAction(654,466,244,51,'전체 랭킹 보기','글로벌 트로피 순위','#e8c16e');
+ }
+}
+function playerLeaderboardScreen(){
+ updatePlayerProfileStats();
+ g.fillStyle='#08111d';g.fillRect(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,960,540);bg.addColorStop(0,'#142638');bg.addColorStop(1,'#070e18');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ txt('CHUNGRAM GLOBAL LEADERBOARD',480,44,11,'#e7c77c','center',950);
+ txt('전체 트로피 랭킹',480,79,27,'#f5f8fb','center',1000);
+ txt(cwLeaderboardStatus,480,104,10,cwLeaderboardStatus.includes('실패')?'#ffb49f':'#91c9c0','center',700);
+ g.fillStyle='rgba(13,28,43,.96)';rr(78,122,804,326,14);g.fill();g.strokeStyle='rgba(216,180,105,.55)';g.lineWidth=1.3;rr(78,122,804,326,14);g.stroke();
+ g.fillStyle='rgba(35,53,70,.95)';rr(94,136,772,28,7);g.fill();
+ txt('순위',119,155,9,'#b8c8d4','center',800);txt('플레이어',170,155,9,'#b8c8d4','left',800);txt('최고 트로피',685,155,9,'#f0d88e','right',800);txt('현재 트로피',830,155,9,'#e7c26d','right',800);
+ if(cwLeaderboardRows.length){
+  cwLeaderboardRows.slice(0,10).forEach((row,i)=>{
+   const y=183+i*25,me=!!(playerProfile?.cloudAccount&&row.player_tag===playerProfile.id);
+   if(me){g.fillStyle='rgba(70,126,125,.28)';rr(94,y-16,772,23,6);g.fill();}
+   if(i<3){g.fillStyle=i===0?'#d9b45f':(i===1?'#b7c7d2':'#b98562');g.beginPath();g.arc(118,y-4,8,0,Math.PI*2);g.fill();txt(String(i+1),118,y-1,9,'#172330','center',1000);}else txt(String(i+1),118,y-1,10,'#9fb3c2','center',700);
+   txt(String(row.nickname||'플레이어').slice(0,12),170,y-1,11,me?'#9ce8d5':'#eff4f8','left',me?950:750);
+   txt(Number(row.best_trophies||0).toLocaleString('ko-KR'),685,y-1,11,'#f0d88e','right',850);
+   txt(Number(row.current_trophies||0).toLocaleString('ko-KR'),830,y-1,11,'#e7c26d','right',850);
+  });
+  const mine=playerProfile?.cloudAccount?cwLeaderboardRows.findIndex(r=>r.player_tag===playerProfile.id):-1;
+  if(mine>=0)txt(`내 순위  #${mine+1}`,480,431,10,'#9ce8d5','center',800);
+  else if(cwAuthUser)txt('현재 내 계정은 상위 50위 목록에 없습니다.',480,431,10,'#9fb3c2','center',700);
+ }else{
+  drawTrophyBadge(480,269,62,'#d9b66b',true);
+  txt(cwLeaderboardStatus.includes('불러오는')?'랭킹을 불러오고 있습니다':'표시할 온라인 랭킹이 없습니다',480,335,16,'#eff4f8','center',850);
+  txt(cwSupabaseClient?'계정이 생성되고 경쟁전 기록이 동기화되면 순위에 표시됩니다.':'supabase-config.js와 데이터베이스 설정을 완료하면 글로벌 랭킹이 활성화됩니다.',480,365,10,'#a9bdca','center',650);
+ }
+ drawPlayerAction(355,465,250,48,'랭킹 새로고침','서버에서 최신 기록 불러오기','#72cfc3');
+}
+
 function titleScreen(){
  // CHUNGRAM WARRIORS · arena-style home screen. Gameplay systems remain untouched.
  const pulse=.5+.5*Math.sin(performance.now()/620);
@@ -6763,6 +7064,10 @@ function titleScreen(){
  g.fillStyle='#18283a';txt('CW',0,4,11,'#18283a','center',1000);g.restore();
  txt('청람 워리어즈',77,38,16,'#f5f7fb','left',950);
  txt('CHUNGRAM FIGHTING LEAGUE  ·  SEASON 01',77,54,8,'#8baebe','left',750);
+ // Player profile shortcut. The local-only nature is explained again on the profile page.
+ g.fillStyle='rgba(25,39,52,.92)';rr(486,24,151,36,10);g.fill();g.strokeStyle='rgba(111,207,198,.48)';g.lineWidth=1;rr(486.5,24.5,150,35,9);g.stroke();
+ g.fillStyle='#72d2c7';g.beginPath();g.arc(503,42,9,0,Math.PI*2);g.fill();txt('P',503,46,10,'#102b35','center',1000);
+ txt(playerProfile?playerProfile.nickname:'프로필 만들기',519,39,11,'#f1f6f8','left',900);txt(playerProfile?'PLAYER PROFILE':'SET UP PROFILE',519,52,7,'#89b7bd','left',750);
  // Persistent, clearly readable build marker on the home screen.
  g.fillStyle='rgba(37,57,72,.92)';rr(650,24,78,36,10);g.fill();g.strokeStyle='rgba(123,170,190,.62)';g.lineWidth=1;rr(650.5,24.5,77,35,9);g.stroke();
  txt('VERSION',689,36,6.5,'#9db7c4','center',800);txt(APP_VERSION,689,51,12,'#f2d58e','center',950);
@@ -9220,7 +9525,7 @@ function syncHintElement(){
  if(hintText!==cwLastHintText){cwHintElement.textContent=hintText;cwLastHintText=hintText;}
  if(hintDisplay!==cwLastHintDisplay){cwHintElement.style.display=hintDisplay;cwLastHintDisplay=hintDisplay;}
 }
-function render(){cwActiveShadowBlurLimit=isMobileRenderDevice?10:Infinity;if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';ensureDailyReset();syncHintElement();if(scene==='jfarmZones'){controls.hidden=true;twoControls.style.display='none';jfarmDrawZoneSelect();}else if(scene==='jfarmMap'){controls.hidden=true;twoControls.style.display='none';jfarmDrawMap();}else if(scene==='jfarmInventory'){controls.hidden=true;twoControls.style.display='none';jfarmDrawInventory();}else if(scene==='jfarmShop'){controls.hidden=true;twoControls.style.display='none';jfarmDrawShop();}else if(scene==='jfarmCodex'){controls.hidden=true;twoControls.style.display='none';jfarmDrawCodex();}else if(scene==='jfarmHome'){controls.hidden=true;twoControls.style.display='none';jfarmDrawHome();}else if(scene==='jfarmInterior'){controls.hidden=true;twoControls.style.display='none';jfarmDrawInterior();}else if(scene==='jfarmComputerShop'){controls.hidden=true;twoControls.style.display='none';jfarmDrawComputerShop();}else if(scene==='jfarmRecipeBox'){controls.hidden=true;twoControls.style.display='none';jfarmDrawRecipeBox();}else if(scene==='jfarmRecipeBook'){controls.hidden=true;twoControls.style.display='none';jfarmDrawRecipeBook();}else if(scene==='jfarmCooking'){controls.hidden=true;twoControls.style.display='none';jfarmDrawCooking();}else if(scene==='jfarmRecipeBoard'){controls.hidden=true;twoControls.style.display='none';jfarmDrawRecipeBoard();}else if(scene==='jfarmFridge'){controls.hidden=true;twoControls.style.display='none';jfarmDrawFridge();}else if(scene==='jfarmFoodMarket'){controls.hidden=true;twoControls.style.display='none';jfarmDrawFoodMarket();}else if(scene==='fishingZones'){controls.hidden=true;twoControls.style.display='none';fishingDrawZoneSelect();}else if(scene==='fishingMap'){controls.hidden=true;twoControls.style.display='none';fishingDrawMap();}else if(scene==='fishingGame'){controls.hidden=true;twoControls.style.display='none';fishingDrawGame();}else if(scene==='fishingCodex'){controls.hidden=true;twoControls.style.display='none';fishingDrawCodex();}else if(scene==='fishingNpc'){controls.hidden=true;twoControls.style.display='none';fishingDrawQuestDialog();}else if(scene==='fishingShop'){controls.hidden=true;twoControls.style.display='none';fishingDrawShop();}else if(scene==='title')titleScreen();else if(scene==='more')moreMenuScreen();else if(scene==='wallet')walletScreen();else if(scene==='race')raceScreen();else if(scene==='shop')shopScreen();else if(scene==='roster')characterRosterScreen();else if(scene==='characterDetail')characterDetailScreen();else if(scene==='records')recordsScreen();else if(scene==='missions')missionScreen();else if(scene==='career')careerScreen();else if(scene==='seasonRewards')seasonRewardsScreen();else if(scene==='achievements')seasonAchievementsScreen();else if(scene==='mastery')masteryScreen();else if(scene==='analysis')matchAnalysisScreen();else if(scene==='characterAnalysis')characterAnalysisScreen();else if(scene==='codex')codexScreen();else if(scene==='bulkSimulation'||scene==='bulkResults')bulkSimulationScreen();else if(scene==='modeSelect')modeSelectScreen();else if(scene==='rankedSelect')rankedSelectScreen();else if(scene==='rankedHistory')rankedHistoryScreen();else if(scene==='simulationSelect')simulationSelectScreen();else if(scene==='onlineSelect')onlineSelectScreen();else if(scene==='twoSelect')twoPlayerSelectScreen();else if(scene==='select')selectScreen();else if(scene==='difficulty')difficultyScreen();else if(scene==='opponentMode')opponentModeScreen();else if(scene==='opponentSelect')opponentSelectScreen();else if(scene==='vs')vsScreen();else if(scene==='battle'||scene==='ending'){
+function render(){cwActiveShadowBlurLimit=isMobileRenderDevice?10:Infinity;if(gameMode==='ranked'&&['select','opponentMode','opponentSelect','difficulty'].includes(scene))scene='rankedSelect';ensureDailyReset();syncHintElement();if(scene==='jfarmZones'){controls.hidden=true;twoControls.style.display='none';jfarmDrawZoneSelect();}else if(scene==='jfarmMap'){controls.hidden=true;twoControls.style.display='none';jfarmDrawMap();}else if(scene==='jfarmInventory'){controls.hidden=true;twoControls.style.display='none';jfarmDrawInventory();}else if(scene==='jfarmShop'){controls.hidden=true;twoControls.style.display='none';jfarmDrawShop();}else if(scene==='jfarmCodex'){controls.hidden=true;twoControls.style.display='none';jfarmDrawCodex();}else if(scene==='jfarmHome'){controls.hidden=true;twoControls.style.display='none';jfarmDrawHome();}else if(scene==='jfarmInterior'){controls.hidden=true;twoControls.style.display='none';jfarmDrawInterior();}else if(scene==='jfarmComputerShop'){controls.hidden=true;twoControls.style.display='none';jfarmDrawComputerShop();}else if(scene==='jfarmRecipeBox'){controls.hidden=true;twoControls.style.display='none';jfarmDrawRecipeBox();}else if(scene==='jfarmRecipeBook'){controls.hidden=true;twoControls.style.display='none';jfarmDrawRecipeBook();}else if(scene==='jfarmCooking'){controls.hidden=true;twoControls.style.display='none';jfarmDrawCooking();}else if(scene==='jfarmRecipeBoard'){controls.hidden=true;twoControls.style.display='none';jfarmDrawRecipeBoard();}else if(scene==='jfarmFridge'){controls.hidden=true;twoControls.style.display='none';jfarmDrawFridge();}else if(scene==='jfarmFoodMarket'){controls.hidden=true;twoControls.style.display='none';jfarmDrawFoodMarket();}else if(scene==='fishingZones'){controls.hidden=true;twoControls.style.display='none';fishingDrawZoneSelect();}else if(scene==='fishingMap'){controls.hidden=true;twoControls.style.display='none';fishingDrawMap();}else if(scene==='fishingGame'){controls.hidden=true;twoControls.style.display='none';fishingDrawGame();}else if(scene==='fishingCodex'){controls.hidden=true;twoControls.style.display='none';fishingDrawCodex();}else if(scene==='fishingNpc'){controls.hidden=true;twoControls.style.display='none';fishingDrawQuestDialog();}else if(scene==='fishingShop'){controls.hidden=true;twoControls.style.display='none';fishingDrawShop();}else if(scene==='title')titleScreen();else if(scene==='more')moreMenuScreen();else if(scene==='wallet')walletScreen();else if(scene==='race')raceScreen();else if(scene==='shop')shopScreen();else if(scene==='roster')characterRosterScreen();else if(scene==='characterDetail')characterDetailScreen();else if(scene==='records')recordsScreen();else if(scene==='missions')missionScreen();else if(scene==='career')careerScreen();else if(scene==='seasonRewards')seasonRewardsScreen();else if(scene==='achievements')seasonAchievementsScreen();else if(scene==='mastery')masteryScreen();else if(scene==='analysis')matchAnalysisScreen();else if(scene==='characterAnalysis')characterAnalysisScreen();else if(scene==='codex')codexScreen();else if(scene==='bulkSimulation'||scene==='bulkResults')bulkSimulationScreen();else if(scene==='modeSelect')modeSelectScreen();else if(scene==='rankedSelect')rankedSelectScreen();else if(scene==='rankedHistory')rankedHistoryScreen();else if(scene==='playerProfile')playerProfileScreen();else if(scene==='playerLeaderboard')playerLeaderboardScreen();else if(scene==='simulationSelect')simulationSelectScreen();else if(scene==='onlineSelect')onlineSelectScreen();else if(scene==='twoSelect')twoPlayerSelectScreen();else if(scene==='select')selectScreen();else if(scene==='difficulty')difficultyScreen();else if(scene==='opponentMode')opponentModeScreen();else if(scene==='opponentSelect')opponentSelectScreen();else if(scene==='vs')vsScreen();else if(scene==='battle'||scene==='ending'){
  controls.hidden=((gameMode!=='direct'&&gameMode!=='ranked')||scene==='ending');
  if(gameMode==='online'&&scene==='battle'){twoControls.classList.toggle('online-host',onlineRole==='host');twoControls.classList.toggle('online-guest',onlineRole==='guest');}
  drawArena();
@@ -9383,6 +9688,9 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cwStopMainLoop();}
  else{cwResetTransientInput();cwStartMainLoop();}
 });
+// Cloud startup is non-blocking: offline play continues even when no backend is configured.
+Promise.resolve().then(cwInitializeCloud).catch(err=>{cwCloudStatus='서버 연결 실패';console.warn('CW cloud startup:',err);});
+window.addEventListener('online',()=>{if(cwAuthUser)cwQueueCompetitiveSync();if(scene==='playerLeaderboard')cwRefreshLeaderboard();});
 window.addEventListener('pagehide',cwStopMainLoop,{passive:true});
 window.addEventListener('pageshow',()=>{if(!document.hidden)cwStartMainLoop();},{passive:true});
 cwStartMainLoop();
