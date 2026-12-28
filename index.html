@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v235.1 · 최고 캐릭터 랭킹</title>
+<title>청람 워리어즈 v235.2 · 현재 트로피 AI 난이도</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#0b1b25 0%,#060b12 52%,#020509 100%);color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#070d15;border:2px solid #21434d;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -476,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v235.1';
+const APP_VERSION='v235.2';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -1631,13 +1631,15 @@ function drawTrophyBadge(x,y,size,color='#e8c46a',glow=false){
 }
 function formatRecordRate(wins,matches){return matches>0?Math.round(wins/matches*100)+'%':'—';}
 function rankedDifficultyFor(index){
- // 최고 달성 트로피를 기준으로 하여 고의 패배로 쉬운 AI를 다시 만나지 못하게 한다.
- const best=competitiveRecord(index).bestTrophies;
- if(best<100)return 'easy';
- if(best<200)return 'normal';
- if(best<400)return 'hard';
- if(best<500)return 'hardcore';
- if(best<700)return 'extreme';
+ // 현재 선택 캐릭터의 현재 트로피에 따라 매 경기 난이도를 결정한다.
+ // 트로피가 내려가면 다음 경기부터 해당 구간의 AI로 내려가고,
+ // 다시 구간을 회복하면 AI 난이도도 함께 올라간다.
+ const current=Math.max(0,Number(competitiveRecord(index).trophies)||0);
+ if(current<100)return 'easy';
+ if(current<200)return 'normal';
+ if(current<400)return 'hard';
+ if(current<500)return 'hardcore';
+ if(current<700)return 'extreme';
  return 'impossible';
 }
 function beginRankedMatch(index=chosen){
