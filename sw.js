@@ -1,5 +1,5 @@
 /* 청람 워리어즈 PWA service worker. Cache version must change for every published update. */
-const CACHE_VERSION = 'cw-pwa-v235-2-current-trophy-ai';
+const CACHE_VERSION = 'cw-pwa-v239-dna-bomb-ai';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './',

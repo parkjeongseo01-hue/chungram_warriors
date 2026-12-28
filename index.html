@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v235.2 · 현재 트로피 AI 난이도</title>
+<title>청람 워리어즈 v239</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#0b1b25 0%,#060b12 52%,#020509 100%);color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#070d15;border:2px solid #21434d;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -476,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v235.2';
+const APP_VERSION='v239';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -576,7 +576,7 @@ document.addEventListener('wheel',ev=>{
 const arena={x:480,y:292,rx:400,ry:205},names=['박정서','문진우','최마래','정주환','김민성','이승용','최중호','송시율','조영신','허영재','박찬우','문태영','이재유','김현서'],colors=['#38bd73','#438df0','#ffd52a','#f47b35','#858b95','#a66bea','#292d35','#f1f3f7','#ff35c9','#D8C39A','#E60026','#003153','#00D5C4','#A67C52'];
 // 캐릭터별 기본 능력치
 // 송시율은 정밀 조준형, 조영신은 시간 역행형 전투를 사용한다.
-const stats=[{hp:125,atk:86,def:90,spd:70},{hp:100,atk:80,def:65,spd:90},{hp:110,atk:78,def:65,spd:104},{hp:125,atk:94,def:88,spd:48},{hp:132,atk:108,def:84,spd:84},{hp:130,atk:82,def:85,spd:45},{hp:112,atk:128,def:42,spd:78},{hp:112,atk:88,def:72,spd:78},{hp:118,atk:84,def:78,spd:82},{hp:118,atk:86,def:78,spd:80},{hp:110,atk:78,def:72,spd:76},{hp:124,atk:92,def:94,spd:58},{hp:104,atk:102,def:58,spd:126},{hp:116,atk:84,def:76,spd:82}];
+const stats=[{hp:125,atk:86,def:90,spd:70},{hp:100,atk:80,def:65,spd:90},{hp:110,atk:78,def:65,spd:104},{hp:125,atk:94,def:88,spd:48},{hp:132,atk:108,def:84,spd:84},{hp:130,atk:82,def:85,spd:45},{hp:112,atk:128,def:42,spd:78},{hp:112,atk:88,def:72,spd:78},{hp:118,atk:84,def:78,spd:82},{hp:118,atk:86,def:78,spd:80},{hp:110,atk:78,def:72,spd:76},{hp:124,atk:92,def:94,spd:76},{hp:104,atk:102,def:58,spd:108},{hp:116,atk:84,def:76,spd:82}];
 const attackStatText=i=>String(stats[i]?.atk??0);
 let scene='title',chosen=0,selectedOpponent=null,aiDifficulty='hard',F=[],last=0,vsTime=0,result='',effects=[],shake=0,hitStop=0,screenFlash=0;
 let healingItem=null,healingItemRespawn=0;
@@ -588,10 +588,10 @@ let onlinePeer=null,onlineConn=null,onlineRole=null,onlineCode='',onlineChosen=n
 let onlineRemoteTargets=[null,null];
 let simulationSpeed=1;
 let simulationSpeedOpen=false;
-const majors=['생명과학','생명공학','약학','경제','컴퓨터공학','화학공학','경영','정치외교학과','물리학','사학과','간호학','건축학','기계공학','화학공학'];
+const majors=['생명교육','생명공학','약학','경제','컴퓨터공학','화학공학','경영','정치외교학과','물리학','사학과','간호학','건축학','기계공학','화학공학'];
 const weaponNames=['DNA 연구봉','유전자 편집 링 장치','캡슐 배턴','성장 전략 케이스','전투용 해킹 컴퓨터','삼각 플라스크','만년필','백은 레이피어','크로노스틱','고대 석제 전투 도끼','피가 담긴 주사기','ARCHITECT CORE','TWIN EDGE','촉매 반응 발사기'];
 const characterLore=[
- '생명체의 구조와 기능을 분석하는 과학형 전투원. DNA 낙하 기술로 넓은 범위에 생물학적 충격을 준다.',
+ '생명교육 전공을 바탕으로 DNA 구조와 세포 수준의 생명 현상을 응용하는 전투원. 기존 DNA 낙하와 신규 DNA 폭탄을 상황에 따라 구분해 사용한다.',
  '생명과학 지식을 실제 기술로 구현하는 공학형 전투원. 유전자 편집 에너지로 정밀한 특수 공격을 펼친다.',
  '약물과 생체 반응을 연상시키는 빠른 기동형 전투원. 아드레날린 대시 후 연속 공격을 이어 간다.',
  '경제적 자원 배분과 시장 전략을 상징하는 중량형 전투원. 에너지를 충전해 강력한 빔을 발사한다.',
@@ -1944,7 +1944,8 @@ function sanitizeCharacterSkillState(f,index){
  if(!f)return;
  const id=Number.isInteger(f.characterId)?f.characterId:(Number.isInteger(f.i)?f.i:index);
  // A rewind snapshot may contain transient fields from an older fighter in the same slot.
- if(id!==0)f.dnaCharge=0;
+ if(id!==0){f.dnaCharge=0;f.parkJoystickActive=false;f.parkSpecialMode=null;f.dnaBombPending=null;}
+ if(id===0&&f.parkSpecialMode!=='existing'&&f.parkSpecialMode!=='bomb')f.parkSpecialMode=null;
  if(id!==2)f.marare=null;
  if(id!==3){f.powerCharge=0;f.powerWave=null;}
  if(id!==4){f.hackCharge=0;f.hackTarget=null;}
@@ -1958,7 +1959,7 @@ function sanitizeCharacterSkillState(f,index){
  if(id===8){
    // 조영신의 유일한 특수 공격은 아래의 전투 전체 시간 역행이다.
    // 문진우의 유전자 편집 등 다른 캐릭터의 충전·발동 상태를 절대 보유하지 않는다.
-   f.dnaCharge=0;f.hackCharge=0;f.hackTarget=null;f.powerCharge=0;f.powerWave=null;
+   f.dnaCharge=0;f.parkJoystickActive=false;f.parkSpecialMode=null;f.dnaBombPending=null;f.hackCharge=0;f.hackTarget=null;f.powerCharge=0;f.powerWave=null;
    f.marare=null;f.potionPending=null;f.cashBurst=null;f.siyulAim=null;f.siyulPrepTimer=0;f.siyulReleasePending=false;f.siyulStabProgress=0;
    f.summon=null;f.summonCast=null;f.summonCharge=0;f.pillarCast=null;f.architectCast=null;
    if(f.prep==='special')f.prep=null;
@@ -2123,7 +2124,7 @@ function drawHealingItem(){
 }
 
 function fighter(i,x,y,player,opponentIndex=null){let s=stats[i];return {i,characterId:i,name:names[i],color:colors[i],x,y,r:18,hp:s.hp,max:s.hp,atk:s.atk,def:s.def,spd:s.spd,oneHitKO:!!s.oneHitKO,player,
-atk:s.atk,wx:x,wy:y,wt:0,range:30,facing:player?0:Math.PI,aim:player?0:Math.PI,attackAnim:0,attackKind:'attack',prep:null,siyulAim:null,siyulStabProgress:0,dnaCharge:0,turnLock:0,guard:0,cdA:0,cdD:0,cdS:0,cdDash:0,evadeTimer:0,evadeVx:0,evadeVy:0,dashSide:Math.random()<.5?1:-1,aiDashChecked:false,flash:0,warning:0,knock:0,nx:0,ny:0,fallen:false,fallProgress:0,damage:'',damageT:0,aiState:'idle',aiTimer:rand(.5,1.1),aiType:'attack',aiDefendChecked:false,aiDodge:0,aiSide:Math.random()<.5?-1:1,aiDecision:0,powerCharge:0,powerWave:null,hackCharge:0,hackLock:0,hackTarget:null,cashBurst:null,aiBillGuardTarget:null,siyulPrepTimer:0,siyulReleasePending:false,rewindEvalTimer:rand(.05,.25),hcMemory:{attack:0,special:0,guard:0,approach:0,retreat:0,dash:0,attackEvents:0,specialEvents:0,guardEvents:0,dashEvents:0},hcObserveTimer:.2,hcLastDistance:null,hcReactTimer:0,hcPlanTimer:0,hcPlan:'pressure',summon:null,summonCast:null,pillarCast:null,architectCast:null,sonicRush:null,dopingTimer:0,dopingBase:null,chemicalBurst:null,chemGuardHits:0,chemGuardWindow:0};}
+atk:s.atk,wx:x,wy:y,wt:0,range:30,facing:player?0:Math.PI,aim:player?0:Math.PI,attackAnim:0,attackKind:'attack',prep:null,siyulAim:null,siyulStabProgress:0,dnaCharge:0,parkJoystickActive:false,parkSpecialMode:null,dnaBombPending:null,parkAimAngle:-Math.PI/2,turnLock:0,guard:0,cdA:0,cdD:0,cdS:0,cdDash:0,evadeTimer:0,evadeVx:0,evadeVy:0,dashSide:Math.random()<.5?1:-1,aiDashChecked:false,flash:0,warning:0,knock:0,nx:0,ny:0,fallen:false,fallProgress:0,damage:'',damageT:0,aiState:'idle',aiTimer:rand(.5,1.1),aiType:'attack',aiDefendChecked:false,aiDodge:0,aiSide:Math.random()<.5?-1:1,aiDecision:0,powerCharge:0,powerWave:null,hackCharge:0,hackLock:0,hackTarget:null,cashBurst:null,aiBillGuardTarget:null,siyulPrepTimer:0,siyulReleasePending:false,rewindEvalTimer:rand(.05,.25),hcMemory:{attack:0,special:0,guard:0,approach:0,retreat:0,dash:0,attackEvents:0,specialEvents:0,guardEvents:0,dashEvents:0},hcObserveTimer:.2,hcLastDistance:null,hcReactTimer:0,hcPlanTimer:0,hcPlan:'pressure',summon:null,summonCast:null,pillarCast:null,architectCast:null,sonicRush:null,dopingTimer:0,dopingBase:null,chemicalBurst:null,chemGuardHits:0,chemGuardWindow:0};}
 function begin(rematch=false,opponent=null){
  resetRewindHistory();effects=[];projectiles=[];shake=0;hitStop=0;screenFlash=0;
  resetHealingItem();
@@ -2207,7 +2208,7 @@ function acceptOnlineConnection(conn,role){
        if(Number.isInteger(data.index)&&data.index>=0&&data.index<names.length){onlineGuestPick=data.index;tryStartOnlineMatch();}
      }else if(data.kind==='input'){
        if(!['attack','special','defend','dash'].includes(data.action))return;
-       if(data.phase==='press'){if(data.action==='defend')defend(1);else if(data.action==='dash')startDash(F[1],F[0],'player');else prepare(data.action,1);}
+       if(data.phase==='press'){if(data.action==='defend')defend(1);else if(data.action==='dash')startDash(F[1],F[0],'player');else{prepare(data.action,1);if(data.action==='special'&&data.joystick)beginParkJoystick(F[1]);}}
        else if(data.phase==='aim'&&data.action==='special'){setSiyulAimAngle(F[1],data.angle);}
        else if(data.phase==='cancel'&&data.action==='special'){cancelSiyulAim(F[1]);}
        else if(data.phase==='release'&&data.action!=='defend'&&data.action!=='dash')release(data.action,1);
@@ -2318,7 +2319,8 @@ function applyOnlineState(packet){
    const current=previous[i];
    if(!current){onlineRemoteTargets[i]={x:snapshot.x,y:snapshot.y,aim:snapshot.aim,facing:snapshot.facing};return snapshot;}
    const oldX=current.x,oldY=current.y;
-   const identity={i:current.i,name:current.name,color:current.color,player:current.player,max:current.max,atk:current.atk,def:current.def,spd:current.spd,oneHitKO:!!current.oneHitKO,isSummon:!!current.isSummon,ownerIndex:current.ownerIndex};
+   const stableCharacterId=current.name===names[11]?11:(Number.isInteger(current.characterId)?current.characterId:current.i);
+   const identity={i:stableCharacterId,characterId:stableCharacterId,name:names[stableCharacterId]||current.name,color:colors[stableCharacterId]||current.color,player:current.player,max:current.max,atk:current.atk,def:current.def,spd:current.spd,oneHitKO:!!current.oneHitKO,isSummon:!!current.isSummon,ownerIndex:current.ownerIndex};
    Object.assign(current,snapshot,identity);
    // Yeong-sin has only time rewind. A received state must never attach another fighter's charged skill to him.
    sanitizeCharacterSkillState(current,i);
@@ -2352,14 +2354,14 @@ function updateOnlineGuestVisuals(dt){
  });
  updateEffects(dt);screenFlash=Math.max(0,screenFlash-dt*1.8);shake=Math.max(0,shake-dt*24);
 }
-function onlineInput(action,phase,index,angle=null){
+function onlineInput(action,phase,index,angle=null,joystick=false){
  if(gameMode!=='online'){
    if(phase==='cancel'&&action==='special'){cancelSiyulAim(F[index]);return;}
    if(phase==='aim'&&action==='special'){setSiyulAimAngle(F[index],angle);return;}
    if(phase==='press'){
      if(action==='defend')defend(index);
      else if(action==='dash')startDash(F[index],F[1-index],'player');
-     else prepare(action,index);
+     else{prepare(action,index);if(action==='special'&&joystick)beginParkJoystick(F[index]);}
    }else if(phase==='aim'&&action==='special'){setSiyulAimAngle(F[index],angle);}
    else if(phase==='release'&&action!=='defend'&&action!=='dash')release(action,index);
    return;
@@ -2368,12 +2370,12 @@ function onlineInput(action,phase,index,angle=null){
    if(phase==='press'){
      if(action==='defend')defend(0);
      else if(action==='dash')startDash(F[0],F[1],'player');
-     else prepare(action,0);
+     else{prepare(action,0);if(action==='special'&&joystick)beginParkJoystick(F[0]);}
    }else if(phase==='aim'&&action==='special'){setSiyulAimAngle(F[0],angle);}
    else if(phase==='cancel'&&action==='special'){cancelSiyulAim(F[0]);}
    else if(phase==='release'&&action!=='defend'&&action!=='dash')release(action,0);
  }else if(onlineRole==='guest'&&index===1&&onlineConn?.open){
-   onlineConn.send({kind:'input',action,phase,...(Number.isFinite(angle)?{angle}: {})});
+   onlineConn.send({kind:'input',action,phase,...(Number.isFinite(angle)?{angle}: {}),...(joystick?{joystick:true}: {})});
  }
 }
 function finishOnlineLobby(){
@@ -2411,15 +2413,34 @@ function end(w){
  scene='ending';endingTimer=2;controls.hidden=true;
  result=(gameMode==='simulation'||gameMode==='twoPlayer')?`${w.name} 승리`:(gameMode==='online'?((onlineRole==='host'?(w===F[0]):(w===F[1]))?'VICTORY':'DEFEAT'):(w===F[0]?'VICTORY':'DEFEAT'));
 }
+function beginParkJoystick(f){
+ if(!f||f.i!==0||f.prep!=='special')return false;
+ f.parkJoystickActive=true;f.parkSpecialMode=null;f.dnaCharge=0;f.parkAimAngle=-Math.PI/2;f.dnaBombPending=null;
+ return true;
+}
 function setSiyulAimAngle(f,angle){
- if(!f||f.i!==7||f.prep!=='special'||!Number.isFinite(angle))return false;
- f.siyulAim=f.siyulAim||{active:true,angle};f.siyulAim.active=true;f.siyulAim.angle=angle;
- f.aim=angle;f.facing=angle;f.turnLock=.08;return true;
+ if(!f||f.prep!=='special'||!Number.isFinite(angle))return false;
+ if(f.i===7){
+   f.siyulAim=f.siyulAim||{active:true,angle};f.siyulAim.active=true;f.siyulAim.angle=angle;
+   f.aim=angle;f.facing=angle;f.turnLock=.08;return true;
+ }
+ if(f.i===0&&f.parkJoystickActive){
+   const vertical=Math.sin(angle);
+   // The shared Song Siyul drag gesture selects only the upper or lower lane.
+   if(Math.abs(vertical)>=.62){
+     const nextMode=vertical<0?'existing':'bomb';
+     if(f.parkSpecialMode!==nextMode)f.dnaCharge=0;
+     f.parkSpecialMode=nextMode;f.parkAimAngle=angle;
+   }
+   return true;
+ }
+ return false;
 }
 function cancelSiyulAim(f){
- if(!f||f.i!==7||f.prep!=='special')return false;
- f.prep=null;f.siyulAim=null;f.turnLock=0;
- return true;
+ if(!f||f.prep!=='special')return false;
+ if(f.i===7){f.prep=null;f.siyulAim=null;f.turnLock=0;return true;}
+ if(f.i===0&&f.parkJoystickActive){f.prep=null;f.parkJoystickActive=false;f.parkSpecialMode=null;f.dnaCharge=0;return true;}
+ return false;
 }
 // 송시율 AI는 상대의 현재 위치뿐 아니라 직전 프레임의 실제 이동도 반영해 찌르기 방향을 예측한다.
 function predictSiyulAimAngle(a,b,leadTime=.12){
@@ -2826,6 +2847,7 @@ function updateChemicalBurst(owner,target,dt){
 function prepare(type,index=0){
  if(scene!=='battle')return;
  let p=F[index];if(!p)return;
+ if(p.name===names[11]||(p.characterId??p.i)===11){p.i=11;p.characterId=11;p.name=names[11];p.color=colors[11];}
  if(type==='special'&&p.i===13){
    if(p.fallen||p.knock>0||(p.hackLock||0)>0||p.cashBurst||p.architectCast||p.sonicRush)return;
    if(p.chemicalBurst){if(p.player)fireChemicalOrb(p,F[1-index]);return;}
@@ -2841,7 +2863,7 @@ function prepare(type,index=0){
  if(type==='special'&&p.i!==8&&isTrackedPlayer(p))matchTracking.specialUses++;
  if(type==='special'&&p.i===8){p.prep=null;startTimeRewind(index,false);return;}
  if(type==='special'&&p.i===7){p.siyulPrepTimer=0;p.siyulReleasePending=false;}
- if(type==='special'&&p.i===0)p.dnaCharge=0;
+ if(type==='special'&&p.i===0){p.dnaCharge=0;p.parkJoystickActive=false;p.parkSpecialMode='existing';p.dnaBombPending=null;}
  if(type==='special'&&p.i===2){p.cdS=8;playSfx('special',p.i);p.marare={mode:'dash',startX:p.x,startY:p.y,traveled:0,elapsed:0,hitIndex:0,hitTimer:0,ai:false};}
  if(type==='special'&&p.i===3){p.powerCharge=0;}
  if(type==='special'&&p.i===4){p.hackCharge=0;p.hackTarget=F[1-index]||null;}
@@ -2853,6 +2875,7 @@ function release(type,index=0){
  if(type==='special'&&F[index]?.i===9)youngjaeSpecialHeld[index]=false;
  if(type==='special'&&timeRewind.active&&timeRewind.ownerIndex===index&&!timeRewind.isAI){stopTimeRewind();return;}
  let p=F[index],e=F[1-index];if(!p||!e)return;
+ if(p.name===names[11]||(p.characterId??p.i)===11){p.i=11;p.characterId=11;p.name=names[11];p.color=colors[11];}
  if(type==='special'&&p.i===13){p.prep=null;return;}
  if(type==='special'&&(p.characterId??p.i)===12){
    if(p.sonicRush?.phase==='orbit')releaseSonicRush(p,e);
@@ -2862,6 +2885,16 @@ function release(type,index=0){
  }
  if(p.prep!==type)return;
  if(type==='special'&&p.i===9){releaseYoungjaePillar(p,e);return;}
+ if(type==='special'&&p.i===0&&p.parkJoystickActive){
+   const selected=p.parkSpecialMode;p.parkJoystickActive=false;p.parkSpecialMode=null;
+   if(selected==='bomb'){p.prep=null;p.dnaCharge=0;startDnaBomb(p,e);return;}
+   if(selected==='existing'){
+     // The original DNA-drop attack remains unchanged: keep charging while held, cancel if released early.
+     if(p.dnaCharge<3){p.prep=null;p.dnaCharge=0;}
+     return;
+   }
+   p.prep=null;p.dnaCharge=0;return;
+ }
  // 송시율은 준비 동작이 끝나기 전에 버튼을 놓아도 1초 준비를 마친 뒤 발사한다.
  if(type==='special'&&p.i===7){if((p.siyulPrepTimer||0)<1){p.siyulReleasePending=true;return;}executeSiyulStrike(p,e,p.siyulAim?.angle);return;}
  if(type==='special'&&p.i===0){
@@ -3005,6 +3038,11 @@ function attack(a,b,type){
  if(special&&(a.characterId??a.i)===12){a.prep=null;a.aiType='attack';a.aiState='idle';a.warning=0;return false;}
  // 조영신(i=8)은 시간 역행 전용이다. 어떤 AI 경로에서도 일반 특수 공격/문진우 유전자 편집 판정에 진입하지 않는다.
  if(special&&(a.i===8||a.name===names[8]))return false;
+ if(special&&(a.name===names[11]||(a.characterId??a.i)===11)){
+   a.i=11;a.characterId=11;a.name=names[11];a.color=colors[11];
+   if(!a.architectCast)startArchitectSpecial(a,b,!a.player);
+   return false;
+ }
  if(special?a.cdS>0:a.cdA>0)return;
  if(!special&&isTrackedPlayer(a))matchTracking.normalAttempts++;
  // The beast can intercept attacks aimed at its summoner when it is closer.
@@ -3333,10 +3371,12 @@ function updateSonicRush(owner,target,dt){
 const ARCHITECT_CAST_DURATION=1.48;
 const ARCHITECT_CAST_RADIUS=88;
 function startArchitectSpecial(owner,target,ai=false){
- if(!owner||owner.i!==11||!target||owner.fallen||target.fallen||owner.cdS>0||owner.architectCast)return false;
+ const identity=owner?.name===names[11]?11:(Number.isInteger(owner?.characterId)?owner.characterId:owner?.i);
+ if(!owner||identity!==11||!target||owner.fallen||target.fallen||owner.cdS>0||owner.architectCast)return false;
+ owner.i=11;owner.characterId=11;owner.name=names[11];owner.color=colors[11];
  const x=clamp(target.x,arena.x-arena.rx*.78,arena.x+arena.rx*.78);
  const y=clamp(target.y,arena.y-arena.ry*.72,arena.y+arena.ry*.72);
- owner.architectCast={x,y,elapsed:0,duration:ARCHITECT_CAST_DURATION,angle:angleTo(owner,target),ai:!!ai};
+ owner.architectCast={ownerCharacterId:11,x,y,elapsed:0,duration:ARCHITECT_CAST_DURATION,angle:angleTo(owner,target),ai:!!ai};
  owner.cdS=18;owner.prep=null;owner.attackKind='special';owner.attackAnim=.42;owner.flash=.72;owner.turnLock=.28;
  if(owner.player&&isTrackedPlayer(owner))matchTracking.specialUses++;
  owner.aim=owner.architectCast.angle;owner.facing=owner.aim;
@@ -3348,6 +3388,7 @@ function startArchitectSpecial(owner,target,ai=false){
 }
 function updateArchitectSpecial(owner,target,dt){
  const cast=owner&&owner.architectCast;if(!cast)return false;
+ if(owner.i!==11||(owner.characterId??owner.i)!==11||cast.ownerCharacterId!==11){owner.architectCast=null;return false;}
  cast.elapsed=Math.min(cast.duration,cast.elapsed+dt);
  if(cast.elapsed<cast.duration)return true;
  owner.architectCast=null;owner.prep=null;owner.attackKind='special';owner.attackAnim=.42;owner.flash=.85;
@@ -3379,9 +3420,71 @@ function updateArchitectSpecial(owner,target,dt){
  return true;
 }
 
+function startDnaBomb(a,b){
+ if(!a||a.i!==0||a.name!==names[0]||a.fallen||a.cdS>0||a.dnaBombPending)return false;
+ // The fuse starts on release. The player never takes damage from their own blast.
+ a.prep=null;a.dnaCharge=0;a.parkJoystickActive=false;a.parkSpecialMode=null;
+ a.dnaBombPending={timer:1,ai:false};a.cdS=11;
+ return true;
+}
+function shouldUseDnaBombAI(a,b,d=NaN){
+ if(!a||!b||a.i!==0||a.fallen||b.fallen||b.hp<=0||a.cdS>0||a.dnaBombPending||b.guard>0)return false;
+ const gap=Number.isFinite(d)?d:Math.hypot(b.x-a.x,b.y-a.y);
+ const vulnerable=(b.knock||0)>.12||b.aiState==='recover'||(b.attackAnim||0)>.22||!!b.prep||(!b.player&&b.aiState==='warning');
+ const defenseSpent=(b.cdD||0)>.15||(b.hackLock||0)>.15;
+ const committedDash=(b.evadeTimer||0)>.0;
+ return gap<=154&&!committedDash&&(defenseSpent||vulnerable);
+}
+function startDnaBombAI(a,b){
+ if(!shouldUseDnaBombAI(a,b)||!startDnaBomb(a,b))return false;
+ a.dnaBombPending.ai=true;
+ a.aiType='special';a.aiState='recover';a.aiTimer=1.02;a.warning=0;
+ return true;
+}
+function dnaBombStrike(a,b){
+ if(!a||a.i!==0||a.fallen)return false;
+ a.dnaBombPending=null;a.prep=null;a.parkJoystickActive=false;a.parkSpecialMode=null;
+ const x=a.x,y=a.y,radius=112;
+ a.aim=angleTo(a,b||{x:a.x+Math.cos(a.facing||0),y:a.y+Math.sin(a.facing||0)});a.facing=a.aim;
+ a.attackKind='special';a.attackAnim=.54;a.flash=.78;
+ // One continuous, fast bomb event replaces the older stack of competing rings.
+ playSfx('special',0);boom(1.18);
+ effects.push({x,y,dnaBomb:1,life:.86,max:.86,size:194});
+ effects.push({x,y,dnaBombFlash:1,life:.14,max:.14,size:168});
+ // A restrained number of high-speed nucleotide fragments keeps the blast smooth on mobile.
+ for(let k=0;k<34;k++){
+   const ang=k*Math.PI*2/34+rand(-.035,.035),speed=rand(155,335),offset=rand(8,34);
+   effects.push({x:x+Math.cos(ang)*offset,y:y+Math.sin(ang)*offset,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,
+     life:rand(.36,.72),max:.72,color:['#baffd2','#9df8ff','#f2fff7','#5de7c2'][k%4],size:rand(3.2,6.5),dnaShard:1,rotation:ang,spin:rand(-8,8)});
+ }
+ addBurst(x,y,'#a5ffd0',18,205);
+ if(b&&!b.fallen&&Math.hypot(b.x-x,b.y-y)<=radius+b.r){
+   if(b.guard>0){
+     recordCombatBlock(b);b.guard=0;b.damage='BLOCK!';b.damageT=.86;playSfx('shieldBreak',b.i);
+     effects.push({x:b.x,y:b.y,shieldBreak:1,life:.62,max:.62,size:58});
+     addBurst(b.x,b.y,'#dcfff0',24,245);
+     effects.push({x:b.x,y:b.y,ring:1,life:.42,max:.42,color:'#dffff0',size:92});
+     shake=Math.max(shake,8);hitStop=Math.max(hitStop,.045);
+   }else{
+     const damage=Math.max(6,Math.round(a.atk*.34*(1-b.def/270)));
+     recordCombatDamage(a,b,damage);b.hp=Math.max(0,b.hp-damage);b.damage='-'+damage;b.damageT=1.05;b.flash=.28;
+     const dx=b.x-x,dy=b.y-y,angle=Math.hypot(dx,dy)>.001?Math.atan2(dy,dx):(a.facing||0);
+     b.nx=Math.cos(angle)*470;b.ny=Math.sin(angle)*470;b.knock=.62;
+     playSfx('damage',b.i);addBurst(b.x,b.y,'#9dffd0',26,310);
+     effects.push({x:b.x,y:b.y,ring:1,life:.52,max:.52,color:'#8dffc1',size:112});
+     if(b.hp<=0)b.fallen=true;
+     shake=Math.max(shake,15);hitStop=Math.max(hitStop,.055);
+   }
+ }else{
+   effects.push({x,y,ring:1,life:.30,max:.30,color:'#caffeb',size:88});
+ }
+ shake=Math.max(shake,14);hitStop=Math.max(hitStop,.055);screenFlash=Math.max(screenFlash,.15);
+ return true;
+}
+
 function dnaStrike(a,b){
  if(!a||a.i!==0||a.name!==names[0]||!b||a.fallen||b.fallen||a.cdS>0)return;
- a.prep=null;a.dnaCharge=0;a.cdS=8;
+ a.prep=null;a.dnaCharge=0;a.parkJoystickActive=false;a.parkSpecialMode=null;a.cdS=8;
  playSfx('special',a.i);const x=b.x,y=b.y,radius=62;
  const sx=a.x,sy=a.y;
  a.aim=angleTo(a,b);a.facing=a.aim;
@@ -3664,7 +3767,7 @@ function startDash(f,e,source='player'){
  return true;
 }
 let siyulPointer=null;
-function dispatchControl(action,phase,index,angle=null){onlineInput(action,phase,index,angle);}
+function dispatchControl(action,phase,index,angle=null,joystick=false){onlineInput(action,phase,index,angle,joystick);}
 function startSiyulPointer(index,e,btn){
  siyulPointer={pointerId:e.pointerId,index,startX:e.clientX,startY:e.clientY,angle:(F[index]?.siyulAim?.angle??F[index]?.aim??0),moved:false};
  try{btn?.setPointerCapture?.(e.pointerId);}catch(_){}
@@ -3688,14 +3791,14 @@ window.addEventListener('pointerup',finishSiyulPointer);
 window.addEventListener('pointercancel',cancelSiyulPointer);
 function bind(btn,type){btn.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');prepare(type)});['pointerup','pointercancel'].forEach(ev=>btn.addEventListener(ev,e=>{e.preventDefault();release(type)}));}
 bind(A,'attack');
-S.addEventListener('pointerdown',e=>{e.preventDefault();try{S.setPointerCapture(e.pointerId);}catch(_){}unlockAudio();playSfx('button');if(F[0]?.i===7){dispatchControl('special','press',0);startSiyulPointer(0,e,S);}else dispatchControl('special','press',0);});
-S.addEventListener('pointerup',e=>{e.preventDefault();if(siyulPointer&&siyulPointer.pointerId===e.pointerId)finishSiyulPointer(e);else if(F[0]?.i!==7)dispatchControl('special','release',0);});
-S.addEventListener('pointercancel',e=>{e.preventDefault();if(siyulPointer&&siyulPointer.pointerId===e.pointerId)cancelSiyulPointer(e);else if(F[0]?.i!==7)dispatchControl('special','release',0);});
+S.addEventListener('pointerdown',e=>{e.preventDefault();try{S.setPointerCapture(e.pointerId);}catch(_){}unlockAudio();playSfx('button');if(F[0]?.i===7||F[0]?.i===0){dispatchControl('special','press',0,null,F[0]?.i===0);startSiyulPointer(0,e,S);}else dispatchControl('special','press',0);});
+S.addEventListener('pointerup',e=>{e.preventDefault();if(siyulPointer&&siyulPointer.pointerId===e.pointerId)finishSiyulPointer(e);else if(F[0]?.i!==7&&F[0]?.i!==0)dispatchControl('special','release',0);});
+S.addEventListener('pointercancel',e=>{e.preventDefault();if(siyulPointer&&siyulPointer.pointerId===e.pointerId)cancelSiyulPointer(e);else if(F[0]?.i!==7&&F[0]?.i!==0)dispatchControl('special','release',0);});
 D.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');defend()});Dash.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();playSfx('button');startDash(F[0],F[1],'player')});
 twoButtons.forEach(({el,type,index})=>{
- el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}unlockAudio();playSfx('button');if(type==='special'&&F[index]?.i===7){dispatchControl(type,'press',index);startSiyulPointer(index,e,el);}else dispatchControl(type,'press',index);});
- el.addEventListener('pointerup',e=>{e.preventDefault();if(type==='defend'||type==='dash')return;if(siyulPointer&&siyulPointer.pointerId===e.pointerId)finishSiyulPointer(e);else dispatchControl(type,'release',index);});
- el.addEventListener('pointercancel',e=>{e.preventDefault();if(type==='defend'||type==='dash')return;if(siyulPointer&&siyulPointer.pointerId===e.pointerId)cancelSiyulPointer(e);else if(type==='special'&&F[index]?.i===7)cancelSiyulAim(F[index]);else dispatchControl(type,'release',index);});
+ el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}unlockAudio();playSfx('button');if(type==='special'&&(F[index]?.i===7||F[index]?.i===0)){dispatchControl(type,'press',index,null,F[index]?.i===0);startSiyulPointer(index,e,el);}else dispatchControl(type,'press',index);});
+ el.addEventListener('pointerup',e=>{e.preventDefault();if(type==='defend'||type==='dash')return;if(siyulPointer&&siyulPointer.pointerId===e.pointerId)finishSiyulPointer(e);else if(!(type==='special'&&(F[index]?.i===7||F[index]?.i===0)))dispatchControl(type,'release',index);});
+ el.addEventListener('pointercancel',e=>{e.preventDefault();if(type==='defend'||type==='dash')return;if(siyulPointer&&siyulPointer.pointerId===e.pointerId)cancelSiyulPointer(e);else if(type==='special'&&(F[index]?.i===7||F[index]?.i===0))cancelSiyulAim(F[index]);else dispatchControl(type,'release',index);});
 });
 
 document.getElementById('onlineHostBtn').addEventListener('click',()=>{unlockAudio();createOnlineRoom();});
@@ -4425,12 +4528,14 @@ function hardcoreAbilityOpportunity(f,e,d,normalReach,specialReach,profile){
  const opponentPredictable=guardHabit>.25||dashHabit>.25||retreatHabit>.25||approachHabit>.30;
  let valid=false,bonus=0;
  switch(f.i){
-  case 0: // 박정서: existing DNA area attack; avoid committing at point-blank danger.
-   valid=d<=specialReach+18;
+  case 0: { // 박정서: choose the DNA bomb in close-range punish windows; otherwise use the original DNA drop.
+   const bombWindow=d<=154&&!guarding&&(defenseSpent||recovering||!!e.prep||(!e.player&&e.aiState==='warning'))&&!((e.evadeTimer||0)>.0);
+   valid=d<=specialReach+18||bombWindow;
    bonus=(recovering?38:0)+(e.knock>.18?20:0)+(longCharge?25:0)+(d>250?14:0)
-     +(!enemyCanDash?12:0)+(dashHabit>.26?14:0)
-     -(closeThreat?26:0)-(retreatHabit>.48?8:0);
+     +(!enemyCanDash?12:0)+(dashHabit>.26?14:0)+(bombWindow?58:0)
+     -(closeThreat&&!bombWindow?26:0)-(retreatHabit>.48?8:0)-(guarding?70:0);
    break;
+  }
   case 1: // 문진우: existing gene-edit strike.
    valid=d<=specialReach+18;
    bonus=(recovering?35:0)+(defenseSpent?30:0)+(guarding?18:0)
@@ -4540,7 +4645,8 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
  if(canAct&&f.cdS<=0&&f.i!==8){
    kit=hardcoreAbilityOpportunity(f,e,d,normalReach,specialReach,tendency);
    if(kit.valid){
-     const longCommit=[0,3,4,6,11,12].includes(f.i);
+     const parkBombWindow=f.i===0&&shouldUseDnaBombAI(f,e,d);
+     const longCommit=[3,4,6,11,12].includes(f.i)||(f.i===0&&!parkBombWindow);
      const windup=f.i===11?ARCHITECT_CAST_DURATION:(f.i===12?1.0:(f.i===7?1:(longCommit?3:.42)));
      const guardPersists=enemyGuarding&&e.guard>windup+.04;
      specialScore=94
@@ -4557,7 +4663,10 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
      if(longCommit&&(closeThreat||incoming))specialScore-=28;
      if(enemyAttack&&d<normalReach+55&&!longCommit)specialScore+=8;
      if(longEnemyCharge&&d<normalReach+65)specialScore+=8;
-     if(f.i===0||f.i===3)specialScore+=(d>220?20:-16)+(enemyDefenseUnavailable?10:0);
+     if(f.i===0){
+       const bombWindow=shouldUseDnaBombAI(f,e,d);
+       specialScore+=bombWindow?42:((d>220?20:-16)+(enemyDefenseUnavailable?10:0));
+     }else if(f.i===3)specialScore+=(d>220?20:-16)+(enemyDefenseUnavailable?10:0);
      if(f.i===2)specialScore+=(d>125?12:0)+(enemyRecovering?8:0);
      if(f.i===4)specialScore+=(enemyRecovering||enemyDefenseUnavailable?28:8)-(closeThreat?12:0);
      if(f.i===5)specialScore+=(d>170?18:0)+(enemyRecovering?14:0)+(hp<.80?10:0);
@@ -4583,7 +4692,9 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
 const fighterCountdownKeys=['guard','chemGuardWindow','cdA','cdD','cdS','cdDash','evadeTimer','turnLock','flash','warning','knock','damageT','attackAnim'];
 function updateOne(f,e,dt){
  // Character identity is immutable: never let a restored/transient skill snapshot change another fighter's kit.
- if(Number.isInteger(f.characterId)&&f.characterId>=0&&f.characterId<names.length&&f.i!==f.characterId){f.i=f.characterId;f.name=names[f.characterId];f.color=colors[f.characterId];}
+ const stableId=f.name===names[11]?11:(Number.isInteger(f.characterId)&&f.characterId>=0&&f.characterId<names.length?f.characterId:f.i);
+ if(Number.isInteger(stableId)&&stableId>=0&&stableId<names.length){f.i=stableId;f.characterId=stableId;f.name=names[stableId];f.color=colors[stableId];}
+ if(f.i!==11)f.architectCast=null;
  const moveStartX=f.x,moveStartY=f.y;
  const level=f.aiLevel||aiDifficulty;
  const extreme=level==='extreme';
@@ -4687,7 +4798,8 @@ function updateOne(f,e,dt){
    const enemyPotionWindup=(e.i===5&&(e.prep==='special'||(e.potionPending&&e.potionPending.target===f)||(!e.player&&e.aiState==='warning'&&e.aiType==='special')));
    const enemyArchitectBuild=e.i===11&&!!e.architectCast;
    const prepThreat=!!e.prep&&(!(e.player&&e.prep==='attack')||playerBasicPrepThreat);
-   const enemyThreat=((prepThreat||enemyAIWarning||enemyArchitectBuild)&&!enemyPotionWindup&&!enemyMoneyWindup&&!enemyDopingWindup)||!!incomingDamagePotion||!!incomingBanknote||!!incomingAncientAxe||!!incomingChemicalOrb||!!incomingPillar;
+   const enemyDnaBombPending=!!e.dnaBombPending;
+   const enemyThreat=((prepThreat||enemyAIWarning||enemyArchitectBuild||enemyDnaBombPending)&&!enemyPotionWindup&&!enemyMoneyWindup&&!enemyDopingWindup)||!!incomingDamagePotion||!!incomingBanknote||!!incomingAncientAxe||!!incomingChemicalOrb||!!incomingPillar;
    // Dash is reserved for ordinary attacks. A player's held basic-attack button is
    // only a feint/prepare signal above the difficulty threshold, never a confirmed swing.
    // Special attacks are deliberately never evaded with dash.
@@ -4727,8 +4839,14 @@ function updateOne(f,e,dt){
        // 석주는 맞고 후속 도끼를 방어하도록 방어 쿨타임을 보존한다.
        ready=false;
        threatRange=9999;
+     }else if(e.dnaBombPending){
+       // The AI reads the released bomb's remaining one-second fuse and guards shortly before impact.
+       const fuse=Math.max(0,e.dnaBombPending.timer||0);
+       const reaction=hardcore?clamp(.20+(hcProfile?.specialRate||0)*.05,.20,.27):(level==='hard'?.19:(level==='normal'?.15:.11));
+       ready=fuse<=reaction;
+       threatRange=126+f.r;
      }else if(e.prep==='special'&&e.i===0){
-       // DNA 장판은 넓은 범위이므로 충전 막바지에 미리 방어합니다.
+       // The original DNA drop still has its separate three-second charge warning.
        const charge=e.dnaCharge||0;
        ready=charge>=(level==='easy'?2.82:(level==='normal'?2.72:2.58));
        threatRange=245;
@@ -4786,12 +4904,37 @@ function updateOne(f,e,dt){
    f.evadeTimer=0;f.x+=f.nx*dt;f.y+=f.ny*dt;
   }else if(f.evadeTimer>0){
    f.x+=f.evadeVx*dt;f.y+=f.evadeVy*dt;
+  }else if(f.dnaBombPending?.ai){
+   // The AI mirrors the player's downward drag: close distance during the one-second fuse,
+   // lead a moving target slightly, and stay inside the blast radius rather than retreating.
+   const target=e&&!e.fallen?e:null;
+   if(target){
+     const td=Math.hypot(target.x-f.x,target.y-f.y)||1;
+     const stopGap=f.r+target.r+24;
+     const leadX=target.x+clamp((target.motionVx||0)*.12,-26,26);
+     const leadY=target.y+clamp((target.motionVy||0)*.12,-26,26);
+     if(td>stopGap)move(f,leadX,leadY,f.spd*1.16,dt);
+     else{
+       const a=angleTo(f,target)+f.aiSide*.58;
+       move(f,f.x+Math.cos(a)*34,f.y+Math.sin(a)*34,f.spd*.24,dt);
+     }
+   }
   }else if(f.prep){
    if(f.i===7&&f.prep==='special'){ /* 정밀 찌르기 준비 중에는 제자리에서 3초간 집중한다. */ }
    else if(f.player&&f.i===0&&f.prep==='special'){
-     // Automatically retreat from the opponent while charging DNA.
-     const retreatSpeed=f.spd*1.08;
-     retreatAlongArena(f,e,retreatSpeed,dt);
+     // Park's Song-Siyul-style drag lanes: UP keeps the original retreating DNA drop;
+     // DOWN closes the distance while held, then release arms the 1-second DNA bomb.
+     if(f.parkJoystickActive&&f.parkSpecialMode==='bomb'){
+       const stopGap=f.r+e.r+12;
+       if(d>stopGap){
+         const targetX=e.x-(dx/d)*stopGap;
+         const targetY=e.y-(dy/d)*stopGap;
+         move(f,targetX,targetY,f.spd*1.12,dt);
+       }
+     }else if(!f.parkJoystickActive||f.parkSpecialMode==='existing'){
+       const retreatSpeed=f.spd*1.08;
+       retreatAlongArena(f,e,retreatSpeed,dt);
+     }
    }else if(f.i===3&&f.prep==='special'){if(e.fallen)cancelCapitalCharge(f);else if(f.knock<=0)retreatAlongArena(f,e,f.spd*1.08,dt);}else if(f.i===4&&f.prep==='special'){
      // Kim Min-seong slowly backs away while locking onto the opponent.
      retreatAlongArena(f,e,f.spd*.38,dt);
@@ -4881,7 +5024,8 @@ function updateOne(f,e,dt){
          const plan=chooseHardcoreAction(f,e,d,normalReach,specialReach,hcProfile);
          f.hcPlan=plan;f.hcLastDecision=plan;f.hcDecisionAt=0;
          if(plan==='special'){
-           if(f.i===13){startChemicalBurst(f,e,true);}
+           if(f.i===0&&shouldUseDnaBombAI(f,e,d)){startDnaBombAI(f,e);}
+           else if(f.i===13){startChemicalBurst(f,e,true);}
            else if(f.i===11){startArchitectSpecial(f,e,true);}
            else if((f.characterId??f.i)===12){if(!startSonicRush(f,e,true)){f.aiState='idle';f.aiType='attack';f.warning=0;f.aiTimer=.22;}}
            else if(f.i===10){activateDoping(f);f.aiState='recover';f.aiTimer=.32;}
@@ -4901,7 +5045,8 @@ function updateOne(f,e,dt){
        }else{
          const inNormal=d<=normalReach+16;
          const inSpecial=f.i===13?d<=620:((f.characterId??f.i)===12?d<=290:(f.i===11?d<=360:(f.i===10?(f.dopingTimer||0)<=0:(f.i===6?d<=850:(f.i===7?(d>=58&&d<=168&&e.guard<=0):(f.i===9?d<=390:d<=specialReach+18))))));
-         if(f.i===13&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){startChemicalBurst(f,e,true);}
+         if(f.i===0&&f.cdS<=0&&shouldUseDnaBombAI(f,e,d)&&Math.random()<specialChance){startDnaBombAI(f,e);}
+         else if(f.i===13&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){startChemicalBurst(f,e,true);}
          else if(f.i===11&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){startArchitectSpecial(f,e,true);}
          else if((f.characterId??f.i)===12&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){if(!startSonicRush(f,e,true)){f.aiState='idle';f.aiType='attack';f.warning=0;f.aiTimer=.22;}}
          else if(f.i===10&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){activateDoping(f);f.aiState='recover';f.aiTimer=.32;}
@@ -4953,6 +5098,7 @@ function updateEffects(dt){
   if(!e||e.life<=0)continue;
   e.life-=dt;
   if(e.potionWarning&&e.owner&&!e.owner.fallen){e.x=e.owner.x+Math.cos(e.owner.aim||0)*24;e.y=e.owner.y-34+Math.sin(e.owner.aim||0)*8;}
+  if(e.dnaShard)e.rotation=(e.rotation||0)+(e.spin||0)*dt;
   if(e.vx!==undefined){e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=.91;e.vy*=.91;}
   effects[write++]=e;
  }
@@ -4984,9 +5130,13 @@ function update(dt){if(timeRewind.active){updateTimeRewind(dt);return;}updateEff
  }
  for(let i=0;i<2;i++){
    const a=F[i],b=F[1-i];
-   if(a&&a.i===0&&a.prep==='special'){
+   if(a&&a.i===0&&a.prep==='special'&&(!a.parkJoystickActive||a.parkSpecialMode==='existing')){
      a.dnaCharge=Math.min(3,a.dnaCharge+dt);
      if(a.dnaCharge>=3)dnaStrike(a,b);
+   }
+   if(a&&a.i===0&&a.dnaBombPending){
+     if(a.fallen){a.dnaBombPending=null;}
+     else{a.dnaBombPending.timer=Math.max(0,a.dnaBombPending.timer-dt);if(a.dnaBombPending.timer<=0)dnaBombStrike(a,b);}
    }
    if(a&&a.i===7&&a.prep==='special'&&!a.player){a.siyulPrepTimer=Math.min(1,(a.siyulPrepTimer||0)+dt);}
    if(a&&a.i===7&&a.prep==='special'&&a.player){a.siyulPrepTimer=Math.min(1,(a.siyulPrepTimer||0)+dt);if(a.siyulPrepTimer>=1&&!a.fallen&&!b?.fallen)executeSiyulStrike(a,b,a.siyulAim?.angle);}
@@ -5756,7 +5906,7 @@ function drawF(f){if(f.fallen){
  // Park Jeong-seo's DNA awakening: a ground sigil, orbiting double helix,
  // and converging cell-like particles build visibly around the caster.
  const dnaAICharging=!f.player&&f.i===0&&f.aiType==='special'&&f.aiState==='warning';
- const dnaCharging=f.i===0&&(f.prep==='special'||dnaAICharging);
+ const dnaCharging=f.i===0&&((f.prep==='special'&&(!f.parkJoystickActive||f.parkSpecialMode==='existing'))||dnaAICharging);
  if(dnaCharging){
    const t=performance.now()/1000;
    const charge=dnaAICharging?clamp((3-f.aiTimer)/3,0,1):clamp((f.dnaCharge||0)/3,0,1);
@@ -6414,6 +6564,85 @@ function drawEffects(){
    g.strokeStyle=e.color;g.lineWidth=e.size>55?15:10;g.lineCap='round';
    g.beginPath();g.arc(0,0,e.size,-.78,.78);g.stroke();
    g.strokeStyle='#ffffffaa';g.lineWidth=2;g.beginPath();g.arc(0,0,e.size-8,-.70,.70);g.stroke();
+  }else if(e.dnaBomb){
+   g.translate(e.x,e.y);
+   const t=1-alpha;
+   const blastP=clamp(t/.23,0,1),ease=1-Math.pow(1-blastP,3);
+   const front=e.size*(.10+1.24*ease);
+   const hazeFade=1-clamp((t-.38)/.50,0,1);
+   const helixFade=clamp((t-.035)/.12,0,1)*(1-clamp((t-.58)/.25,0,1));
+   const pulse=Math.max(0,1-t*5.4);
+   // Thick, fast expanding blast cloud: it opens almost immediately, then fades as a single event.
+   g.save();g.globalAlpha=alpha*(.70*hazeFade+.15);
+   const cloud=g.createRadialGradient(0,0,front*.04,0,0,front*1.22);
+   cloud.addColorStop(0,'rgba(250,255,244,.86)');
+   cloud.addColorStop(.16,'rgba(145,255,190,.68)');
+   cloud.addColorStop(.42,'rgba(69,239,190,.38)');
+   cloud.addColorStop(.72,'rgba(45,192,205,.18)');
+   cloud.addColorStop(1,'rgba(20,120,155,0)');
+   g.fillStyle=cloud;g.beginPath();g.arc(0,0,front*1.22,0,Math.PI*2);g.fill();g.restore();
+   // Ground-hugging pressure wave and two trailing shock rings give the blast a clear bomb silhouette.
+   g.save();g.globalAlpha=alpha*(.95-.38*t);g.lineCap='round';g.shadowColor='#77ffd0';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,24);
+   g.strokeStyle='#f1fff5';g.lineWidth=6*(1-.42*t);g.beginPath();g.ellipse(0,12,front,front*.37,0,0,Math.PI*2);g.stroke();
+   g.strokeStyle='#65f7c8';g.lineWidth=3.8;g.beginPath();g.arc(0,0,front*.78,0,Math.PI*2);g.stroke();
+   const tailP=clamp((t-.075)/.30,0,1),tailR=e.size*(.24+1.34*(1-Math.pow(1-tailP,2)));
+   g.globalAlpha=alpha*(1-clamp((t-.40)/.45,0,1))*.76;g.strokeStyle='#9bf7ff';g.lineWidth=3;
+   g.beginPath();g.ellipse(0,0,tailR,tailR*.70,-.08,0,Math.PI*2);g.stroke();g.restore();
+   // Short radial pressure fins shoot out from the centre rather than rotating as a slow decorative halo.
+   g.save();g.globalAlpha=alpha*(1-clamp((t-.36)/.38,0,1));g.shadowColor='#a0ffd7';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,19);
+   for(let k=0;k<22;k++){
+     const a=k*Math.PI/11+(k%2)*.035;
+     const inner=front*(.48+.025*Math.sin(k*2.3));
+     const outer=front*(.91+.10*Math.sin(k*3.7+t*7));
+     const width=front*(.028+(k%3)*.006);
+     g.beginPath();g.moveTo(Math.cos(a)*inner-Math.sin(a)*width,Math.sin(a)*inner+Math.cos(a)*width);
+     g.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);
+     g.lineTo(Math.cos(a)*inner+Math.sin(a)*width,Math.sin(a)*inner-Math.cos(a)*width);
+     g.closePath();g.fillStyle=k%3===0?'rgba(245,255,246,.92)':(k%3===1?'rgba(112,255,190,.88)':'rgba(105,238,255,.78)');g.fill();
+   }
+   g.restore();
+   // The DNA double helix remains visible at the heart of the explosion, then breaks into bright rungs.
+   if(helixFade>.01){
+     g.save();g.globalAlpha=alpha*helixFade;g.rotate(t*2.1-.35);g.shadowColor='#9dffe0';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,18);
+     const helixH=70+14*Math.sin(t*7),helixW=15+3*Math.sin(t*9);
+     for(let strand=0;strand<2;strand++){
+       g.beginPath();
+       for(let j=0;j<=30;j++){
+         const u=j/30,yy=(u-.5)*helixH,xx=Math.sin(u*Math.PI*5.2+t*2.8+(strand?Math.PI:0))*helixW;
+         if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy);
+       }
+       g.strokeStyle=strand?'#aaffce':'#f4ffff';g.lineWidth=strand?4.2:5.2;g.stroke();
+     }
+     g.strokeStyle='rgba(244,255,250,.94)';g.lineWidth=2;
+     for(let j=0;j<=12;j++){
+       const u=j/12,yy=(u-.5)*helixH,xx1=Math.sin(u*Math.PI*5.2+t*2.8)*helixW,xx2=Math.sin(u*Math.PI*5.2+t*2.8+Math.PI)*helixW;
+       g.beginPath();g.moveTo(xx1,yy);g.lineTo(xx2,yy);g.stroke();
+     }
+     g.restore();
+   }
+   // Molecular beads scatter outward around the pressure front.
+   g.save();g.globalAlpha=alpha*(1-clamp((t-.48)/.34,0,1));
+   for(let k=0;k<16;k++){
+     const a=k*Math.PI/8+t*(k%2?1.4:-1.1),rr=front*(.68+.20*Math.sin(k*2.4+t*8));
+     g.fillStyle=k%2?'#eafff2':'#83f7ff';g.shadowColor=g.fillStyle;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,10);
+     g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr*.74,2.1+1.5*(1-t),0,Math.PI*2);g.fill();
+   }
+   g.restore();
+   // Initial white-hot nucleus: very brief, so the blast reads as an impact rather than a glow animation.
+   if(pulse>.01){g.save();g.globalAlpha=alpha*pulse;g.fillStyle='#ffffff';g.shadowColor='#d9fff0';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,34);g.beginPath();g.arc(0,0,10+18*pulse,0,Math.PI*2);g.fill();g.restore();}
+  }else if(e.dnaShard){
+   g.translate(e.x,e.y);g.rotate(e.rotation||0);
+   g.shadowColor=e.color||'#aaffd2';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,9);
+   g.fillStyle=e.color||'#aaffd2';g.strokeStyle='#f5fff9';g.lineWidth=1;
+   g.beginPath();g.moveTo(-e.size*.35,-e.size*1.45);g.lineTo(e.size*.42,-e.size*.38);g.lineTo(e.size*.26,e.size*1.35);g.lineTo(-e.size*.30,e.size*.45);g.closePath();g.fill();g.stroke();
+   g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.8;g.beginPath();g.moveTo(-e.size*.1,-e.size*.75);g.lineTo(e.size*.12,e.size*.72);g.stroke();
+  }else if(e.dnaBombFlash){
+   g.translate(e.x,e.y);const t=1-alpha,r=e.size*(.28+1.25*t),fade=alpha;
+   const flash=g.createRadialGradient(0,0,1,0,0,r);
+   flash.addColorStop(0,`rgba(255,255,255,${.95*fade})`);flash.addColorStop(.18,`rgba(186,255,220,${.82*fade})`);flash.addColorStop(.52,`rgba(67,240,205,${.38*fade})`);flash.addColorStop(1,'rgba(49,190,200,0)');
+   g.fillStyle=flash;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+   g.strokeStyle='#f4fff9';g.lineWidth=4;g.shadowColor='#7dffe0';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,34);
+   for(let k=0;k<18;k++){const a=k*Math.PI/9+t*.18,inner=r*.54,outer=r*(.82+.12*Math.sin(k*3));g.beginPath();g.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);g.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);g.stroke();}
   }else if(e.dna){
    g.translate(e.x,e.y);
    const fade=alpha,top=-e.size*(1-fade*.25),bottom=e.size*(1-fade*.25);
@@ -6549,7 +6778,7 @@ function characterDetailScreen(){
  const lines=characterLore[i].match(/.{1,31}/g)||[characterLore[i]];
  lines.forEach((line,j)=>txt(line,340,316+j*25,15,'#c4d3df','left',500));
  txt('특수 기술',340,395,15,'#f2ce79','left',900);
- txt(['DNA 낙하 · 3초 충전 후 생물학적 에너지 공격','유전자 편집 · 분자 에너지 기반 정밀 타격','아드레날린 러시 · 대시 후 연속 공격','성장 전략 빔 · 3초 충전 후 강력한 에너지 발사','시스템 해킹 · 3초 해킹 후 방어 3.2초 차단','시약 포션 · 회복 또는 피해 포션을 무작위 투척','지폐 공세 · 3초 장전 후 최대 4장 연속 발사','정밀 찌르기 · 1초 준비 후 직사각형 범위 공격','시간 역행 · 버튼을 누르는 동안 전투 전체를 되감고 놓으면 재개','고대 석주의 진격 · 석주로 밀어낸 뒤 회전하는 돌도끼 투척','도핑 · 12초 동안 공격력, 이동 속도, 최대 HP 30% 증가','아키텍처: 절대 설계 · 설계 구역에 네 개의 구조 기둥과 연결 프레임을 조립해 광역 타격','음속의 소닉 · 최대 4초 선회 후 1초 공개 구간에서 결정타','압축 구체 연사 · 4초간 탭 발사, 구체당 1 피해와 90% 명중, 방어 5회까지 차단'][i],340,423,14,'#fff','left',600);
+ txt(['위로 누르는 동안 후퇴 · 3초 후 DNA 낙하 / 아래로 누르는 동안 접근 · 놓으면 1초 후 DNA 폭탄','유전자 편집 · 분자 에너지 기반 정밀 타격','아드레날린 러시 · 대시 후 연속 공격','성장 전략 빔 · 3초 충전 후 강력한 에너지 발사','시스템 해킹 · 3초 해킹 후 방어 3.2초 차단','시약 포션 · 회복 또는 피해 포션을 무작위 투척','지폐 공세 · 3초 장전 후 최대 4장 연속 발사','정밀 찌르기 · 1초 준비 후 직사각형 범위 공격','시간 역행 · 버튼을 누르는 동안 전투 전체를 되감고 놓으면 재개','고대 석주의 진격 · 석주로 밀어낸 뒤 회전하는 돌도끼 투척','도핑 · 12초 동안 공격력, 이동 속도, 최대 HP 30% 증가','아키텍처: 절대 설계 · 설계 구역에 네 개의 구조 기둥과 연결 프레임을 조립해 광역 타격','음속의 소닉 · 최대 4초 선회 후 1초 공개 구간에서 결정타','압축 구체 연사 · 4초간 탭 발사, 구체당 1 피해와 90% 명중, 방어 5회까지 차단'][i],340,423,14,'#fff','left',600);
 }
 
 let analysisReturnScene='result',recordsReturnScene='title';
@@ -7197,7 +7426,7 @@ function codexScreen(){
  txt('공격: 사거리 안에서 사용     방어: 상대 공격 타이밍에 맞춰 사용',55,128,13,'#eef4f8','left',650);
  txt('키보드: J 공격 · K 방어 · Shift 대시 · L 특수  |  J피싱: WASD/방향키 이동 · E 상호작용 · C 도감 · W/S 포획 조절',55,148,9.5,'#b9c9d7','left',600);
  const tips=[
-  ['DNA 낙하 · 3초 충전','상대와 거리를 벌린 뒤 충전을 마치고 범위 공격을 적중시키세요.'],
+  ['DNA 낙하 + DNA 폭탄','위로 드래그하면 후퇴하며 3초 충전, 아래로 드래그하면 접근하고 놓은 뒤 1초 후 주변을 폭발시킵니다.'],
   ['유전자 편집 · 정밀 타격','상대의 움직임을 읽고 타이밍을 맞추세요. 방어에 막혀도 효과가 발생할 수 있습니다.'],
   ['아드레날린 대시 · 연속 공격','빠른 이동 속도로 접근해 대시 후 연속 공격을 이어 가세요.'],
   ['캐피털 웨이브 · 3초 충전','체력과 방어를 활용해 버티고, 거리를 조절하며 충전하세요.'],
@@ -9814,7 +10043,7 @@ let cwHintElement=null,cwLastHintText=null,cwLastHintDisplay=null;
 function syncHintElement(){
  if(!cwHintElement)cwHintElement=document.getElementById('hint');
  if(!cwHintElement)return;
- const hintText=cwFishingHints[scene]||(scene==='battle'&&gameMode==='twoPlayer'?'1P: J 공격 · K 방어 · L 특수 · Shift 대시  |  2P: 1 공격 · 2 방어 · 3 특수 · 4 대시':(scene==='battle'&&F[0]?.i===9?'J 공격 · K 방어 · Shift 대시 · L 특수 (허영재 석주 준비 후 놓으면 돌도끼 투척)':(scene==='battle'&&F[0]?.i===11?'J 공격 · K 방어 · Shift 대시 · L 특수 (문태영: 설계 구역에 구조물 조립 · 이재유: 특수 버튼을 누르고 있으면 음속 회전, 놓으면 일격)':'J 공격 · K 방어 · Shift 대시 · L 특수 (송시율은 L 누른 채 방향키로 조준 · 조영신은 L을 누르는 동안 시간 역행)')));
+ const hintText=cwFishingHints[scene]||(scene==='battle'&&gameMode==='twoPlayer'?'1P: J 공격 · K 방어 · L 특수 · Shift 대시  |  2P: 1 공격 · 2 방어 · 3 특수 · 4 대시':(scene==='battle'&&F[0]?.i===9?'J 공격 · K 방어 · Shift 대시 · L 특수 (허영재 석주 준비 후 놓으면 돌도끼 투척)':(scene==='battle'&&F[0]?.i===11?'J 공격 · K 방어 · Shift 대시 · L 특수 (문태영: 설계 구역에 구조물 조립 · 이재유: 특수 버튼을 누르고 있으면 음속 회전, 놓으면 일격)':(scene==='battle'&&F[0]?.i===0?'J 공격 · K 방어 · Shift 대시 · L 특수 (위로 드래그: DNA 낙하 · 아래로 드래그: DNA 폭탄)':'J 공격 · K 방어 · Shift 대시 · L 특수 (송시율은 L 누른 채 방향키로 조준 · 조영신은 L을 누르는 동안 시간 역행)'))));
  const hintDisplay='';
  if(hintText!==cwLastHintText){cwHintElement.textContent=hintText;cwLastHintText=hintText;}
  if(hintDisplay!==cwLastHintDisplay){cwHintElement.style.display=hintDisplay;cwLastHintDisplay=hintDisplay;}
