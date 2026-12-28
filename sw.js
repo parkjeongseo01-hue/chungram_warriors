@@ -1,5 +1,5 @@
 /* 청람 워리어즈 PWA service worker. Cache version must change for every published update. */
-const CACHE_VERSION = 'cw-pwa-v235-neon-icons-lobby-1';
+const CACHE_VERSION = 'cw-pwa-v235-1-max-character-ranking';
 const CACHE_PREFIX = 'cw-pwa-';
 const APP_SHELL = [
   './',
