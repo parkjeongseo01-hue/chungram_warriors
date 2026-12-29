@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>청람 워리어즈 v239</title>
+<title>청람 워리어즈 v245</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#0b1b25 0%,#060b12 52%,#020509 100%);color:white;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1100px);padding:8px;position:relative}#startupRecovery{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(8,16,25,.97);color:#f3f7fb;text-align:center;font-family:system-ui}#startupRecovery[hidden]{display:none!important}#startupRecovery .recovery-card{width:min(92vw,520px);padding:28px;border:1px solid #66829a;border-radius:18px;background:linear-gradient(155deg,#1b3043,#0d1722);box-shadow:0 18px 55px #0009}#startupRecovery h2{margin:0 0 12px;font-size:24px}#startupRecovery p{margin:0 0 18px;color:#c4d1dc;line-height:1.6;font-size:14px}#startupRecovery .recovery-error{font-size:11px;color:#e7b7a5;overflow-wrap:anywhere;margin-bottom:18px}#startupRecovery button{width:auto;min-width:150px;height:46px;min-height:46px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;background:#315a78;border:1px solid #8ebbd7;box-shadow:0 3px 0 #080e15}#saveBackupInput{display:none!important}canvas{display:block;width:100%;aspect-ratio:16/9;background:#070d15;border:2px solid #21434d;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -476,7 +476,7 @@ button:disabled{opacity:.58;filter:grayscale(.65)}
 <script>
 (()=>{
 const c=document.querySelector('#c'),W=960,H=540;
-const APP_VERSION='v239';
+const APP_VERSION='v245';
 // Use the standard 2D context on Android; desynchronized can hurt stability on some tablet GPU/browser paths.
 let g=c.getContext('2d');
 const startupLoading=document.getElementById('startupLoading');
@@ -573,10 +573,10 @@ document.addEventListener('wheel',ev=>{
  }
 },{passive:false,capture:true});
 
-const arena={x:480,y:292,rx:400,ry:205},names=['박정서','문진우','최마래','정주환','김민성','이승용','최중호','송시율','조영신','허영재','박찬우','문태영','이재유','김현서'],colors=['#38bd73','#438df0','#ffd52a','#f47b35','#858b95','#a66bea','#292d35','#f1f3f7','#ff35c9','#D8C39A','#E60026','#003153','#00D5C4','#A67C52'];
+const arena={x:480,y:292,rx:400,ry:205},names=['박정서','문진우','최마래','정주환','김민성','이승용','최중호','송시율','조영신','허영재','박찬우','문태영','이재유','김현서','안지민','양시후'],colors=['#38bd73','#438df0','#ffd52a','#f47b35','#858b95','#a66bea','#292d35','#f1f3f7','#ff35c9','#D8C39A','#E60026','#003153','#00D5C4','#A67C52','#A58A3C','#087B45'];
 // 캐릭터별 기본 능력치
 // 송시율은 정밀 조준형, 조영신은 시간 역행형 전투를 사용한다.
-const stats=[{hp:125,atk:86,def:90,spd:70},{hp:100,atk:80,def:65,spd:90},{hp:110,atk:78,def:65,spd:104},{hp:125,atk:94,def:88,spd:48},{hp:132,atk:108,def:84,spd:84},{hp:130,atk:82,def:85,spd:45},{hp:112,atk:128,def:42,spd:78},{hp:112,atk:88,def:72,spd:78},{hp:118,atk:84,def:78,spd:82},{hp:118,atk:86,def:78,spd:80},{hp:110,atk:78,def:72,spd:76},{hp:124,atk:92,def:94,spd:76},{hp:104,atk:102,def:58,spd:108},{hp:116,atk:84,def:76,spd:82}];
+const stats=[{hp:125,atk:86,def:90,spd:70},{hp:100,atk:80,def:65,spd:90},{hp:110,atk:78,def:65,spd:104},{hp:125,atk:94,def:88,spd:48},{hp:132,atk:108,def:84,spd:84},{hp:130,atk:82,def:85,spd:45},{hp:112,atk:128,def:42,spd:78},{hp:112,atk:88,def:72,spd:78},{hp:118,atk:84,def:78,spd:82},{hp:118,atk:86,def:78,spd:80},{hp:110,atk:78,def:72,spd:76},{hp:124,atk:92,def:94,spd:76},{hp:104,atk:102,def:58,spd:108},{hp:116,atk:84,def:76,spd:82},{hp:142,atk:83,def:104,spd:59},{hp:108,atk:80,def:70,spd:94}];
 const attackStatText=i=>String(stats[i]?.atk??0);
 let scene='title',chosen=0,selectedOpponent=null,aiDifficulty='hard',F=[],last=0,vsTime=0,result='',effects=[],shake=0,hitStop=0,screenFlash=0;
 let healingItem=null,healingItemRespawn=0;
@@ -588,23 +588,44 @@ let onlinePeer=null,onlineConn=null,onlineRole=null,onlineCode='',onlineChosen=n
 let onlineRemoteTargets=[null,null];
 let simulationSpeed=1;
 let simulationSpeedOpen=false;
-const majors=['생명교육','생명공학','약학','경제','컴퓨터공학','화학공학','경영','정치외교학과','물리학','사학과','간호학','건축학','기계공학','화학공학'];
-const weaponNames=['DNA 연구봉','유전자 편집 링 장치','캡슐 배턴','성장 전략 케이스','전투용 해킹 컴퓨터','삼각 플라스크','만년필','백은 레이피어','크로노스틱','고대 석제 전투 도끼','피가 담긴 주사기','ARCHITECT CORE','TWIN EDGE','촉매 반응 발사기'];
+const majors=['생명교육','생명공학','약학','경제','컴퓨터공학','화학공학','경영','정치외교학과','물리학','사학과','간호학','건축학','기계공학','화학공학','생명공학','생명공학'];
+const weaponNames=['DNA 연구봉','유전자 편집 링 장치','아드레날린 캡슐 배턴','성장 전략 케이스','전투용 해킹 컴퓨터','삼각 플라스크','만년필','백은 레이피어','크로노스틱','고대 석제 전투 도끼','피가 담긴 주사기','ARCHITECT CORE','TWIN EDGE','촉매 반응 발사기','지질 공명 건틀릿','독성 발톱 장갑'];
 const characterLore=[
- '생명교육 전공을 바탕으로 DNA 구조와 세포 수준의 생명 현상을 응용하는 전투원. 기존 DNA 낙하와 신규 DNA 폭탄을 상황에 따라 구분해 사용한다.',
- '생명과학 지식을 실제 기술로 구현하는 공학형 전투원. 유전자 편집 에너지로 정밀한 특수 공격을 펼친다.',
- '약물과 생체 반응을 연상시키는 빠른 기동형 전투원. 아드레날린 대시 후 연속 공격을 이어 간다.',
- '경제적 자원 배분과 시장 전략을 상징하는 중량형 전투원. 에너지를 충전해 강력한 빔을 발사한다.',
- '상대의 전투 시스템을 분석하고 해킹하는 지능형 전투원. 3초 해킹에 성공하면 해킹 충격으로 소량의 피해를 주고, 상대의 방어 기능을 3.2초간 차단한다.',
- '화학 반응과 시약을 다루는 묵직한 화학공학 전투원. 삼각 플라스크를 휘두르고, 빨간 회복 포션과 보라색 피해 포션 중 하나를 무작위로 사용한다.',
- '공격에 집중한 경영학 전투원. 검은 정장과 만년필을 사용하며, 가장 먼 경기장 가장자리로 순간 이동해 지폐를 장전하고 연속 발사한다.',
- '정교한 조작과 거리 감각으로 전투의 흐름을 만드는 컨트롤형 전투원. 백은 레이피어를 사용하며, 방향을 직접 조준해 길고 좁은 직사각형 범위에 정밀하게 찌른다.',
- '물리학의 회전 운동과 시간 개념을 다루는 시간 조작형 전투원. 핑크 마젠타 자이로스코프 지팡이 크로노스틱을 사용하며, 특수 공격 버튼을 누르는 동안 전투 전체를 과거 시점으로 되돌린다.',
- '고대 석제 전투 도끼를 사용하는 사학과 전투원. 특수 공격을 누르고 있으면 뒤쪽에서 고대 석주가 솟아나 상대를 향해 돌진하며, 석주가 부서진 뒤 버튼을 놓으면 거대한 돌도끼를 회전 투척한다.',
- '피가 담긴 주사기를 전용 무기로 사용하는 강화형 전투원. 도핑을 발동하면 신체 능력이 12초 동안 강화되어 공격력과 이동 속도, 최대 체력이 30% 증가하고 몸집이 커진다.',
- '건축 설계와 공간 제어를 활용하는 중량형 전략 전투원. 다중 회전 코어를 탑재한 ARCHITECT CORE로 전장을 설계하고, 네 개의 구조 기둥과 연결 프레임을 조립해 광역 타격을 완성.',
- '정밀 기계공학을 바탕으로 고속 기동과 접이식 쌍날 기계 블레이드를 다루는 속도형 전투원. 《음속의 소닉》으로 상대 주변을 순간 이동하듯 맴돈 뒤 결정적인 일격을 가한다.',
- '화학공학 기반의 소형 촉매 반응 발사기를 사용하는 전투원. 4초 동안 압축 골드 에너지 구체를 연타 발사하며, 명중한 구체마다 1의 피해와 약한 넉백을 준다.'];
+ 'DNA 낙하와 DNA 폭탄을 운용하는 생명교육 연구 전사. 유전 정보의 힘으로 전장의 넓은 범위를 제어한다.',
+ '유전자 편집 링 장치로 분자 에너지를 다루는 정밀 기술 전사. 모은 에너지를 단일 대상에게 집중한다.',
+ '아드레날린 캡슐 배턴을 사용하는 돌격 전사. 빠른 접근과 연속 근접 타격으로 상대를 압박한다.',
+ '시장 분석과 자원 배분을 전투 전략으로 바꾸는 지휘관. 충전한 성장 에너지를 직선 파동으로 방출한다.',
+ '전투 장치를 분석하는 사이버 전사. 해킹에 성공하면 상대의 방어 체계를 잠시 차단한다.',
+ '시약과 반응을 연구하는 화학 실험가. 포션을 던져 회복하거나 상대에게 피해를 준다.',
+ '자금 운용을 전투 기술로 구현한 전략가. 경기장을 가로질러 이동하며 다양한 지폐를 연속 발사한다.',
+ '백은 레이피어와 정밀 조준에 특화된 검객. 준비 동작 뒤 길고 좁은 범위를 찌른다.',
+ '시간 기록 장치를 다루는 시간술사. 전투의 흐름을 되감아 직전 상황을 다시 만든다.',
+ '고대 석주와 회전 돌도끼를 사용하는 유적 수호자. 밀어내기와 투척을 연계한다.',
+ '생체 강화제를 사용하는 돌파형 전사. 일정 시간 신체 능력을 끌어올려 전투를 이어간다.',
+ '전장의 구조를 설계하는 건축 전사. 네 개의 기둥과 연결 프레임으로 공격 구역을 만든다.',
+ '쌍날 블레이드와 고속 선회에 특화된 기동 전사. 상대 주위를 돌다가 빈틈을 노려 마무리한다.',
+ '촉매 반응을 압축 에너지로 전환하는 화학공학 전사. 작은 에너지 구체를 연속 발사한다.',
+ '지질 공명 건틀릿을 착용한 중량 전사. 서로 다른 두 지진파로 상대의 균형을 무너뜨린다.',
+ '독성 생체 반응을 다루는 근접 전사. 약한 발톱 독으로 압박하고 특수기로 독성 구역을 만든다.'
+];
+const characterSkillDescriptions=[
+ '특수 조작을 위로 하면 DNA 낙하를 3초 충전한다. 아래 조작은 접근 후 놓으면 1초 뒤 DNA 폭탄을 폭발시킨다.',
+ '유전자 편집 에너지를 모아 정밀한 분자 충격을 가한다. 상대의 방어 상태와 타이밍을 살펴 사용한다.',
+ '아드레날린 러시로 상대에게 돌진한 뒤 세 차례 근접 타격을 연결한다.',
+ '성장 에너지를 3초 충전한 뒤 직선형 캐피털 웨이브를 방출한다.',
+ '상대의 시스템을 3초간 해킹한다. 성공하면 방어 기능이 3.2초 동안 차단된다.',
+ '포션을 투척한다. 회복 포션과 공격 포션 중 하나가 무작위로 선택된다.',
+ '지폐를 3초간 장전한 뒤 최대 네 장을 연속 발사한다. 액면이 높을수록 피해가 커진다.',
+ '1초간 자세를 준비한 뒤 조준한 직사각형 범위를 레이피어로 찌른다.',
+ '특수 버튼을 누르는 동안 전투의 이전 상태를 되감는다. 버튼을 놓으면 전투가 재개된다.',
+ '고대 석주를 솟게 해 상대를 밀어낸다. 버튼을 놓으면 회전하는 돌도끼를 던진다.',
+ '도핑을 발동하면 12초 동안 공격력과 이동 속도, 최대 체력이 30% 증가한다.',
+ '네 개의 구조 기둥과 연결 프레임으로 설계 구역을 만든 뒤 범위 공격을 가한다.',
+ '최대 4초 동안 상대 주변을 선회한다. 공개 구간에 맞춰 마지막 일격을 가한다.',
+ '4초 동안 압축 에너지 구체를 연속 발사한다. 각각의 구체는 낮은 피해로 상대를 압박한다.',
+ '지면을 두 번 강타해 두 지진파를 보낸다. 충격파는 방어할 수 없고 파괴파는 방어할 수 있다.',
+ '기본 공격은 짧은 사거리의 약한 근접 발톱 타격이며 명중하면 독 피해가 이어진다. 특수 공격은 독성 캡슐로 지정 위치에 독성 구역을 만든다.'
+];
 const banknoteTypes=[
  {value:50000,label:'',stamp:'',damage:27,color:'#f4d34f',dark:'#9c7620',light:'#fff0a3'},
  {value:10000,label:'',stamp:'',damage:19,color:'#42bd79',dark:'#176a45',light:'#b8f2ce'},
@@ -631,7 +652,7 @@ function drawBanknote(x,y,value,scale=1,angle=0,alpha=1){
 }
 const selectionScrollMax=()=>Math.max(0,(Math.ceil(names.length/3)-1)*120-244);
 const rosterScrollMax=()=>Math.max(0,(Math.ceil(names.length/3)-1)*118-269);
-const codexScrollMax=()=>Math.max(0,100*(Math.ceil(names.length/2)-1)-218);
+const codexScrollMax=()=>Math.max(0,145*(Math.ceil(names.length/2)-1)-178);
 const opponentSelectScrollMax=()=>Math.max(0,187+(Math.ceil((names.length-1)/3)-1)*126+51-485);
 
 const titleScrollMax=()=>Math.max(0,350+(names.length-1)*55-622);
@@ -1319,7 +1340,7 @@ let cwLeaderboardRows=[],cwLeaderboardStatus='랭킹 서버에 연결하지 않�
 const cwaPanel=document.getElementById('cwAccountPanel'),cwaForm=document.getElementById('cwaForm'),cwaTitle=document.getElementById('cwaTitle'),cwaDesc=document.getElementById('cwaDesc'),cwaSetup=document.getElementById('cwaSetup'),cwaNickname=document.getElementById('cwaNickname'),cwaNicknameLabel=document.getElementById('cwaNicknameLabel'),cwaEmail=document.getElementById('cwaEmail'),cwaPassword=document.getElementById('cwaPassword'),cwaConfirm=document.getElementById('cwaConfirm'),cwaConfirmLabel=document.getElementById('cwaConfirmLabel'),cwaSubmit=document.getElementById('cwaSubmit'),cwaModeSwitch=document.getElementById('cwaModeSwitch'),cwaStatus=document.getElementById('cwaStatus');
 function cwHasBackendConfig(){const cfg=window.CW_SUPABASE_CONFIG||{};return !!(cfg.url&&cfg.publishableKey&&!String(cfg.url).includes('YOUR_PROJECT')&&!String(cfg.publishableKey).includes('YOUR_SUPABASE'))&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(cfg.url));}
 function cwEnsureSupabaseSdk(){if(window.supabase&&typeof window.supabase.createClient==='function')return Promise.resolve();if(cwSdkPromise)return cwSdkPromise;cwSdkPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=()=>resolve();script.onerror=()=>{cwSdkPromise=null;script.remove();reject(new Error('Supabase SDK 다운로드에 실패했습니다. 인터넷 연결을 확인해 주세요.'));};document.head.appendChild(script);});return cwSdkPromise;}
-function cwFriendlyError(err){const msg=String(err?.message||err?.error_description||err||'알 수 없는 오류');if(/top_character_trophies|top_character_index/i.test(msg))return '최고 캐릭터 랭킹 데이터베이스 업데이트가 필요합니다. Supabase SQL Editor에서 supabase/v235_1_max_character_ranking.sql을 실행해 주세요.';if(/permission denied for (table|view)|42501|cw_public_profiles/i.test(msg))return '온라인 랭킹 권한 설정이 필요합니다. Supabase SQL Editor에서 leaderboard_permissions_fix.sql을 먼저 실행해 주세요.';if(/trophy change exceeds/i.test(msg))return '경기 수에 비해 트로피 변화가 너무 큽니다. 기록을 다시 불러온 뒤 시도해 주세요.';if(/stale competitive statistics/i.test(msg))return '다른 기기에 더 최신 기록이 있습니다. 다시 로그인해 최신 기록을 불러와 주세요.';if(/invalid character roster|invalid character record/i.test(msg))return '게임 버전의 캐릭터 기록 형식이 서버와 다릅니다.';if(/email verification required/i.test(msg))return '이메일 인증을 완료한 뒤 다시 시도해 주세요.';if(/duplicate key|unique constraint|cw_profiles_nickname/i.test(msg))return '이미 사용 중인 닉네임입니다. 다른 닉네임을 선택해 주세요.';if(/invalid login credentials/i.test(msg))return '이메일 또는 비밀번호를 확인해 주세요.';if(/email not confirmed/i.test(msg))return '이메일 인증을 먼저 완료해 주세요.';if(/password should be at least|Password should be/i.test(msg))return '비밀번호는 8자 이상으로 설정해 주세요.';if(/network|fetch/i.test(msg))return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';return msg.slice(0,220);}
+function cwFriendlyError(err){const msg=String(err?.message||err?.error_description||err||'알 수 없는 오류');if(/top_character_trophies|top_character_index/i.test(msg))return '최고 캐릭터 랭킹 데이터베이스 업데이트가 필요합니다. Supabase SQL Editor에서 supabase/v240_roster_16.sql을 실행해 주세요.';if(/permission denied for (table|view)|42501|cw_public_profiles/i.test(msg))return '온라인 랭킹 권한 설정이 필요합니다. Supabase SQL Editor에서 leaderboard_permissions_fix.sql을 먼저 실행해 주세요.';if(/trophy change exceeds/i.test(msg))return '경기 수에 비해 트로피 변화가 너무 큽니다. 기록을 다시 불러온 뒤 시도해 주세요.';if(/stale competitive statistics/i.test(msg))return '다른 기기에 더 최신 기록이 있습니다. 다시 로그인해 최신 기록을 불러와 주세요.';if(/invalid character roster|invalid character record/i.test(msg))return '게임 버전의 캐릭터 기록 형식이 서버와 다릅니다.';if(/email verification required/i.test(msg))return '이메일 인증을 완료한 뒤 다시 시도해 주세요.';if(/duplicate key|unique constraint|cw_profiles_nickname/i.test(msg))return '이미 사용 중인 닉네임입니다. 다른 닉네임을 선택해 주세요.';if(/invalid login credentials/i.test(msg))return '이메일 또는 비밀번호를 확인해 주세요.';if(/email not confirmed/i.test(msg))return '이메일 인증을 먼저 완료해 주세요.';if(/password should be at least|Password should be/i.test(msg))return '비밀번호는 8자 이상으로 설정해 주세요.';if(/network|fetch/i.test(msg))return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';return msg.slice(0,220);}
 function cwSetAccountStatus(message,isError=false){if(!cwaStatus)return;cwaStatus.textContent=message;cwaStatus.classList.toggle('error',!!isError);}
 function cwSetAuthMode(mode){
  cwAuthMode=mode==='signup'?'signup':'signin';
@@ -1369,7 +1390,7 @@ function cwReadAccountSnapshots(){try{const value=JSON.parse(localStorage.getIte
 function cwStoreAccountSnapshot(tag,rows,bestTrophies=0,syncedRows=null){if(!cwIsCloudPlayerTag(tag))return false;const normalized=cwNormalizeCloudRows(rows);if(!normalized)return false;try{const all=cwReadAccountSnapshots(),previous=all[tag]||{};const baseline=cwNormalizeCloudRows(syncedRows)||cwNormalizeCloudRows(previous.syncedRows);all[tag]={rows:normalized,syncedRows:baseline,bestTrophies:Math.max(Number(bestTrophies)||0,normalized.reduce((n,r)=>n+r.trophies,0)),savedAt:new Date().toISOString()};const entries=Object.entries(all).sort((a,b)=>String(b[1]?.savedAt||'').localeCompare(String(a[1]?.savedAt||''))).slice(0,8);localStorage.setItem(CW_ACCOUNT_SNAPSHOTS_KEY,JSON.stringify(Object.fromEntries(entries)));return true;}catch(_){return false;}}
 function cwGetAccountSnapshot(tag){if(!cwIsCloudPlayerTag(tag))return null;const item=cwReadAccountSnapshots()[tag];const rows=cwNormalizeCloudRows(item?.rows);return rows?{rows,syncedRows:cwNormalizeCloudRows(item?.syncedRows),bestTrophies:Math.max(Number(item.bestTrophies)||0,rows.reduce((n,r)=>n+r.trophies,0))}:null;}
 function cwNormalizeCloudRows(rows){
- if(!Array.isArray(rows)||rows.length!==names.length)return null;
+ if(!Array.isArray(rows)||(rows.length!==names.length&&rows.length!==14))return null;
  const next=[];
  for(const row of rows){
   if(!row||typeof row!=='object')return null;
@@ -1378,6 +1399,7 @@ function cwNormalizeCloudRows(rows){
   if(values.trophies>99999||values.bestTrophies>99999||values.bestTrophies<values.trophies||values.matches>1000000||values.wins+values.losses!==values.matches)return null;
   next.push(values);
  }
+ while(next.length<names.length)next.push({trophies:0,bestTrophies:0,wins:0,losses:0,matches:0});
  return next;
 }
 function cwApplyCloudSnapshot(rows){
@@ -1647,8 +1669,10 @@ function beginRankedMatch(index=chosen){
  chosen=Math.max(0,Math.min(names.length-1,Math.floor(Number(index)||0)));
  gameMode='ranked';aiDifficulty=rankedDifficultyFor(chosen);simulationSpeed=1;simulationSpeedOpen=false;
  const recent=economy.competitive.history.filter(m=>m.characterIndex===chosen).slice(0,2).map(m=>m.opponentIndex);
- let candidates=names.map((_,i)=>i).filter(i=>i!==chosen&&!recent.includes(i));
- if(!candidates.length)candidates=names.map((_,i)=>i).filter(i=>i!==chosen);
+ // 미러전 허용: 선택한 전사 자신도 상대 후보에 남겨 동일 캐릭터 대결이 가능하다.
+ // 최근 상대 기록은 다른 전사의 출현 비중만 조정하며, 미러전을 절대 제외하지 않는다.
+ let candidates=names.map((_,i)=>i).filter(i=>i===chosen||!recent.includes(i));
+ if(!candidates.length)candidates=names.map((_,i)=>i);
  const other=candidates[Math.floor(Math.random()*candidates.length)];
  effects=[];projectiles=[];shake=0;hitStop=0;screenFlash=0;resetHealingItem();
  lastOpponent=other;selectedOpponent=other;
@@ -3118,9 +3142,10 @@ function attack(a,b,type){
      }
    }else{
      const instantKO=!!a.oneHitKO&&!special;
-     const siyulBasicAttackScale=(!special&&a.i===7)?0.85:1; // 송시율 일반 공격 피해량 15% 감소
+     const siyulBasicAttackScale=(!special&&a.i===7)?0.85:((!special&&a.i===15)?0.60:1); // 양시후는 근접 기본 피해를 낮추고 약한 독 지속 피해에 비중
      const dmg=b.isSummon?Math.max(1,Math.ceil((b.max||b.hp)/2)):(instantKO?Math.max(1,b.hp):Math.max(4,Math.round(a.atk*(special?.37:.23)*(1-b.def/270)*siyulBasicAttackScale)));
      recordCombatDamage(a.isSummon?F[a.ownerIndex]:a,b,dmg);b.hp=Math.max(0,b.hp-dmg);playSfx('damage',b.i);b.damage=(instantKO&&!b.isSummon)?'ONE HIT!':'-'+dmg;b.damageT=.9;
+     if(!special&&a.i===15&&!b.isSummon){b.cwPoison={time:2.65,tick:.32,interval:.86,damage:2,ownerIndex:F.indexOf(a)};effects.push({x:b.x,y:b.y-22,toxinMark:1,life:.55,max:.55,size:22,color:'#A7EF64'});}
      const power=instantKO?155:(special?225:155)*(a.atk/80);
      const summonImpactScale=b.isSummon?.34:1;b.nx=Math.cos(ang)*power*summonImpactScale;b.ny=Math.sin(ang)*power*summonImpactScale;b.knock=b.isSummon?.16:(special?.43:.32);
      b.flash=.18;
@@ -3449,15 +3474,15 @@ function dnaBombStrike(a,b){
  a.attackKind='special';a.attackAnim=.54;a.flash=.78;
  // One continuous, fast bomb event replaces the older stack of competing rings.
  playSfx('special',0);boom(1.18);
- effects.push({x,y,dnaBomb:1,life:.86,max:.86,size:194});
- effects.push({x,y,dnaBombFlash:1,life:.14,max:.14,size:168});
- // A restrained number of high-speed nucleotide fragments keeps the blast smooth on mobile.
- for(let k=0;k<34;k++){
-   const ang=k*Math.PI*2/34+rand(-.035,.035),speed=rand(155,335),offset=rand(8,34);
+ effects.push({x,y,dnaBomb:1,life:1.42,max:1.42,size:186});
+ effects.push({x,y,dnaBombFlash:1,life:.26,max:.26,size:158});
+ // A lighter shard load keeps the DNA blast continuous on tablets and phones.
+ for(let k=0;k<16;k++){
+   const ang=k*Math.PI*2/16+rand(-.025,.025),speed=rand(118,255),offset=rand(7,27);
    effects.push({x:x+Math.cos(ang)*offset,y:y+Math.sin(ang)*offset,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,
-     life:rand(.36,.72),max:.72,color:['#baffd2','#9df8ff','#f2fff7','#5de7c2'][k%4],size:rand(3.2,6.5),dnaShard:1,rotation:ang,spin:rand(-8,8)});
+     life:rand(.82,1.18),max:1.18,color:['#baffd2','#9df8ff','#f2fff7','#5de7c2'][k%4],size:rand(3,5.4),dnaShard:1,rotation:ang,spin:rand(-5,5)});
  }
- addBurst(x,y,'#a5ffd0',18,205);
+ addBurst(x,y,'#a5ffd0',10,170);
  if(b&&!b.fallen&&Math.hypot(b.x-x,b.y-y)<=radius+b.r){
    if(b.guard>0){
      recordCombatBlock(b);b.guard=0;b.damage='BLOCK!';b.damageT=.86;playSfx('shieldBreak',b.i);
@@ -3466,19 +3491,19 @@ function dnaBombStrike(a,b){
      effects.push({x:b.x,y:b.y,ring:1,life:.42,max:.42,color:'#dffff0',size:92});
      shake=Math.max(shake,8);hitStop=Math.max(hitStop,.045);
    }else{
-     const damage=Math.max(6,Math.round(a.atk*.34*(1-b.def/270)));
+     const damage=Math.max(6,Math.round(a.atk*.28*(1-b.def/270)));
      recordCombatDamage(a,b,damage);b.hp=Math.max(0,b.hp-damage);b.damage='-'+damage;b.damageT=1.05;b.flash=.28;
      const dx=b.x-x,dy=b.y-y,angle=Math.hypot(dx,dy)>.001?Math.atan2(dy,dx):(a.facing||0);
      b.nx=Math.cos(angle)*470;b.ny=Math.sin(angle)*470;b.knock=.62;
-     playSfx('damage',b.i);addBurst(b.x,b.y,'#9dffd0',26,310);
+     playSfx('damage',b.i);addBurst(b.x,b.y,'#9dffd0',16,250);
      effects.push({x:b.x,y:b.y,ring:1,life:.52,max:.52,color:'#8dffc1',size:112});
      if(b.hp<=0)b.fallen=true;
-     shake=Math.max(shake,15);hitStop=Math.max(hitStop,.055);
+     shake=Math.max(shake,8);hitStop=Math.max(hitStop,.018);
    }
  }else{
    effects.push({x,y,ring:1,life:.30,max:.30,color:'#caffeb',size:88});
  }
- shake=Math.max(shake,14);hitStop=Math.max(hitStop,.055);screenFlash=Math.max(screenFlash,.15);
+ shake=Math.max(shake,7);hitStop=Math.max(hitStop,.018);screenFlash=Math.max(screenFlash,.075);
  return true;
 }
 
@@ -3618,6 +3643,7 @@ function cancelCapitalCharge(a){
 }
 function updateProjectiles(dt){
  for(const p of projectiles){
+   if(p.cwToxinShot)continue;
    if(p.life<=0)continue;
    if(p.chemOrb&&p.willHit&&p.target&&!p.target.fallen){
      const current=Math.atan2(p.dy,p.dx),desired=angleTo(p,p.target);
@@ -4595,6 +4621,14 @@ function hardcoreAbilityOpportunity(f,e,d,normalReach,specialReach,profile){
    valid=d<=620;
    bonus=(recovering?24:0)+(defenseSpent?24:0)+(guarding?8:0)+(d>150?12:0)+(enemyOffBalance?10:0);
    break;
+  case 14: // 안지민: long-range ground waves punish committed or recovering opponents.
+   valid=cwShouldAiEarthquake(f,e,d);
+   bonus=(recovering?34:0)+(defenseSpent?20:0)+(enemyOffBalance?18:0)+(d>180?16:0)+(guarding?12:0)-(closeThreat?7:0);
+   break;
+  case 15: // 양시후: place poison fields where a moving or recovering opponent is likely to remain.
+   valid=cwShouldAiDropToxin(f,e,d);
+   bonus=(recovering?30:0)+(defenseSpent?18:0)+(d>180?18:0)+(opponentPredictable?14:0)-(closeThreat?10:0);
+   break;
   default:
    valid=false;
  }
@@ -4677,6 +4711,8 @@ function chooseHardcoreAction(f,e,d,normalReach,specialReach,profile){
      if(f.i===11)specialScore+=(enemyRecovering?18:0)+(enemyDefenseUnavailable?12:0)+(d>150?8:0);
      if(f.i===12)specialScore+=(enemyRecovering?28:0)+(enemyDefenseUnavailable?22:0)+(d<205?18:-12)+(e.cdD>0?12:0)-(enemyGuarding?30:0);
      if(f.i===13)specialScore+=(enemyRecovering?14:0)+(enemyDefenseUnavailable?20:0)+(d>160?8:0);
+     if(f.i===14)specialScore+=(enemyRecovering?18:0)+(enemyDefenseUnavailable?12:0)+(d>180?12:0);
+     if(f.i===15)specialScore+=(enemyRecovering?20:0)+(enemyDefenseUnavailable?18:0)+(d>200?14:0);
      if(f.i===1)specialScore+=(enemyRecovering?16:0)+(e.cdD>0?12:0);
      if(f.i===7&&enemyGuarding)specialScore=-Infinity;
    }
@@ -4951,7 +4987,7 @@ function updateOne(f,e,dt){
    const attackDistance=normalReach-5;
    const chaseScale=level==='easy'?.68:(level==='normal'?.88:1.12);
    const strafeScale=level==='easy'?.18:(level==='normal'?.28:.38);
-   const specialChance=f.i===13?(level==='easy'?.20:(level==='normal'?.42:(level==='hard'?.60:(level==='hardcore'?.76:(level==='extreme'?.82:.86)))))
+   const specialChance=(f.i===14||f.i===15)?(level==='easy'?.24:(level==='normal'?.40:(level==='hard'?.58:(level==='hardcore'?.78:(level==='extreme'?.84:.88))))):f.i===13?(level==='easy'?.20:(level==='normal'?.42:(level==='hard'?.60:(level==='hardcore'?.76:(level==='extreme'?.82:.86)))))
      :f.i===7
      ?(level==='easy'?.30:(level==='normal'?.60:(hardcore?.88:.82)))
      :f.i===12?(level==='easy'?.24:(level==='normal'?.48:(hardcore?.88:.78)))
@@ -5024,7 +5060,9 @@ function updateOne(f,e,dt){
          const plan=chooseHardcoreAction(f,e,d,normalReach,specialReach,hcProfile);
          f.hcPlan=plan;f.hcLastDecision=plan;f.hcDecisionAt=0;
          if(plan==='special'){
-           if(f.i===0&&shouldUseDnaBombAI(f,e,d)){startDnaBombAI(f,e);}
+           if(f.i===14){f.aiType='special';f.aiState='warning';f.aiTimer=.48;f.warning=noTelegraph?0:f.aiTimer;}
+           else if(f.i===15){f.aiType='special';f.aiState='warning';f.aiTimer=.40;f.warning=noTelegraph?0:f.aiTimer;}
+           else if(f.i===0&&shouldUseDnaBombAI(f,e,d)){startDnaBombAI(f,e);}
            else if(f.i===13){startChemicalBurst(f,e,true);}
            else if(f.i===11){startArchitectSpecial(f,e,true);}
            else if((f.characterId??f.i)===12){if(!startSonicRush(f,e,true)){f.aiState='idle';f.aiType='attack';f.warning=0;f.aiTimer=.22;}}
@@ -5044,8 +5082,10 @@ function updateOne(f,e,dt){
          }
        }else{
          const inNormal=d<=normalReach+16;
-         const inSpecial=f.i===13?d<=620:((f.characterId??f.i)===12?d<=290:(f.i===11?d<=360:(f.i===10?(f.dopingTimer||0)<=0:(f.i===6?d<=850:(f.i===7?(d>=58&&d<=168&&e.guard<=0):(f.i===9?d<=390:d<=specialReach+18))))));
-         if(f.i===0&&f.cdS<=0&&shouldUseDnaBombAI(f,e,d)&&Math.random()<specialChance){startDnaBombAI(f,e);}
+         const inSpecial=f.i===14?d<=545:(f.i===15?d<=520:(f.i===13?d<=620:((f.characterId??f.i)===12?d<=290:(f.i===11?d<=360:(f.i===10?(f.dopingTimer||0)<=0:(f.i===6?d<=850:(f.i===7?(d>=58&&d<=168&&e.guard<=0):(f.i===9?d<=390:d<=specialReach+18))))))));
+         if(f.i===14&&f.cdS<=0&&inSpecial&&Math.random()<specialChance&&cwShouldAiEarthquake(f,e,d)){f.aiType='special';f.aiState='warning';f.aiTimer=.48;f.warning=noTelegraph?0:f.aiTimer;}
+         else if(f.i===15&&f.cdS<=0&&inSpecial&&Math.random()<specialChance&&cwShouldAiDropToxin(f,e,d)){f.aiType='special';f.aiState='warning';f.aiTimer=.40;f.warning=noTelegraph?0:f.aiTimer;}
+         else if(f.i===0&&f.cdS<=0&&shouldUseDnaBombAI(f,e,d)&&Math.random()<specialChance){startDnaBombAI(f,e);}
          else if(f.i===13&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){startChemicalBurst(f,e,true);}
          else if(f.i===11&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){startArchitectSpecial(f,e,true);}
          else if((f.characterId??f.i)===12&&f.cdS<=0&&inSpecial&&Math.random()<specialChance){if(!startSonicRush(f,e,true)){f.aiState='idle';f.aiType='attack';f.warning=0;f.aiTimer=.22;}}
@@ -5964,13 +6004,7 @@ function drawF(f){if(f.fallen){
    g.restore();g.globalAlpha=1;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(0));
  }
 
- g.fillStyle=(f.i===6?'#171a20':f.i===7?'#f5f7fb':f.color);g.beginPath();g.arc(f.x,f.y,18,0,Math.PI*2);g.fill();g.strokeStyle=f.i===6?'#d9b75d':f.i===7?'#aebbd0':f.i===8?'#ffb4ec':f.i===9?'#f0dfbb':f.i===10?'#ff9aaa':f.i===11?'#a5f2f3':f.i===12?'#bafff8':f.i===13?'#E8C67A':'#e9f1f8';g.lineWidth=3;g.stroke();
- if(f.i===13){g.save();g.translate(f.x,f.y);g.strokeStyle='#FFEA70';g.lineWidth=1.5;g.shadowColor='#FFEA70';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,7);g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.stroke();for(let k=0;k<3;k++){const a=-Math.PI/2+k*Math.PI*2/3;g.beginPath();g.moveTo(Math.cos(a)*7,Math.sin(a)*7);g.lineTo(Math.cos(a)*12,Math.sin(a)*12);g.stroke();g.beginPath();g.arc(Math.cos(a)*13,Math.sin(a)*13,2,0,Math.PI*2);g.fillStyle='#FFEA70';g.fill();}g.restore();}
- if(f.i===7){g.strokeStyle='#c4cedf';g.lineWidth=2;g.beginPath();g.moveTo(f.x-8,f.y+4);g.lineTo(f.x+8,f.y+4);g.stroke();g.fillStyle='#dbe3f0';g.beginPath();g.moveTo(f.x,f.y-13);g.lineTo(f.x+4,f.y-6);g.lineTo(f.x,f.y+1);g.lineTo(f.x-4,f.y-6);g.closePath();g.fill();}
- if(f.i===6){g.fillStyle='#d9b75d';g.beginPath();g.moveTo(f.x-5,f.y-13);g.lineTo(f.x,f.y-4);g.lineTo(f.x+5,f.y-13);g.lineTo(f.x+2,f.y+10);g.lineTo(f.x-2,f.y+10);g.closePath();g.fill();}
- if(f.i===11){g.strokeStyle='#a5f2f3';g.lineWidth=1.7;g.beginPath();g.moveTo(f.x-7,f.y-5);g.lineTo(f.x+7,f.y-5);g.lineTo(f.x+7,f.y+5);g.lineTo(f.x-7,f.y+5);g.closePath();g.stroke();g.beginPath();g.moveTo(f.x-7,f.y);g.lineTo(f.x+7,f.y);g.moveTo(f.x,f.y-5);g.lineTo(f.x,f.y+5);g.stroke();}
- 
- g.fillStyle='#f5d7bd';g.beginPath();g.arc(f.x,f.y-23,11,0,Math.PI*2);g.fill();
+ cwDrawWarriorDesign(f);
  if(f.player)drawCosmeticHatAt(f.x,f.y-36,equippedCosmetic('hat'),.82);
  g.save();
  // Weapon direction is locked to the opponent's current bearing.
@@ -6011,14 +6045,18 @@ function drawF(f){if(f.fallen){
    g.fillStyle='#59e9f4';g.beginPath();g.arc(19,0,3.5,0,Math.PI*2);g.fill();
    g.strokeStyle='#66eefa';g.beginPath();g.moveTo(11,-11);g.lineTo(18,-15);g.lineTo(25,-11);g.stroke();
  }else if(f.i===2){
-   // Choi Ma-rae: pharmacy capsule baton with a split-color capsule head.
-   g.shadowColor='#62efad';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(weaponGlow?18:8));
-   g.strokeStyle='#d8ffe8';g.lineWidth=5;g.beginPath();g.moveTo(7,0);g.lineTo(29,0);g.stroke();
-   g.fillStyle='#f2fff8';g.strokeStyle='#3bd58d';g.lineWidth=2.5;
-   g.beginPath();g.roundRect(25,-7,20,14,7);g.fill();g.stroke();
-   g.save();g.beginPath();g.roundRect(25,-7,20,14,7);g.clip();
-   g.fillStyle='#42d99a';g.fillRect(25,-7,10,14);g.restore();
-   g.strokeStyle='#eafff3';g.lineWidth=1.5;g.beginPath();g.moveTo(35,-6);g.lineTo(35,6);g.stroke();
+   // Choi Ma-rae: a compact adrenal capsule tonfa. Gold alloy body and twin reagent pods
+   // make its silhouette clearly different from Park Jeong-seo's slim DNA stylus.
+   g.shadowColor='#ffd36a';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(weaponGlow?22:9));
+   const alloy=g.createLinearGradient(7,-9,49,9);alloy.addColorStop(0,'#fff0a2');alloy.addColorStop(.34,'#c28b2f');alloy.addColorStop(.72,'#694a20');alloy.addColorStop(1,'#f5d978');
+   g.fillStyle=alloy;g.strokeStyle='#ffe8a0';g.lineWidth=2;
+   g.beginPath();g.roundRect(9,-5.5,38,11,5);g.fill();g.stroke();
+   g.strokeStyle='#47331c';g.lineWidth=2.2;g.beginPath();g.moveTo(15,-5);g.lineTo(15,5);g.moveTo(40,-5);g.lineTo(40,5);g.stroke();
+   g.fillStyle='#e8f6dc';g.strokeStyle='#73dc9b';g.lineWidth=1.8;
+   g.beginPath();g.roundRect(25,-12,15,9,4);g.fill();g.stroke();
+   g.fillStyle='#55d994';g.beginPath();g.roundRect(25,3,15,9,4);g.fill();g.stroke();
+   g.strokeStyle='#fff5ce';g.lineWidth=1.1;g.beginPath();g.moveTo(29,-10);g.lineTo(29,-4);g.moveTo(29,5);g.lineTo(29,10);g.stroke();
+   g.fillStyle='#fff0a6';g.beginPath();g.arc(47,0,3.2,0,Math.PI*2);g.fill();
  }else if(f.i===3){
    // Jung Ju-hwan: executive briefcase-shaped command baton with a gold growth emblem.
    g.shadowColor='#ffbd62';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(weaponGlow?20:9));
@@ -6178,6 +6216,20 @@ function drawF(f){if(f.fallen){
    g.fillStyle='#FFEA70';g.shadowColor='#FFEA70';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,weaponGlow?15:5);g.beginPath();g.arc(59,-7,2.2,0,Math.PI*2);g.fill();
    g.strokeStyle='#E1C79D';g.lineWidth=1.2;g.beginPath();g.moveTo(14,-17);g.lineTo(55,-17);g.moveTo(13,17);g.lineTo(19,17);g.stroke();
    g.restore();
+ }else if(f.i===14){
+   // Anjimin: compact seismic gauntlet. The fighter's round body/head are untouched.
+   g.shadowColor='#D9C16F';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,weaponGlow?12:4);
+   g.strokeStyle='#6C5933';g.lineWidth=4;g.beginPath();g.moveTo(7,1);g.lineTo(15,1);g.stroke();
+   const stone=g.createLinearGradient(14,-8,33,8);stone.addColorStop(0,'#E6D59A');stone.addColorStop(.55,'#A58A3C');stone.addColorStop(1,'#5D5132');
+   g.fillStyle=stone;g.strokeStyle='#E8D18B';g.lineWidth=1.7;g.beginPath();g.roundRect(14,-8,19,16,5);g.fill();g.stroke();
+   g.strokeStyle='#51462C';g.lineWidth=1.15;g.beginPath();g.moveTo(19,-4);g.lineTo(24,0);g.lineTo(21,4);g.moveTo(27,-4);g.lineTo(25,0);g.lineTo(29,4);g.stroke();
+ }else if(f.i===15){
+   // Yang Si-hoo: short toxin claws for close-range attacks; deliberately no firearm.
+   g.shadowColor='#A7F35D';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,weaponGlow?12:4);
+   g.fillStyle='#164D37';g.strokeStyle='#76D94D';g.lineWidth=1.6;g.beginPath();g.roundRect(8,-6,15,12,4);g.fill();g.stroke();
+   g.strokeStyle='#B7F56C';g.lineWidth=2.7;g.lineCap='round';
+   for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(19,k*3);g.quadraticCurveTo(27,k*3-1,33,k*4-2);g.stroke();}
+   g.fillStyle='#D9FF9A';g.beginPath();g.arc(13,0,1.5,0,Math.PI*2);g.fill();
  }
 
  g.shadowBlur=Math.min(cwActiveShadowBlurLimit,(0));g.restore();
@@ -6223,6 +6275,55 @@ function drawF(f){if(f.fallen){
  }
  if(f.damageT>0)txt(f.damage,f.x,f.y-63,17,f.damage==='BLOCK!'?'#8bd8ff':'#fff');
 }
+function cwDrawWarriorDesign(f){
+ const i=Math.max(0,Math.min(names.length-1,Number(f.i)||0));
+ const bodyColor=f.color||colors[i]||'#6ecfff';
+ g.save();g.translate(Number(f.x)||0,Number(f.y)||0);
+ g.fillStyle='rgba(0,0,0,.30)';g.beginPath();g.ellipse(0,17,22,7,0,0,Math.PI*2);g.fill();
+ // Original CW fighter silhouette from v240: one round body and one smaller round head.
+ g.fillStyle=i===6?'#171a20':i===7?'#f5f7fb':bodyColor;
+ g.beginPath();g.arc(0,0,18,0,Math.PI*2);g.fill();
+ const outline=i===6?'#d9b75d':i===7?'#aebbd0':i===8?'#ffb4ec':i===9?'#f0dfbb':i===10?'#ff9aaa':i===11?'#a5f2f3':i===12?'#bafff8':i===13?'#E8C67A':'#e9f1f8';
+ g.strokeStyle=outline;g.lineWidth=3;g.stroke();
+ // Keep the small, original chest symbols used by established fighters.
+ if(i===13){g.save();g.strokeStyle='#FFEA70';g.lineWidth=1.5;g.shadowColor='#FFEA70';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,5);g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.stroke();for(let k=0;k<3;k++){const a=-Math.PI/2+k*Math.PI*2/3;g.beginPath();g.moveTo(Math.cos(a)*7,Math.sin(a)*7);g.lineTo(Math.cos(a)*12,Math.sin(a)*12);g.stroke();g.beginPath();g.arc(Math.cos(a)*13,Math.sin(a)*13,1.7,0,Math.PI*2);g.fillStyle='#FFEA70';g.fill();}g.restore();}
+ if(i===7){g.strokeStyle='#c4cedf';g.lineWidth=2;g.beginPath();g.moveTo(-8,4);g.lineTo(8,4);g.stroke();g.fillStyle='#dbe3f0';g.beginPath();g.moveTo(0,-13);g.lineTo(4,-6);g.lineTo(0,1);g.lineTo(-4,-6);g.closePath();g.fill();}
+ if(i===6){g.fillStyle='#d9b75d';g.beginPath();g.moveTo(-5,-13);g.lineTo(0,-4);g.lineTo(5,-13);g.lineTo(2,10);g.lineTo(-2,10);g.closePath();g.fill();}
+ if(i===11){g.strokeStyle='#a5f2f3';g.lineWidth=1.7;g.strokeRect(-7,-5,14,10);g.beginPath();g.moveTo(-7,0);g.lineTo(7,0);g.moveTo(0,-5);g.lineTo(0,5);g.stroke();}
+ if(i===14){
+   // Anjimin: a tiny seismic fissure emblem; body size and silhouette remain unchanged.
+   g.strokeStyle='#E5C977';g.lineWidth=1.45;g.lineCap='round';g.beginPath();g.moveTo(-4,-5);g.lineTo(-1,-1);g.lineTo(-3,3);g.moveTo(2,-4);g.lineTo(0,0);g.lineTo(4,4);g.stroke();
+ }
+ if(i===15){
+   // Yang Si-hoo: a small three-node toxin mark, not a suit or launcher.
+   g.strokeStyle='#A7F35D';g.fillStyle='#C8FF82';g.lineWidth=1.25;g.beginPath();g.moveTo(-4,2);g.lineTo(0,-4);g.lineTo(5,2);g.stroke();
+   g.beginPath();g.arc(-4,2,2,0,Math.PI*2);g.arc(0,-4,2,0,Math.PI*2);g.arc(5,2,2,0,Math.PI*2);g.fill();
+ }
+ g.fillStyle='#f5d7bd';g.beginPath();g.arc(0,-23,11,0,Math.PI*2);g.fill();
+ g.restore();
+}
+function cwDrawWarriorPortrait(index,x,y,scale=1){
+ const f={i:index,x:0,y:0,facing:0,color:colors[index]};
+ g.save();g.translate(x,y);g.scale(scale,scale);cwDrawWarriorDesign(f);g.restore();
+}
+
+function cwDrawWrappedText(text,x,y,maxWidth,lineHeight,size,color,weight=500,maxLines=4){
+ const value=String(text||'');g.font=`${weight} ${size}px -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif`;
+ const lines=[];let line='';
+ for(const ch of value){
+   const trial=line+ch;
+   if(line&&g.measureText(trial).width>maxWidth){lines.push(line.trimEnd());line=ch===' '?'':ch;}
+   else line=trial;
+ }
+ if(line)lines.push(line.trimEnd());
+ const visible=lines.slice(0,maxLines);visible.forEach((ln,k)=>txt(ln,x,y+k*lineHeight,size,color,'left',weight));
+ if(lines.length>maxLines&&visible.length){const last=visible.length-1;let ln=visible[last];while(ln.length&&g.measureText(ln+'…').width>maxWidth)ln=ln.slice(0,-1);txt(ln+'…',x,y+last*lineHeight,size,color,'left',weight);}
+ return visible.length;
+}
+function cwDrawWarriorPortrait(index,x,y,scale=1){
+ const f={i:index,x:0,y:0,facing:0};g.save();g.translate(x,y);g.scale(scale,scale);cwDrawWarriorDesign(f);g.restore();
+}
+
 function drawEffects(){
  for(const e of effects){
   // Effects outside the visible canvas (including generous glow margin) cannot contribute pixels.
@@ -6567,11 +6668,12 @@ function drawEffects(){
   }else if(e.dnaBomb){
    g.translate(e.x,e.y);
    const t=1-alpha;
-   const blastP=clamp(t/.23,0,1),ease=1-Math.pow(1-blastP,3);
-   const front=e.size*(.10+1.24*ease);
-   const hazeFade=1-clamp((t-.38)/.50,0,1);
-   const helixFade=clamp((t-.035)/.12,0,1)*(1-clamp((t-.58)/.25,0,1));
-   const pulse=Math.max(0,1-t*5.4);
+   const blastP=clamp(t/.48,0,1),ease=1-Math.pow(1-blastP,3);
+   const front=e.size*(.08+1.20*ease);
+   const smoothFade=v=>{const q=clamp(v,0,1);return q*q*(3-2*q);};
+   const hazeFade=1-smoothFade((t-.32)/.88);
+   const helixFade=smoothFade((t-.025)/.20)*(1-smoothFade((t-.68)/.50));
+   const pulse=Math.max(0,1-t*4.4);
    // Thick, fast expanding blast cloud: it opens almost immediately, then fades as a single event.
    g.save();g.globalAlpha=alpha*(.70*hazeFade+.15);
    const cloud=g.createRadialGradient(0,0,front*.04,0,0,front*1.22);
@@ -6585,15 +6687,15 @@ function drawEffects(){
    g.save();g.globalAlpha=alpha*(.95-.38*t);g.lineCap='round';g.shadowColor='#77ffd0';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,24);
    g.strokeStyle='#f1fff5';g.lineWidth=6*(1-.42*t);g.beginPath();g.ellipse(0,12,front,front*.37,0,0,Math.PI*2);g.stroke();
    g.strokeStyle='#65f7c8';g.lineWidth=3.8;g.beginPath();g.arc(0,0,front*.78,0,Math.PI*2);g.stroke();
-   const tailP=clamp((t-.075)/.30,0,1),tailR=e.size*(.24+1.34*(1-Math.pow(1-tailP,2)));
-   g.globalAlpha=alpha*(1-clamp((t-.40)/.45,0,1))*.76;g.strokeStyle='#9bf7ff';g.lineWidth=3;
+   const tailP=clamp((t-.06)/.42,0,1),tailR=e.size*(.22+1.30*(1-Math.pow(1-tailP,2.2)));
+   g.globalAlpha=alpha*(1-smoothFade((t-.38)/.74))*.76;g.strokeStyle='#9bf7ff';g.lineWidth=3;
    g.beginPath();g.ellipse(0,0,tailR,tailR*.70,-.08,0,Math.PI*2);g.stroke();g.restore();
    // Short radial pressure fins shoot out from the centre rather than rotating as a slow decorative halo.
-   g.save();g.globalAlpha=alpha*(1-clamp((t-.36)/.38,0,1));g.shadowColor='#a0ffd7';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,19);
-   for(let k=0;k<22;k++){
-     const a=k*Math.PI/11+(k%2)*.035;
+   g.save();g.globalAlpha=alpha*(1-smoothFade((t-.50)/.62));g.shadowColor='#a0ffd7';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,19);
+   for(let k=0;k<14;k++){
+     const a=k*Math.PI/7+(k%2)*.035;
      const inner=front*(.48+.025*Math.sin(k*2.3));
-     const outer=front*(.91+.10*Math.sin(k*3.7+t*7));
+     const outer=front*(.95+.035*Math.sin(k*3.7));
      const width=front*(.028+(k%3)*.006);
      g.beginPath();g.moveTo(Math.cos(a)*inner-Math.sin(a)*width,Math.sin(a)*inner+Math.cos(a)*width);
      g.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);
@@ -6607,23 +6709,23 @@ function drawEffects(){
      const helixH=70+14*Math.sin(t*7),helixW=15+3*Math.sin(t*9);
      for(let strand=0;strand<2;strand++){
        g.beginPath();
-       for(let j=0;j<=30;j++){
-         const u=j/30,yy=(u-.5)*helixH,xx=Math.sin(u*Math.PI*5.2+t*2.8+(strand?Math.PI:0))*helixW;
+       for(let j=0;j<=20;j++){
+         const u=j/20,yy=(u-.5)*helixH,xx=Math.sin(u*Math.PI*5.2+t*2.8+(strand?Math.PI:0))*helixW;
          if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy);
        }
        g.strokeStyle=strand?'#aaffce':'#f4ffff';g.lineWidth=strand?4.2:5.2;g.stroke();
      }
      g.strokeStyle='rgba(244,255,250,.94)';g.lineWidth=2;
-     for(let j=0;j<=12;j++){
-       const u=j/12,yy=(u-.5)*helixH,xx1=Math.sin(u*Math.PI*5.2+t*2.8)*helixW,xx2=Math.sin(u*Math.PI*5.2+t*2.8+Math.PI)*helixW;
+     for(let j=0;j<=9;j++){
+       const u=j/9,yy=(u-.5)*helixH,xx1=Math.sin(u*Math.PI*5.2+t*2.8)*helixW,xx2=Math.sin(u*Math.PI*5.2+t*2.8+Math.PI)*helixW;
        g.beginPath();g.moveTo(xx1,yy);g.lineTo(xx2,yy);g.stroke();
      }
      g.restore();
    }
    // Molecular beads scatter outward around the pressure front.
-   g.save();g.globalAlpha=alpha*(1-clamp((t-.48)/.34,0,1));
-   for(let k=0;k<16;k++){
-     const a=k*Math.PI/8+t*(k%2?1.4:-1.1),rr=front*(.68+.20*Math.sin(k*2.4+t*8));
+   g.save();g.globalAlpha=alpha*(1-smoothFade((t-.44)/.70));
+   for(let k=0;k<10;k++){
+     const a=k*Math.PI/5+t*(k%2?1.4:-1.1),rr=front*(.68+.20*Math.sin(k*2.4+t*8));
      g.fillStyle=k%2?'#eafff2':'#83f7ff';g.shadowColor=g.fillStyle;g.shadowBlur=Math.min(cwActiveShadowBlurLimit,10);
      g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr*.74,2.1+1.5*(1-t),0,Math.PI*2);g.fill();
    }
@@ -6637,12 +6739,12 @@ function drawEffects(){
    g.beginPath();g.moveTo(-e.size*.35,-e.size*1.45);g.lineTo(e.size*.42,-e.size*.38);g.lineTo(e.size*.26,e.size*1.35);g.lineTo(-e.size*.30,e.size*.45);g.closePath();g.fill();g.stroke();
    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.8;g.beginPath();g.moveTo(-e.size*.1,-e.size*.75);g.lineTo(e.size*.12,e.size*.72);g.stroke();
   }else if(e.dnaBombFlash){
-   g.translate(e.x,e.y);const t=1-alpha,r=e.size*(.28+1.25*t),fade=alpha;
+   g.translate(e.x,e.y);const t=1-alpha,ease=1-Math.pow(1-t,2.2),r=e.size*(.22+1.18*ease),fade=alpha;
    const flash=g.createRadialGradient(0,0,1,0,0,r);
    flash.addColorStop(0,`rgba(255,255,255,${.95*fade})`);flash.addColorStop(.18,`rgba(186,255,220,${.82*fade})`);flash.addColorStop(.52,`rgba(67,240,205,${.38*fade})`);flash.addColorStop(1,'rgba(49,190,200,0)');
    g.fillStyle=flash;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
    g.strokeStyle='#f4fff9';g.lineWidth=4;g.shadowColor='#7dffe0';g.shadowBlur=Math.min(cwActiveShadowBlurLimit,34);
-   for(let k=0;k<18;k++){const a=k*Math.PI/9+t*.18,inner=r*.54,outer=r*(.82+.12*Math.sin(k*3));g.beginPath();g.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);g.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);g.stroke();}
+   for(let k=0;k<10;k++){const a=k*Math.PI/5+t*.12,inner=r*.54,outer=r*(.80+.10*Math.sin(k*3));g.beginPath();g.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);g.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);g.stroke();}
   }else if(e.dna){
    g.translate(e.x,e.y);
    const fade=alpha,top=-e.size*(1-fade*.25),bottom=e.size*(1-fade*.25);
@@ -6759,26 +6861,39 @@ function characterRosterScreen(){
  for(let i=0;i<names.length;i++){
   const col=i%3,row=Math.floor(i/3),x=180+col*300,y=155+row*118-rosterScroll,s=stats[i];
   g.fillStyle='#1d3042';g.strokeStyle=i===cwRosterCursor?'#f4d98a':colors[i];g.lineWidth=i===cwRosterCursor?4:2;rr(x-140,y-50,280,100,13);g.fill();g.stroke();
-  g.fillStyle=colors[i];g.beginPath();g.arc(x-108,y-2,19,0,Math.PI*2);g.fill();
+  cwDrawWarriorPortrait(i,x-108,y-2,.70);
   txt(names[i],x-80,y-19,18,'#fff','left',900);
-  txt(majors[i]+' · '+weaponNames[i],x-80,y+3,9.5,'#bdd0de','left',650);
+  cwDrawWrappedText(majors[i]+' · '+weaponNames[i],x-80,y+3,190,12,9.2,'#bdd0de',650,1);
   txt(`HP ${s.hp} ATK ${attackStatText(i)} DEF ${s.def} SPD ${s.spd}`,x-80,y+25,9.3,'#e8c979','left',650);
   txt('상세 정보  ›',x+126,y+40,9.5,'#a9dce7','right',800);
  }
  g.restore();lobbyBack();
 }
 function characterDetailScreen(){
- const i=Number.isInteger(detailCharacter)&&detailCharacter>=0&&detailCharacter<names.length?detailCharacter:0,s=stats[i];g.fillStyle='#101c2a';g.fillRect(0,0,W,H);lobbyBack('캐릭터 목록');
- g.fillStyle='#1b3044';g.strokeStyle=colors[i];g.lineWidth=3;rr(115,105,730,350,20);g.fill();g.stroke();
- g.fillStyle=colors[i];g.beginPath();g.arc(235,245,66,0,Math.PI*2);g.fill();
- g.fillStyle='#f1c9a9';g.beginPath();g.arc(235,220,27,0,Math.PI*2);g.fill();
- txt(names[i],340,155,34,'#fff','left',1000);txt(i===7?majors[i]:majors[i]+' 전공',340,190,19,colors[i],'left',900);
- txt('전용 무기: '+weaponNames[i],340,232,17,'#f4d58c','left',800);
- txt(`HP ${s.hp}   공격 ${attackStatText(i)}   방어 ${s.def}   속도 ${s.spd}`,340,270,16,'#e9f1f6','left');
- const lines=characterLore[i].match(/.{1,31}/g)||[characterLore[i]];
- lines.forEach((line,j)=>txt(line,340,316+j*25,15,'#c4d3df','left',500));
- txt('특수 기술',340,395,15,'#f2ce79','left',900);
- txt(['위로 누르는 동안 후퇴 · 3초 후 DNA 낙하 / 아래로 누르는 동안 접근 · 놓으면 1초 후 DNA 폭탄','유전자 편집 · 분자 에너지 기반 정밀 타격','아드레날린 러시 · 대시 후 연속 공격','성장 전략 빔 · 3초 충전 후 강력한 에너지 발사','시스템 해킹 · 3초 해킹 후 방어 3.2초 차단','시약 포션 · 회복 또는 피해 포션을 무작위 투척','지폐 공세 · 3초 장전 후 최대 4장 연속 발사','정밀 찌르기 · 1초 준비 후 직사각형 범위 공격','시간 역행 · 버튼을 누르는 동안 전투 전체를 되감고 놓으면 재개','고대 석주의 진격 · 석주로 밀어낸 뒤 회전하는 돌도끼 투척','도핑 · 12초 동안 공격력, 이동 속도, 최대 HP 30% 증가','아키텍처: 절대 설계 · 설계 구역에 네 개의 구조 기둥과 연결 프레임을 조립해 광역 타격','음속의 소닉 · 최대 4초 선회 후 1초 공개 구간에서 결정타','압축 구체 연사 · 4초간 탭 발사, 구체당 1 피해와 90% 명중, 방어 5회까지 차단'][i],340,423,14,'#fff','left',600);
+ const i=Number.isInteger(detailCharacter)&&detailCharacter>=0&&detailCharacter<names.length?detailCharacter:0,s=stats[i];
+ g.fillStyle='#0d1723';g.fillRect(0,0,W,H);lobbyBack('캐릭터 목록');
+ g.fillStyle='rgba(17,31,46,.98)';g.strokeStyle='rgba(139,174,197,.42)';g.lineWidth=1.5;rr(42,88,876,424,20);g.fill();g.stroke();
+ // Portrait stage.
+ g.fillStyle='rgba(8,20,31,.82)';g.strokeStyle=colors[i];g.lineWidth=2;rr(62,116,242,366,16);g.fill();g.stroke();
+ const halo=g.createRadialGradient(183,273,8,183,273,118);halo.addColorStop(0,colors[i]+'55');halo.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=halo;g.beginPath();g.arc(183,273,118,0,Math.PI*2);g.fill();
+ g.save();g.translate(183,286);g.scale(2.05,2.05);cwDrawWarriorDesign({i,x:0,y:0,facing:0});g.restore();
+ txt(names[i],183,425,24,'#ffffff','center',950);txt(majors[i]+' 전사',183,449,12,colors[i],'center',800);
+ txt('CHUNGRAM WARRIORS',183,147,9,'#9db7ca','center',850);
+ // Identity and equipment.
+ txt(names[i],342,132,29,'#f5f8fc','left',1000);
+ txt(majors[i]+' 기반 전투 스타일',342,158,13,colors[i],'left',850);
+ txt('전용 무기',342,190,10,'#9fb4c3','left',750);
+ txt(weaponNames[i],342,213,17,'#f4d58c','left',850);
+ const statsRow=[['HP',s.hp,'#78dba1'],['공격',s.atk,'#f1c777'],['방어',s.def,'#86c9ef'],['속도',s.spd,'#c6a6f4']];
+ statsRow.forEach((q,k)=>{const x=342+k*139;g.fillStyle='rgba(31,51,70,.92)';rr(x,228,128,45,9);g.fill();g.strokeStyle='rgba(139,174,197,.25)';rr(x,228,128,45,9);g.stroke();txt(q[0],x+12,245,9,'#a9bdca','left',750);txt(String(q[1]),x+12,265,17,q[2],'left',950);});
+ // Lore panel.
+ g.fillStyle='rgba(25,43,60,.88)';rr(326,286,566,87,12);g.fill();g.strokeStyle='rgba(120,158,181,.32)';rr(326,286,566,87,12);g.stroke();
+ txt('전사 개요',346,309,12,'#9fe4d4','left',900);
+ cwDrawWrappedText(characterLore[i],346,332,526,16,11.5,'#d6e2eb',550,2);
+ // Skill panel.
+ g.fillStyle='rgba(25,43,60,.88)';rr(326,385,566,104,12);g.fill();g.strokeStyle='rgba(213,179,103,.35)';rr(326,385,566,104,12);g.stroke();
+ txt('고유 기술 · 운용 방법',346,409,12,'#f0ce81','left',900);
+ cwDrawWrappedText(characterSkillDescriptions[i],346,433,526,15.5,11.2,'#f1f5f8',550,3);
 }
 
 let analysisReturnScene='result',recordsReturnScene='title';
@@ -7419,38 +7534,28 @@ function drawRacecourse(progresses,phase){
 
 function codexScreen(){
  g.fillStyle='#101923';g.fillRect(0,0,W,H);
- txt('게임방법',480,42,30,'#f5f8fc');txt('기본 조작 · 캐릭터별 추천 전략',480,67,13,'#b8c8d7');lobbyBack();
- // 기본 조작 패널
+ txt('게임방법',480,42,30,'#f5f8fc');txt('기본 조작 · 전사별 역할과 고유 기술',480,67,13,'#b8c8d7');lobbyBack();
  g.fillStyle='#1b2d40';g.strokeStyle='#6f9bb8';g.lineWidth=1.5;rr(35,82,890,78,12);g.fill();g.stroke();
  txt('기본 조작',55,105,15,'#8fd9e8','left',800);
  txt('공격: 사거리 안에서 사용     방어: 상대 공격 타이밍에 맞춰 사용',55,128,13,'#eef4f8','left',650);
- txt('키보드: J 공격 · K 방어 · Shift 대시 · L 특수  |  J피싱: WASD/방향키 이동 · E 상호작용 · C 도감 · W/S 포획 조절',55,148,9.5,'#b9c9d7','left',600);
- const tips=[
-  ['DNA 낙하 + DNA 폭탄','위로 드래그하면 후퇴하며 3초 충전, 아래로 드래그하면 접근하고 놓은 뒤 1초 후 주변을 폭발시킵니다.'],
-  ['유전자 편집 · 정밀 타격','상대의 움직임을 읽고 타이밍을 맞추세요. 방어에 막혀도 효과가 발생할 수 있습니다.'],
-  ['아드레날린 대시 · 연속 공격','빠른 이동 속도로 접근해 대시 후 연속 공격을 이어 가세요.'],
-  ['캐피털 웨이브 · 3초 충전','체력과 방어를 활용해 버티고, 거리를 조절하며 충전하세요.'],
-  ['시스템 해킹 · 3초 유지','성공하면 3.2초간 상대 방어를 차단합니다.'],
-  ['랜덤 포션 · 회복 또는 피해','회복/피해가 무작위로 선택됩니다. 피해 포션은 준비 후 투척됩니다.'],
-  ['지폐 공세 · 3초 장전','가장 먼 경기장 가장자리로 이동해 최대 4장을 연속 발사합니다. 비싼 지폐일수록 피해가 큽니다.'],
-  ['정밀 찌르기 · 1초 준비','준비 중 피격되어도 취소되지 않습니다. 상대의 움직임을 읽고 직사각형 범위로 찌릅니다.'],
-  ['TIME REWIND · 시간 역행','특수 공격 버튼을 누르는 동안 전투 전체가 과거로 되돌아갑니다. 원하는 시점에 놓으면 그때부터 다시 싸웁니다. AI는 유리한 과거 시점을 판단해 사용합니다.'],
-  ['고대 석주의 진격 · 연계 공격','특수 공격을 누르면 뒤로 물러나며 석주를 솟게 합니다. 석주가 돌진해 상대를 밀어내고, 버튼을 놓으면 회전하는 돌도끼를 던집니다.']
- ];
+ txt('키보드: J 공격 · K 방어 · Shift 대시 · L 특수  |  J피싱: WASD/방향키 이동 · E 상호작용 · C 도감',55,148,9.5,'#b9c9d7','left',600);
+ const skillTitles=['DNA 낙하 · DNA 폭탄','유전자 편집 · 정밀 타격','아드레날린 러시 · 3연속 타격','캐피털 웨이브 · 충전 방출','시스템 해킹 · 방어 차단','시약 포션 · 회복과 공격','지폐 공세 · 연속 발사','백은 레이피어 · 정밀 찌르기','시간 역행 · 전투 되감기','고대 석주 · 돌도끼 연계','도핑 · 신체 강화','아키텍처 · 공간 설계','음속의 소닉 · 궤도 공격','압축 구체 · 촉매 연사','바이오 어스퀘이크 · 지진파','독성 발톱 · 독성 확산'];
  g.save();g.beginPath();g.rect(35,170,890,310);g.clip();
  for(let i=0;i<names.length;i++){
-   const col=i%2,row=Math.floor(i/2),x=255+col*450,y=220+row*100-codexScroll;
-   g.fillStyle='#1c3042';g.strokeStyle=colors[i];g.lineWidth=2;rr(x-205,y-42,410,84,12);g.fill();g.stroke();
-   g.fillStyle=colors[i];g.beginPath();g.arc(x-174,y-10,15,0,Math.PI*2);g.fill();
-   txt(String(i+1),x-174,y-5,13,'#101923','center',900);
-   txt(names[i],x-149,y-17,16,'#ffffff','left',800);
-   txt(majors[i]+' · '+weaponNames[i],x-149,y+3,11,colors[i],'left',700);
-   txt(tips[i][0],x-149,y+23,12,'#eef4f8','left',700);
-   txt(tips[i][1],x-149,y+40,10,'#b9c9d7','left',500);
+   const col=i%2,row=Math.floor(i/2),x=255+col*450,y=238+row*145-codexScroll;
+   g.fillStyle='rgba(28,48,66,.97)';g.strokeStyle=colors[i];g.lineWidth=1.8;rr(x-215,y-64,430,128,14);g.fill();g.stroke();
+   g.fillStyle='rgba(255,255,255,.035)';rr(x-209,y-58,418,116,10);g.fill();
+   cwDrawWarriorPortrait(i,x-178,y-5,.52);
+   txt(names[i],x-146,y-41,15,'#ffffff','left',900);
+   cwDrawWrappedText(majors[i]+' · '+weaponNames[i],x-146,y-23,276,11,8.8,colors[i],750,1);
+   cwDrawWrappedText(characterLore[i],x-146,y-7,276,11.5,8.8,'#d1dce5',550,2);
+   txt(skillTitles[i],x-197,y+25,9.7,'#f1d38b','left',850);
+   cwDrawWrappedText(characterSkillDescriptions[i],x-197,y+41,394,11.5,8.8,'#b9c9d7',500,2);
  }
  g.restore();
- txt('아래로 스크롤해 모든 캐릭터의 운용법을 확인하세요.',480,505,11,'#90a9bc','center',600);
+ txt('카드를 위아래로 밀거나 스크롤해 모든 전사의 기술 설명을 확인하세요.',480,505,10.5,'#90a9bc','center',600);
 }
+
 function bulkSimulationScreen(){
  g.fillStyle='#101923';g.fillRect(0,0,W,H);txt('MATCHUP BALANCE SIMULATOR',480,45,27,'#f5f8fc');lobbyBack();
  txt('모든 1대1 대결을 같은 횟수로 실행해 캐릭터별 상성을 확인합니다.',480,83,14,'#bdcbd8');
@@ -7748,7 +7853,7 @@ function rankedSelectScreen(){
  g.fillStyle='rgba(7,16,27,.95)';rr(18,12,924,516,18);g.fill();g.strokeStyle='rgba(205,174,105,.48)';g.lineWidth=1.5;rr(18,12,924,516,18);g.stroke();
  txt('CHUNGRAM  ·  COMPETITIVE ARENA',480,39,11,'#e5c578','center',950);
  txt('경쟁전',480,72,29,'#f5f8fc','center',1000);
- txt('전사를 선택하면 상대와 AI 난이도가 자동으로 결정됩니다.',480,96,11,'#b8c9d5','center',700);
+ txt('전사를 선택하면 상대와 AI 난이도가 자동으로 결정됩니다 · 동일 전사 미러전 가능',480,96,11,'#b8c9d5','center',700);
  // Left season summary.
  g.fillStyle='rgba(24,39,54,.94)';rr(34,119,262,378,14);g.fill();g.strokeStyle='rgba(220,187,111,.55)';g.lineWidth=1.3;rr(34,119,262,378,14);g.stroke();
  const totalTrophies=economy.competitive.characters.reduce((a,r)=>a+(Number(r.trophies)||0),0);
@@ -7768,15 +7873,14 @@ function rankedSelectScreen(){
  txt('최고 기록 캐릭터',58,440,10,'#9fb4c3','left',700);
  txt(`${names[topIndex]} · ${bestRec.bestTrophies}`,269,440,11,bestLeague.color,'right',900);
  button(55,456,220,29,'최근 경기 기록');
- // Compact two-column cards: all 14 fighters, including Kim Hyunseo, are listed.
- const cardX=[316,622],firstY=108,rowStep=55,w=292,h=49;
+ // Compact two-column cards: all 16 fighters fit inside the competitive panel.
+ const cardX=[316,622],firstY=108,rowStep=47,w=292,h=44;
  for(let i=0;i<names.length;i++){
   const col=i%2,row=Math.floor(i/2),x=cardX[col],y=firstY+row*rowStep;
   const rec=competitiveRecord(i),league=competitiveLeague(rec.trophies),selected=chosen===i;
   g.fillStyle=selected?'rgba(43,72,67,.98)':'rgba(25,42,57,.96)';rr(x,y,w,h,10);g.fill();
   g.strokeStyle=i===cwRankedCursor?'#f3d98c':(selected?'#83e4b4':league.color);g.lineWidth=i===cwRankedCursor?3.5:(selected?2.6:1.3);rr(x,y,w,h,10);g.stroke();
-  g.fillStyle=colors[i];g.beginPath();g.arc(x+24,y+17,12.5,0,Math.PI*2);g.fill();
-  g.fillStyle='rgba(255,255,255,.82)';g.beginPath();g.arc(x+24,y+12,5,0,Math.PI*2);g.fill();
+  cwDrawWarriorPortrait(i,x+24,y+19,.43);
   txt(names[i],x+47,y+15,12.5,'#f6f8fa','left',900);
   txt(league.name,x+47,y+29,8.5,league.color,'left',850);
   txt(`${rec.wins}승 ${rec.losses}패 · 최고 ${rec.bestTrophies}`,x+47,y+42,8,'#a9bdca','left',650);
@@ -10216,6 +10320,321 @@ Promise.resolve().then(cwInitializeCloud).catch(err=>{cwCloudStatus='서버 연�
 window.addEventListener('online',()=>{if(cwAuthUser)cwQueueCompetitiveSync();if(scene==='playerLeaderboard')cwRefreshLeaderboard();});
 window.addEventListener('pagehide',cwStopMainLoop,{passive:true});
 window.addEventListener('pageshow',()=>{if(!document.hidden)cwStartMainLoop();},{passive:true});
+
+function cwDrawDnaBombCountdown(f){
+ if(!f||f.i!==0||!f.dnaBombPending||f.fallen)return;
+ const remaining=clamp(Number(f.dnaBombPending.timer)||0,0,1),progress=1-remaining;
+ const x=f.x,y=Math.max(48,f.y-72),r=14;
+ g.save();g.translate(x,y);
+ g.fillStyle='rgba(5,20,25,.92)';g.strokeStyle='rgba(151,255,210,.95)';g.lineWidth=1.6;
+ g.beginPath();g.roundRect(-25,-13,50,26,9);g.fill();g.stroke();
+ g.strokeStyle='rgba(220,255,239,.28)';g.lineWidth=2.8;g.beginPath();g.arc(-15,0,7,-Math.PI/2,Math.PI*1.5);g.stroke();
+ g.strokeStyle='#a8ffd3';g.lineWidth=2.8;g.beginPath();g.arc(-15,0,7,-Math.PI/2,-Math.PI/2+Math.PI*2*remaining);g.stroke();
+ g.fillStyle='#f2fff7';g.font='900 11px -apple-system, BlinkMacSystemFont, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillText(`${Math.max(0,remaining).toFixed(1)}초`,7,1);
+ g.globalAlpha=.45+.4*progress;g.strokeStyle='#b8ffdc';g.lineWidth=1;g.beginPath();g.moveTo(-20,-18);g.lineTo(-10,-18);g.stroke();
+ g.restore();
+}
+
+// ===== v240: 안지민 · 양시후 전용 전투 시스템 =====
+const CW_V245_VERSION='245';
+const cwEarthWaveSpeed=560;
+const cwToxinShotSpeed=570;
+const cwBaseFighter=fighter;
+fighter=function(i,x,y,player,opponentIndex=null){
+ const f=cwBaseFighter(i,x,y,player,opponentIndex);
+ if(i===14){f.range=38;f.r=20;f.hp=f.max=stats[14].hp;f.atk=stats[14].atk;f.def=stats[14].def;f.spd=stats[14].spd;}
+ if(i===15){f.range=37;f.r=17;f.hp=f.max=stats[15].hp;f.atk=stats[15].atk;f.def=stats[15].def;f.spd=stats[15].spd;}
+ return f;
+};
+
+function cwTrackedSpecial(a){if(isTrackedPlayer(a))matchTracking.specialUses++;}
+function cwCreateImpact(x,y,color='#D7B15B',size=62){
+ effects.push({x,y,ring:1,life:.48,max:.48,color,size});
+ effects.push({x,y,star:1,life:.22,max:.22,color:'#FFF5C8',size:size*.34});
+ addBurst(x,y,color,18,190);
+}
+function cwStartEarthquake(a,b,isAI=false){
+ if(!a||!b||a.fallen||a.knock>0||a.cdS>0)return false;
+ a.prep=null;a.cdS=16.5;a.attackKind='special';a.attackAnim=.7;a.flash=.72;
+ a.cwEarthCast={timer:.30,step:0,order:Math.random()<.5?['shock','destroy']:['destroy','shock'],originX:a.x,originY:a.y,targetIndex:F.indexOf(b)};
+ a.cwEarthStomp=.65;a.aim=angleTo(a,b);a.facing=a.aim;
+ cwTrackedSpecial(a);playSfx('special',a.i);shake=Math.max(shake,11);hitStop=Math.max(hitStop,.075);screenFlash=Math.max(screenFlash,.11);
+ cwCreateImpact(a.x,a.y,'#B89A50',78);
+ return true;
+}
+function cwSpawnEarthWave(a,cast,kind){
+ const idx=F.indexOf(a),targetIndex=cast.targetIndex>=0?cast.targetIndex:1-idx;
+ effects.push({cwEarthWave:1,kind,ownerIndex:idx,targetIndex,x:cast.originX,y:cast.originY,life:1.08,max:1.08,speed:cwEarthWaveSpeed,maxRadius:590,prevRadius:0,hit:false,serial:Math.random()});
+ shake=Math.max(shake,kind==='shock'?12:14);hitStop=Math.max(hitStop,.045);screenFlash=Math.max(screenFlash,.08);
+ effects.push({x:cast.originX,y:cast.originY,ring:1,life:.38,max:.38,color:'#E2C579',size:95});
+ addBurst(cast.originX,cast.originY,'#DCC27C',15,180);
+}
+function cwStartToxinShot(a,b,special=false){
+ if(!a||!b||a.fallen||a.knock>0||a.cdA>0&&!special||special&&a.cdS>0)return false;
+ const lead=special?.34:.20;
+ let tx=clamp(b.x+(b.motionVx||0)*lead,40,920),ty=clamp(b.y+(b.motionVy||0)*lead,58,486);
+ const angle=Math.atan2(ty-a.y,tx-a.x),dx=Math.cos(angle),dy=Math.sin(angle);
+ const requestedDistance=Math.hypot(tx-a.x,ty-a.y)+(special?12:30);
+ const distance=Math.min(special?520:460,requestedDistance);
+ if(special&&requestedDistance>520){tx=a.x+dx*distance;ty=a.y+dy*distance;}
+ const speed=special?470:cwToxinShotSpeed;
+ projectiles.push({cwToxinShot:1,special,x:a.x+dx*20,y:a.y+dy*18,dx,dy,speed,maxDistance:distance,traveled:0,life:distance/speed+.15,owner:a,target:b,destX:tx,destY:ty,hit:false,age:0});
+ if(!special){a.cdA=1.08;a.attackKind='attack';a.attackAnim=.27;a.flash=.26;if(isTrackedPlayer(a))matchTracking.normalAttempts++;}
+ else{a.cdS=13.2;a.prep=null;a.attackKind='special';a.attackAnim=.52;a.flash=.58;cwTrackedSpecial(a);}
+ a.aim=angle;a.facing=angle;playSfx(special?'special':'attack',a.i);
+ effects.push({x:a.x+dx*25,y:a.y+dy*22,ring:1,life:.22,max:.22,color:'#A8F36A',size:special?42:27});
+ if(special){shake=Math.max(shake,6);screenFlash=Math.max(screenFlash,.07);}
+ return true;
+}
+function cwCreatePoisonZone(a,x,y){
+ const ownerIndex=F.indexOf(a);
+ // Keep at most two fields per fighter. Older fields fade out instead of stacking without limit.
+ const own=effects.filter(v=>v.cwPoisonZone&&v.ownerIndex===ownerIndex);
+ if(own.length>=2){const oldest=own.sort((u,v)=>u.life-v.life)[0];oldest.life=Math.min(oldest.life,.22);}
+ effects.push({cwPoisonZone:1,ownerIndex,x:clamp(x,55,905),y:clamp(y,75,465),radius:105,life:4.6,max:4.6,pulseTimer:.32,pulseCount:0});
+ effects.push({x,y,ring:1,life:.70,max:.70,color:'#9BEE58',size:142});
+ effects.push({x,y,poisonBurst:1,life:.62,max:.62,size:100,color:'#9BEE58'});
+ for(let k=0;k<18;k++)effects.push({x,y,vx:rand(-95,95),vy:rand(-100,65),life:rand(.35,.75),max:.75,color:k%3?'#9AF05B':'#E1FFAD',size:rand(2,5)});
+ shake=Math.max(shake,5);screenFlash=Math.max(screenFlash,.09);
+}
+function cwApplyHit(a,b,damage,knock,knockTime,color='#C9A85D',label=null){
+ if(!a||!b||b.fallen||b.hp<=0)return false;
+ if(b.guard>0){recordCombatBlock(b);b.guard=0;b.damage='BLOCK!';b.damageT=.62;playSfx('defend',b.i);effects.push({x:b.x,y:b.y,shieldBreak:1,life:.48,max:.48,size:42});addBurst(b.x,b.y,'#A8F0C7',9,105);return false;}
+ const n=Math.max(1,Math.round(damage));recordCombatDamage(a,b,n);b.hp=Math.max(0,b.hp-n);b.damage=label||`-${n}`;b.damageT=.72;b.flash=Math.max(b.flash||0,.18);
+ const ang=Math.atan2(b.y-a.y,b.x-a.x);b.nx=Math.cos(ang)*knock;b.ny=Math.sin(ang)*knock;b.knock=Math.max(b.knock||0,knockTime);
+ playSfx('damage',b.i);addBurst(b.x,b.y,color,11,125);effects.push({x:b.x,y:b.y,ring:1,life:.34,max:.34,color,size:58});
+ if(b.hp<=0)b.fallen=true;
+ shake=Math.max(shake,knock>=220?15:8);hitStop=Math.max(hitStop,knock>=220?.105:.055);screenFlash=Math.max(screenFlash,knock>=220?.16:.08);
+ return true;
+}
+function cwHitEarthWave(w){
+ if(w.hit)return;
+ const b=F[w.targetIndex],a=F[w.ownerIndex];if(!a||!b||b.fallen)return;
+ w.hit=true;
+ if(w.kind==='shock'){
+   // The shockwave is deliberately unblockable; it does not consume the one-hit guard.
+   const ang=Math.atan2(b.y-w.y,b.x-w.x);const dmg=6;
+   recordCombatDamage(a,b,dmg);b.hp=Math.max(0,b.hp-dmg);b.damage='SHOCK!';b.damageT=.85;b.flash=.22;
+   b.nx=Math.cos(ang)*315;b.ny=Math.sin(ang)*235;b.knock=Math.max(b.knock||0,.72);
+   playSfx('damage',b.i);addBurst(b.x,b.y,'#E0C77C',17,190);effects.push({x:b.x,y:b.y,ring:1,life:.5,max:.5,color:'#E7D39A',size:83});
+   shake=Math.max(shake,14);hitStop=Math.max(hitStop,.09);screenFlash=Math.max(screenFlash,.12);
+   if(b.hp<=0)b.fallen=true;
+ }else{
+   // Only the destruction wave can be blocked. Knockback from the previous wave never grants immunity.
+   cwApplyHit(a,b,22,128,.24,'#E4BD62','DESTROY!');
+ }
+}
+function cwUpdateToxinShots(dt){
+ for(const p of projectiles){
+   if(!p.cwToxinShot||p.life<=0)continue;
+   p.age=(p.age||0)+dt;p.life-=dt;
+   const ox=p.x,oy=p.y,step=Math.min(p.speed*dt,Math.max(0,p.maxDistance-p.traveled));
+   p.x+=p.dx*step;p.y+=p.dy*step;p.traveled+=step;
+   if(p.special){
+     if(p.traveled>=p.maxDistance||p.life<=0){cwCreatePoisonZone(p.owner,p.destX,p.destY);p.life=0;}
+   }else{
+     const b=p.target,a=p.owner;
+     if(!p.hit&&b&&!b.fallen){
+       const vx=b.x-ox,vy=b.y-oy,along=clamp(vx*p.dx+vy*p.dy,0,step),cx=ox+p.dx*along,cy=oy+p.dy*along;
+       if(Math.hypot(b.x-cx,b.y-cy)<=b.r+12){
+         p.hit=true;p.life=0;effects.push({x:cx,y:cy,poisonBurst:1,life:.34,max:.34,size:42,color:'#9BEE58'});
+         if(cwApplyHit(a,b,6,72,.13,'#9BEE58'))b.cwPoison={time:3.8,tick:.15,ownerIndex:F.indexOf(a)};
+       }
+     }
+     if(p.traveled>=p.maxDistance||p.life<=0)p.life=0;
+   }
+ }
+ projectiles=projectiles.filter(p=>!p.cwToxinShot||p.life>0);
+}
+function cwInsideZone(f,z){return !!(f&&z&&Math.hypot(f.x-z.x,f.y-z.y)<=z.radius+f.r*.35);}
+function cwApplyPoison(dt){
+ for(const b of F){
+   const status=b?.cwPoison;if(!status)continue;
+   status.time=Math.max(0,status.time-dt);status.tick=(Number(status.tick)||0)-dt;
+   if(status.tick<=0&&status.time>0){status.tick=Math.max(.35,Number(status.interval)||.92);const a=F[status.ownerIndex];if(a&&a!==b&&!b.fallen){const n=Math.max(.5,Number(status.damage)||1.5);recordCombatDamage(a,b,n);b.hp=Math.max(0,b.hp-n);b.damage='TOXIN';b.damageT=.58;b.flash=Math.max(b.flash||0,.08);effects.push({x:b.x,y:b.y-22,poisonDot:1,life:.30,max:.30,size:26,color:'#A7EF64'});if(b.hp<=0)b.fallen=true;}}
+   if(status.time<=0)b.cwPoison=null;
+ }
+}
+function cwUpdatePoisonZones(dt){
+ for(const z of effects){
+   if(!z?.cwPoisonZone||z.life<=0)continue;
+   z.pulseTimer=(Number(z.pulseTimer)||0)-dt;
+   if(z.pulseTimer>0)continue;
+   z.pulseTimer=.92;z.pulseCount=(z.pulseCount||0)+1;
+   const a=F[z.ownerIndex];if(!a)continue;
+   for(let i=0;i<F.length;i++){
+     const b=F[i];if(!b||b===a||b.fallen||!cwInsideZone(b,z))continue;
+     if(b.guard>0){recordCombatBlock(b);b.guard=0;b.damage='BLOCK!';b.damageT=.48;effects.push({x:b.x,y:b.y,shieldBreak:1,life:.38,max:.38,size:36});playSfx('defend',b.i);}
+     else{
+       const n=2;recordCombatDamage(a,b,n);b.hp=Math.max(0,b.hp-n);b.damage='-2';b.damageT=.56;b.flash=Math.max(b.flash||0,.08);
+       b.cwPoison={time:2.7,tick:.25,ownerIndex:z.ownerIndex};
+       effects.push({x:b.x,y:b.y,poisonBurst:1,life:.30,max:.30,size:36,color:'#A5EF5F'});addBurst(b.x,b.y,'#9CEB5A',5,58);
+       if(b.hp<=0)b.fallen=true;
+     }
+   }
+ }
+}
+function cwUpdateEarthquake(dt){
+ for(const f of F){
+   if(!f?.cwEarthCast)continue;
+   const cast=f.cwEarthCast;
+   if(f.fallen){f.cwEarthCast=null;continue;}
+   cast.timer-=dt;
+   if(cast.timer<=0){
+     cwSpawnEarthWave(f,cast,cast.order[cast.step]);cast.step++;
+     if(cast.step>=2){f.cwEarthCast=null;f.cwEarthStomp=0;}
+     else{cast.timer=.48;f.cwEarthStomp=.58;cwCreateImpact(cast.originX,cast.originY,'#C9A95E',74);}
+   }
+   if(f.cwEarthStomp>0)f.cwEarthStomp=Math.max(0,f.cwEarthStomp-dt);
+ }
+ for(const w of effects){
+   if(!w?.cwEarthWave||w.life<=0||w.hit)continue;
+   const b=F[w.targetIndex];if(!b||b.fallen)continue;
+   const age=w.max-w.life,radius=Math.min(w.maxRadius,age*w.speed),prev=Number(w.prevRadius)||0;
+   const dx=(b.x-w.x),dy=(b.y-w.y)/.512,dist=Math.hypot(dx,dy),margin=b.r+12;
+   if(dist>=Math.max(0,prev-margin)&&dist<=radius+margin)cwHitEarthWave(w);
+   w.prevRadius=radius;
+ }
+}
+function cwShouldAiEarthquake(f,e,d){
+ if(!f||!e||e.fallen||d>545||f.cdS>0)return false;
+ const recovering=e.knock>.08||e.aiState==='recover'||e.attackAnim>.15;
+ const defenseSpent=e.cdD>0&&e.guard<=0;
+ const committed=!!e.prep||(!e.player&&e.aiState==='warning');
+ const guarded=e.guard>0;
+ // At close range the AI saves this slow, arena-wide special for a punish or a guard mind-game.
+ return d>=180||recovering||defenseSpent||committed||guarded;
+}
+function cwShouldAiDropToxin(f,e,d){
+ if(!f||!e||e.fallen||d>520)return false;
+ const field=effects.find(z=>z?.cwPoisonZone&&z.ownerIndex===F.indexOf(f)&&z.life>1&&Math.hypot(z.x-e.x,z.y-e.y)<z.radius*1.15);
+ const isRecovering=e.knock>.08||e.aiState==='recover'||e.attackAnim>.15;
+ const movingInto=f.spd>0&&((e.motionVx||0)*(f.x-e.x)+(e.motionVy||0)*(f.y-e.y)>0);
+ return !field&&(isRecovering||movingInto||d>190||!effects.some(z=>z?.cwPoisonZone&&z.ownerIndex===F.indexOf(f)&&z.life>1));
+}
+function cwAiReactToEarthquake(){
+ if(scene!=='battle'||gameMode==='online'&&onlineRole==='guest')return;
+ for(const w of effects){
+   if(!w?.cwEarthWave||w.kind!=='destroy'||w.aiChecked||w.hit)continue;
+   const i=w.targetIndex,b=F[i];if(!b||b.player||b.fallen||b.cdD>0||b.guard>0||b.knock>0)continue;
+   const dx=b.x-w.x,dy=(b.y-w.y)/.512,dist=Math.hypot(dx,dy),radius=Math.min(w.maxRadius,(w.max-w.life)*w.speed),eta=(dist-radius)/w.speed;
+   if(eta<-.02||eta>.42)continue;
+   w.aiChecked=true;
+   const level=b.aiLevel||aiDifficulty,chance=({easy:.28,normal:.48,hard:.66,hardcore:.80,extreme:.88,impossible:.93}[level]??.60);
+   if(Math.random()<chance)defend(i);
+ }
+}
+function cwUpdateNewAbilities(dt){
+ if(scene!=='battle'||(gameMode==='online'&&onlineRole==='guest'))return;
+ cwUpdateEarthquake(dt);cwUpdateToxinShots(dt);cwUpdatePoisonZones(dt);cwApplyPoison(dt);
+}
+function cwShouldEscapeToxin(f){
+ if(!f||f.player)return false;
+ return effects.some(z=>z?.cwPoisonZone&&z.life>.25&&z.ownerIndex!==F.indexOf(f)&&cwInsideZone(f,z));
+}
+function cwDrawPoisonZones(){
+ for(const z of effects){if(!z?.cwPoisonZone||z.life<=0)continue;const t=performance.now()/1000,fade=Math.min(1,z.life/.55),pulse=1+Math.sin(t*5+z.x*.01)*.035;
+  g.save();g.globalAlpha=.25*fade;g.translate(z.x,z.y);g.scale(pulse,pulse*.78);
+  const grad=g.createRadialGradient(0,0,8,0,0,z.radius);grad.addColorStop(0,'rgba(173,245,91,.36)');grad.addColorStop(.72,'rgba(65,190,91,.22)');grad.addColorStop(1,'rgba(40,110,67,0)');
+  g.fillStyle=grad;g.beginPath();g.arc(0,0,z.radius,0,Math.PI*2);g.fill();
+  g.globalAlpha=.5*fade;g.strokeStyle='#B7F56C';g.lineWidth=2;g.setLineDash([8,7]);g.lineDashOffset=-t*22;g.beginPath();g.arc(0,0,z.radius*.88,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  for(let k=0;k<7;k++){const ang=t*.7+k*Math.PI*2/7,rr=z.radius*(.32+.12*Math.sin(t*2+k));g.globalAlpha=.2*fade;g.fillStyle=k%2?'#D8FFA0':'#80E85A';g.beginPath();g.arc(Math.cos(ang)*rr,Math.sin(ang)*rr*.72,3+(k%3),0,Math.PI*2);g.fill();}
+  g.restore();
+ }
+}
+function cwDrawNewEffects(){
+ // The two earthquake waves deliberately share one identical rendering style; only their internal collision rules differ.
+ for(const w of effects){
+  if(w?.cwEarthWave&&w.life>0){const progress=clamp((w.max-w.life)/w.max,0,1),r=Math.min(w.maxRadius,progress*w.speed);
+   g.save();g.translate(w.x,w.y);g.globalAlpha=clamp(w.life/.35,0,1)*.9;
+   for(let k=0;k<3;k++){const rr=Math.max(4,r-k*7);g.strokeStyle=k===0?'#FFF0B6':(k===1?'#D9BC72':'#8B7542');g.lineWidth=k===0?3.5:(k===1?8:13);g.shadowColor='#E5C979';g.shadowBlur=k===0?18:8;g.beginPath();g.ellipse(0,0,rr,rr*.512,0,0,Math.PI*2);g.stroke();}
+   g.shadowBlur=0;g.globalAlpha*=.65;g.strokeStyle='#F7E8B5';g.lineWidth=1.2;
+   for(let k=0;k<24;k++){const a=k*Math.PI/12+progress*.13;g.beginPath();g.moveTo(Math.cos(a)*Math.max(0,r-5),Math.sin(a)*Math.max(0,r-5)*.512);g.lineTo(Math.cos(a)*(r+11),Math.sin(a)*(r+11)*.512);g.stroke();}
+   g.restore();
+  }
+ }
+ for(const p of projectiles){if(!p?.cwToxinShot||p.life<=0)continue;
+  g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.dy,p.dx));g.shadowColor='#A7F35D';g.shadowBlur=p.special?22:13;
+  const grad=g.createLinearGradient(-12,-6,12,6);grad.addColorStop(0,'#315E3F');grad.addColorStop(.5,'#C9FF84');grad.addColorStop(1,'#3A9C62');
+  g.fillStyle=grad;g.strokeStyle='#E4FFAE';g.lineWidth=1.5;g.beginPath();g.roundRect(-12,-6,24,12,5);g.fill();g.stroke();
+  g.fillStyle='#F0FFC8';g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();g.restore();
+ }
+ for(const e of effects){if(!e||e.life<=0||!(e.poisonBurst||e.poisonDot||e.toxinMark))continue;g.save();g.globalAlpha=clamp(e.life/e.max,0,1);g.shadowColor=e.color||'#A7F35D';g.shadowBlur=9;g.strokeStyle=e.color||'#A7F35D';g.lineWidth=e.toxinMark?2.2:(e.poisonDot?2:3);g.beginPath();g.arc(e.x,e.y,e.size*(1-e.life/e.max*.45),0,Math.PI*2);g.stroke();g.fillStyle='rgba(180,255,105,.22)';g.beginPath();g.arc(e.x,e.y,e.size*.38,0,Math.PI*2);g.fill();if(e.toxinMark){g.beginPath();g.moveTo(e.x-5,e.y);g.lineTo(e.x+5,e.y);g.moveTo(e.x,e.y-5);g.lineTo(e.x,e.y+5);g.stroke();}g.restore();}
+}
+
+// Preserve existing combat handlers for all other fighters.
+const cwBaseAttack=attack;
+attack=function(a,b,type){
+ if(a&&(a.i===14||a.i===15)){
+   if(a.fallen||a.knock>0)return false;
+   if(type==='special')return a.i===14?cwStartEarthquake(a,b,!a.player):cwStartToxinShot(a,b,true);
+   // Yang Sihu's normal attack now uses the shared melee hit check; only his special throws a capsule.
+ }
+ return cwBaseAttack(a,b,type);
+};
+const cwBasePrepare=prepare;
+prepare=function(type,index=0){
+ const p=F[index];
+ if(type==='special'&&p&&(p.i===14||p.i===15)){
+   if(scene!=='battle'||p.prep||p.fallen||p.knock>0||p.cdS>0)return;
+   p.prep='special';p.attackKind='special';p.flash=.20;p.cwSpecialHeld=true;
+   if(isTrackedPlayer(p))matchTracking.specialUses+=0;
+   return;
+ }
+ return cwBasePrepare(type,index);
+};
+const cwBaseRelease=release;
+release=function(type,index=0){
+ const p=F[index],e=F[1-index];
+ if(type==='special'&&p&&(p.i===14||p.i===15)){
+   if(p.prep!=='special')return;
+   p.prep=null;p.cwSpecialHeld=false;
+   if(!e||e.fallen||p.fallen||p.knock>0)return;
+   if(p.i===14)cwStartEarthquake(p,e,false);else cwStartToxinShot(p,e,true);
+   return;
+ }
+ return cwBaseRelease(type,index);
+};
+
+// Give the regular AI the same tactical awareness at every difficulty level.
+const cwBaseUpdateOne=updateOne;
+updateOne=function(f,e,dt){
+ cwBaseUpdateOne(f,e,dt);
+ if(f&&!f.player&&!f.fallen&&f.knock<=0&&cwShouldEscapeToxin(f)){
+   const z=effects.find(v=>v?.cwPoisonZone&&v.life>.25&&v.ownerIndex!==F.indexOf(f)&&cwInsideZone(f,v));
+   if(z){let dx=f.x-z.x,dy=f.y-z.y,len=Math.hypot(dx,dy);if(len<1){const source=F[z.ownerIndex];if(source){dx=f.x-source.x;dy=f.y-source.y;len=Math.hypot(dx,dy);}if(len<1){dx=Math.cos(f.facing||0);dy=Math.sin(f.facing||0);len=1;}}move(f,f.x+dx/len*150,f.y+dy/len*150,f.spd*.72,dt);}
+ }
+};
+const cwBaseUpdate=update;
+update=function(dt){
+ if(scene==='battle'&&!(gameMode==='online'&&onlineRole==='guest'))cwAiReactToEarthquake();
+ const paused=hitStop>0||timeRewind.active;
+ cwBaseUpdate(dt);
+ if(!paused&&scene==='battle'&&hitStop<=0&&!timeRewind.active)cwUpdateNewAbilities(dt);
+};
+const cwBaseDrawF=drawF;
+drawF=function(f){
+ if(f===F[0])cwDrawPoisonZones();
+ cwBaseDrawF(f);
+ if(f&&f.i===0&&f.dnaBombPending)cwDrawDnaBombCountdown(f);
+};
+const cwBaseDrawEffects=drawEffects;
+drawEffects=function(){cwBaseDrawEffects();cwDrawNewEffects();};
+
+// Keep special ability visuals in host state packets so both online players see the same impact.
+const cwBasePackOnlineState=packOnlineState;
+packOnlineState=function(){const packet=cwBasePackOnlineState();packet.cwAbilityEffects=effects.filter(e=>e&&(e.cwEarthWave||e.cwPoisonZone)).map(e=>({...e}));return packet;};
+const cwBaseApplyOnlineState=applyOnlineState;
+applyOnlineState=function(packet){cwBaseApplyOnlineState(packet);if(packet&&Array.isArray(packet.cwAbilityEffects)){effects=effects.filter(e=>!e?.cwEarthWave&&!e?.cwPoisonZone);for(const e of packet.cwAbilityEffects)effects.push({...e});}};
+
+// Keep local/online per-character competition records intact as roster length expands.
+ensureCompetitiveRoster();
+if(economy?.matchAnalysis){const rows=economy.matchAnalysis.characters||(economy.matchAnalysis.characters=[]);while(rows.length<names.length)rows.push(freshAnalysisBucket());}
+if(economy?.career?.mastery){for(let i=14;i<names.length;i++)if(!economy.career.mastery[i])economy.career.mastery[i]={level:1,xp:0,totalXp:0,games:0,wins:0};}
+console.info('CW v245 roster ready:',names.length,'characters');
+// ===== end v240 additions =====
+
 cwStartMainLoop();
 })();
 </script>
